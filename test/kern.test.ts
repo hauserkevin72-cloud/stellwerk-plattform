@@ -199,3 +199,47 @@ test('Fahrplanbetrieb: alle Züge fahren nur über Bedienbefehle durch, gespeich
   }
   assert.ok(geladen); assert.deepEqual([k.z.offen, k.z.zuege], [[], []], JSON.stringify(k.z.meldungen.slice(-6))); assert.ok(!k.z.meldungen.some(m => m.art === 'stoerung'));
 });
+
+// ---------- Rottenburg (Neckar) ----------
+const rottenburg = (leer = true) => { const p = lies('../stellwerke/rottenburg.json') as Stellwerkspaket; if (leer) p.fahrplan = []; return new Kern(p, lies('../profile/l90.json')); };
+const naehern = (k: Kern, start: string) => { if (start === '2F') besetze(k, '291'); if (start === '2A') besetze(k, '281'); };
+
+test('Rottenburg: jede Fahrstraße läuft ein, kommt in Fahrt und lässt sich auflösen', () => {
+  for (const f of rottenburg().paket.fahrstrassen) {
+    const k = rottenburg(); for (const s of ['TBIE', 'TKC']) k.z.strecken[s]!.erlaubnis = 'eigen';
+    ok(k, f.id); k.laufe(20); naehern(k, f.start); k.laufe(50); assert.notEqual(k.z.signale[f.start]!.begriff, 'Halt', f.id);
+    if (f.art === 'zug') { ok(k, 'HAGT,' + f.start); if (f.start === '2F' || f.start === '2A') { ab(k, 'FHA,' + f.ziel, /zuerst FHAE/, true); ok(k, 'FHAE,' + f.fahrweg[0], true); } ok(k, 'FHA,' + f.ziel, true); } else ok(k, 'FA,' + f.ziel);
+    assert.equal(k.z.fahrstrassen.length, 0); assert.equal(k.z.signale[f.start]!.begriff, 'Halt');
+  }
+});
+
+test('Bahnübergang: Signal kommt erst bei geschlossenem Übergang in Fahrt, danach öffnet er', () => {
+  const k = rottenburg(); ok(k, '2F.2P1'); k.laufe(30); assert.equal(k.z.signale['2F']!.begriff, 'Halt'); assert.equal(k.z.bue['BU59.6']!.zu, false);
+  k.setzeZug({ nr: '1', art: 'zug', richtung: 'ost', laenge: 55, achsen: 16, vmax: 90, abschnitt: '291', haltIn: '201' });
+  bis(k, () => k.z.signale['2F']!.begriff === 'Ks2', 60); assert.equal(k.z.bue['BU59.6']!.zu, true);
+  bis(k, () => k.belegt('211')); assert.equal(k.z.bue['BU59.6']!.zu, true); assert.equal(k.bediene('UHA,BU59.6', true).ok, false);
+  bis(k, () => k.belegt('201') && !k.belegt('211')); k.laufe(1); assert.equal(k.z.bue['BU59.6']!.zu, false);
+});
+
+test('Bahnübergang: Handeinschaltung, Dauereinschaltung, Automatik aus und Hilfsfreimeldung', () => {
+  const k = rottenburg(), u = () => k.z.bue['BU59.6']!; ok(k, 'UE,BU59.6'); k.laufe(36); assert.ok(u().zu); ok(k, 'UHA,BU59.6', true); k.laufe(1); assert.ok(!u().zu);
+  ok(k, 'UDE,BU59.6'); k.laufe(36); assert.ok(u().zu); ab(k, 'UDA,BU59.6', /Kommandofreigabe/); ok(k, 'UDA,BU59.6', true); k.laufe(1); assert.ok(!u().zu);
+  ok(k, 'UAS,BU59.6'); k.z.strecken.TBIE!.erlaubnis = 'eigen'; ok(k, '2N1.TBIE'); k.laufe(60); assert.equal(k.z.signale['2N1']!.begriff, 'Halt');
+  ok(k, 'UHF,BU59.6', true); k.laufe(2); assert.equal(k.z.signale['2N1']!.begriff, 'Ks1');
+});
+
+test('Rottenburg: Fahrplan der ersten zwei Stunden läuft ohne Störung', () => {
+  const k = rottenburg(false), plan = k.paket.fahrplan;
+  for (let i = 0; i < 2 * 3600; i++) {
+    k.laufe(1);
+    for (const p of plan) if (k.z.offen.includes(p.nr) && p.einbruch - k.zeit < 60 && k.z.strecken[p.von]!.erlaubnis === 'eigen') k.bediene('EA,' + p.von);
+    for (const p of plan) {
+      const x = k.z.zuege.find(z => z.plan === p.nr); if (!x) continue; const g = p.gleis.at(-1)!, west = p.nach === 'TBIE', ein = west ? `2A.2N${g}` : `2F.2P${g}`, aus = west ? `2N${g}.TBIE` : `2P${g}.TKC`;
+      if (x.spur.at(-1) === (west ? '281' : '291') && !k.z.fahrstrassen.some(f => f.id === ein)) k.bediene(ein);
+      if (x.spur.at(-1) === p.gleis && k.zeit >= p.abfahrt - 60 && !k.z.fahrstrassen.some(f => f.id === aus)) k.bediene(aus);
+    }
+  }
+  const da = plan.filter(p => p.abfahrt < 7.6 * 3600); assert.ok(da.length >= 5);
+  for (const p of da) assert.ok(!k.z.offen.includes(p.nr) && !k.z.zuege.some(z => z.plan === p.nr), `Zug ${p.nr} ist nicht durchgefahren`);
+  assert.deepEqual(k.z.meldungen.filter(m => m.art === 'stoerung').map(m => m.text), []);
+});

@@ -1,4 +1,4 @@
-import type { Ansicht, Punkt, Richtung, SignalZustand, WeichenZustand } from '../kern/typen.ts';
+import type { Ansicht, BahnuebergangDaten, BahnuebergangZustand, Punkt, Richtung, SignalZustand, WeichenZustand } from '../kern/typen.ts';
 
 export interface Lage {
   zeit: number; tempo: number; pause: boolean; zaehlwerk: number;
@@ -7,10 +7,11 @@ export interface Lage {
   fahrstrassen: { id: string; phase: string; start: string; ziel: string; strecke: string | null; art: string; dwegSeit: number | null }[];
   zuege: { nr: string; ort: string; halt: boolean; angeboten: boolean }[];
   meldungen: { nr: number; zeit: number; art: string; text: string; quittiert: boolean }[];
+  bue: Record<string, BahnuebergangZustand>;
   platz: { eingabe: string; kf: number; antwort: { ok: boolean; text: string } | null };
 }
-export interface Aufbau { signale: { id: string; art: string; richtung: Richtung; sb?: string }[]; strecken: { id: string; seite: Richtung; abschnitt: string }[]; halttafeln: { id: string }[] }
-export type Treffer = { art: 'signal' | 'weiche' | 'ziel' | 'abschnitt'; id: string; unten: boolean };
+export interface Aufbau { signale: { id: string; art: string; richtung: Richtung; sb?: string }[]; strecken: { id: string; seite: Richtung; abschnitt: string }[]; halttafeln: { id: string }[]; bahnuebergaenge?: BahnuebergangDaten[]; fahrstrassen?: { id: string; fahrweg: string[]; durchrutschweg: string[] }[] }
+export type Treffer = { art: 'signal' | 'weiche' | 'ziel' | 'abschnitt' | 'bue'; id: string; unten: boolean };
 
 /** Zeichnet ein Gleisbild allein aus den Daten der Ansicht. */
 export class Gleisbild {

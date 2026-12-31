@@ -33,7 +33,7 @@ fn main() {
             let port = if kind.is_some() || frei.is_some() { port } else { 8080 };
             app.manage(Server(Mutex::new(kind)));
             WebviewWindowBuilder::new(app, &fenster, WebviewUrl::App(format!("index.html?fenster={fenster}&port={port}").into()))
-                .title("Stellwerk Lindental").inner_size(1400.0, 800.0).build()?;
+                .title("Stellbezirk").inner_size(1400.0, 800.0).build()?;
             Ok(())
         })
         .build(tauri::generate_context!())

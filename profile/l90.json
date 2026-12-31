@@ -1,0 +1,268 @@
+{
+ "id": "l90",
+ "name": "ESTW L90",
+ "trennerZug": ".",
+ "trennerRangier": "-",
+ "befehle": {
+  "WU": {
+   "text": "Weiche umstellen",
+   "element": "weiche",
+   "kf": false,
+   "beleg": "Handbuch L90"
+  },
+  "WUS": {
+   "text": "Weichenumstellen sperren",
+   "element": "weiche",
+   "kf": false,
+   "beleg": "Fachbuch",
+   "gruppe": "Andere"
+  },
+  "WUE": {
+   "text": "Weichenumstellen entsperren",
+   "element": "weiche",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
+  },
+  "FSP": {
+   "text": "Weiche gegen Befahren sperren",
+   "element": "weiche",
+   "kf": false,
+   "beleg": "Handbuch L90",
+   "gruppe": "Merker"
+  },
+  "FESP": {
+   "text": "Sperre gegen Befahren aufheben",
+   "element": "weiche",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Merker"
+  },
+  "WHU": {
+   "text": "Weiche hilfsweise umstellen",
+   "element": "weiche",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
+  },
+  "AWU": {
+   "text": "Aufgefahrene Weiche umstellen",
+   "element": "weiche",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
+  },
+  "HAGT": {
+   "text": "Signal auf Halt stellen",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Handbuch L90"
+  },
+  "SS": {
+   "text": "Signal sperren",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Fachbuch",
+   "gruppe": "Andere"
+  },
+  "SE": {
+   "text": "Signal entsperren",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Fachbuch",
+   "gruppe": "Andere"
+  },
+  "SBE": {
+   "text": "Selbststellbetrieb einschalten",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Handbuch L90",
+   "gruppe": "SB"
+  },
+  "SBA": {
+   "text": "Selbststellbetrieb ausschalten",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Handbuch L90",
+   "gruppe": "SB"
+  },
+  "FA": {
+   "text": "Rangierfahrstraße auflösen",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
+  },
+  "FHA": {
+   "text": "Zugfahrstraße hilfsweise auflösen",
+   "element": "ziel",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
+  },
+  "AZG": {
+   "text": "Achszählgrundstellung",
+   "element": "abschnitt",
+   "kf": true,
+   "beleg": "Handbuch L90"
+  },
+  "EA": {
+   "text": "Erlaubnis abgeben",
+   "element": "strecke",
+   "kf": false,
+   "beleg": "Handbuch L90"
+  },
+  "FHAE": {
+   "text": "Einzelauflösung",
+   "element": "abschnitt",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
+  },
+  "DHA": {
+   "text": "Durchrutschweg hilfsweise auflösen",
+   "element": "ziel",
+   "kf": true,
+   "beleg": "Handbuch L90, KF-Pflicht angenommen",
+   "gruppe": "Andere"
+  },
+  "EE1": {
+   "text": "Ersatzsignal, Fahrstraße festgelegt",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Stellen"
+  },
+  "EE2": {
+   "text": "Ersatzsignal ohne Festlegung",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Stellen"
+  },
+  "VE1": {
+   "text": "Vorsichtsignal, Fahrstraße festgelegt",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Stellen"
+  },
+  "VE2": {
+   "text": "Vorsichtsignal ohne Festlegung",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Handbuch L90",
+   "gruppe": "Stellen"
+  },
+  "WLS": {
+   "text": "Weichenlaufkette sperren",
+   "element": "lk",
+   "kf": false,
+   "beleg": "Fachbuch"
+  },
+  "WLE": {
+   "text": "Weichenlaufkette entsperren",
+   "element": "lk",
+   "kf": true,
+   "beleg": "Handbuch L90"
+  },
+  "ME": {
+   "text": "Merkhinweis eingeben",
+   "element": "merkhinweis",
+   "kf": false,
+   "beleg": "Fachbuch"
+  },
+  "ML": {
+   "text": "Merkhinweis löschen",
+   "element": "merkhinweis",
+   "kf": true,
+   "beleg": "Handbuch L90"
+  },
+  "S": {
+   "text": "Fahrstraße mit Sperrumgehung",
+   "element": "fahrstrasse",
+   "kf": true,
+   "beleg": "Handbuch L90"
+  },
+  "UE": {
+   "text": "Bahnübergang einschalten",
+   "element": "bue",
+   "kf": false,
+   "beleg": "Handbuch L90, KF-Pflicht angenommen"
+  },
+  "UHA": {
+   "text": "Hilfsweise ausschalten",
+   "element": "bue",
+   "kf": true,
+   "beleg": "Handbuch L90, KF-Pflicht angenommen"
+  },
+  "UHF": {
+   "text": "Hilfsweise freimelden",
+   "element": "bue",
+   "kf": true,
+   "beleg": "Handbuch L90, KF-Pflicht angenommen"
+  },
+  "UDE": {
+   "text": "Dauereinschaltung ein",
+   "element": "bue",
+   "kf": false,
+   "beleg": "Handbuch L90, KF-Pflicht angenommen"
+  },
+  "UDA": {
+   "text": "Dauereinschaltung aus",
+   "element": "bue",
+   "kf": true,
+   "beleg": "Handbuch L90, KF-Pflicht angenommen"
+  },
+  "UAS": {
+   "text": "Automatik ausschalten",
+   "element": "bue",
+   "kf": false,
+   "beleg": "Handbuch L90, KF-Pflicht angenommen"
+  },
+  "UAE": {
+   "text": "Automatik einschalten",
+   "element": "bue",
+   "kf": false,
+   "beleg": "Handbuch L90, KF-Pflicht angenommen"
+  }
+ },
+ "nichtVerfuegbar": {
+  "HVB": "Hilfsweise vorblocken",
+  "RB": "Zurückblocken",
+  "STR": "Bahnübergang",
+  "RBS": "Rückblock",
+  "RBE": "Rückblock",
+  "RMA": "Räumungsmelder",
+  "RML": "Räumungsmelder",
+  "TX": "Merktext",
+  "MA": "Merkhinweis anzeigen",
+  "THU": "Teilfahrstraße",
+  "LE1": "Gegengleis-Ersatzsignal",
+  "LE2": "Gegengleis-Ersatzsignal"
+ },
+ "farben": {
+  "grund": "#000000",
+  "frei": "#f0e832",
+  "weiss": "#f0f0f0",
+  "besetzt": "#ff1414",
+  "zug": "#1ee632",
+  "rangier": "#1e46ff",
+  "halt": "#ff1414",
+  "fahrt": "#1ee632",
+  "warnung": "#f0e832",
+  "ziel": "#1eaaf0",
+  "aus": "#0a5a14"
+ },
+ "merkhinweise": {
+  "RP": "Räumungsprüfung",
+  "KL": "Kleinwagen im Gleis",
+  "BGL": "Baugleis",
+  "LF": "Befahren des Gegengleises",
+  "NLF": "Fahrten auf dem Gegengleis ausgeschlossen",
+  "ARB": "Arbeitsstelle",
+  "BUE": "Bahnübergang",
+  "LUE": "Lademaßüberschreitung",
+  "X": "Gesperrt"
+ }
+}

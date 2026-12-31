@@ -1,13 +1,13 @@
 {
   "name": "stellwerk-plattform",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "paket": "node werkzeuge/testbahnhof.ts",
+    "paket": "node werkzeuge/testbahnhof.ts && node werkzeuge/rottenburg.ts",
     "test": "node --test test/*.test.ts",
     "typen": "tsc --noEmit",
     "bauen": "vite build",

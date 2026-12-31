@@ -17,6 +17,7 @@ export function pruefePaket(p: Stellwerkspaket): string[] {
   }
   for (const x of p.signale) if (!a.has(x.abschnitt)) f.push(`Signal ${x.id} steht an keinem bekannten Abschnitt`);
   for (const x of p.strecken) if (!a.has(x.abschnitt)) f.push(`Strecke ${x.id} hat keinen Blockabschnitt`);
+  for (const x of p.bahnuebergaenge ?? []) if (!a.has(x.abschnitt)) f.push(`Bahnübergang ${x.id} liegt an keinem bekannten Abschnitt`);
   const schritt = (von: string, r: Richtung, lagen: Record<string, string>): string | null => {
     const g = a.get(von); if (g) return g[r];
     const x = w.get(von)!; if (x.spitze === r) return x.spitzeNach;

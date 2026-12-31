@@ -14,6 +14,8 @@ export interface FahrstrassenDaten {
   fahrweg: string[]; durchrutschweg: string[]; lagen: Record<string, Lage>;
   flankenschutz: string[]; zwischensignale: string[]; strecke?: string;
 }
+/** Bahnübergang in Signalabhängigkeit (HP): das deckende Signal kommt erst bei geschlossenem Übergang in Fahrt. */
+export interface BahnuebergangDaten { id: string; name: string; abschnitt: string; schliesszeit: number; oeffnungszeit: number; hoechstzeit: number }
 export interface FahrplanEintrag { nr: string; gattung: string; von: string; nach: string; gleis: string; einbruch: number; abfahrt: number; laenge: number; achsen: number; vmax: number }
 export interface Ansicht {
   breite: number; hoehe: number;
@@ -24,15 +26,30 @@ export interface Ansicht {
   zugnummern: Record<string, Punkt>;
   texte: { text: string; ort: Punkt }[];
 }
+/** Lupenbild der Bauart L90. Einheiten entsprechen Bildpunkten einer 500 breiten Lupe. */
+export interface Lupenbild {
+  zeichen: 'l90'; breite: number; hoehe: number;
+  titel: { text: string; ort: Punkt }; texte: { text: string; ort: Punkt }[]; bahnsteige: { ort: Punkt; breite: number }[];
+  /** `melder`: Ort des Verschlussmelders, `nummer`: Ort der Gleisnummer im Gleis. */
+  gleise: Record<string, { weg: Punkt[]; nummer: Punkt; melder?: number; bezeichnung?: string }>;
+  /** Weg von der Spitze bis zum Knoten, danach beide Schenkel. */
+  weichen: Record<string, { spitze: Punkt; knoten: Punkt; plus: Punkt[]; minus: Punkt[]; name: Punkt; bezeichnung: string }>;
+  grenzen: { ort: Punkt; steil?: boolean }[];
+  signale: Record<string, { ort: Punkt; form: 'rund' | 'lang' | 'sperr'; name: string; fuem?: Punkt; zfm?: Punkt }>;
+  vorsignale: { ort: Punkt; richtung: Richtung; signal: string }[];
+  ziele: Record<string, { ort: Punkt; art: 'zug' | 'rangier'; richtung: Richtung; name: string; zfm?: Punkt; erlaubnis?: Punkt }>;
+  bahnuebergaenge: Record<string, { ort: Punkt; oben: number; unten: number }>;
+}
 export interface Stellwerkspaket {
   format: 1; id: string; name: string; version: string; bauart: string; bezirk: string; beginn: number;
   abschnitte: AbschnittDaten[]; weichen: WeichenDaten[]; signale: SignalDaten[]; halttafeln: HalttafelDaten[];
   strecken: StreckenDaten[]; fahrstrassen: FahrstrassenDaten[]; dwegAufloesezeit: number;
-  fahrplan: FahrplanEintrag[]; ansichten: { lupe: Ansicht; bereichsuebersicht: Ansicht };
+  fahrplan: FahrplanEintrag[]; ansichten: { lupe: Ansicht; bereichsuebersicht: Ansicht } | { lupe: Lupenbild; bereichsuebersicht: Lupenbild };
+  bahnuebergaenge?: BahnuebergangDaten[]; quelle?: string; annahmen?: string[];
 }
 export interface Bauartprofil {
   id: string; name: string; trennerZug: string; trennerRangier: string;
-  befehle: Record<string, { text: string; element: string; kf: boolean; beleg: string }>;
+  befehle: Record<string, { text: string; element: string; kf: boolean; beleg: string; gruppe?: string }>;
   merkhinweise: Record<string, string>;
   nichtVerfuegbar: Record<string, string>;
   farben: Record<string, string>;
@@ -51,6 +68,7 @@ export interface ZugZustand {
   nr: string; art: 'zug' | 'rangier'; richtung: Richtung; laenge: number; achsen: number; vmax: number; vzul: number; v: number;
   spur: string[]; pos: number; haltIn: string | null; haltBis: number; steht: boolean; plan: string | null;
 }
+export interface BahnuebergangZustand { zu: boolean; rest: number; hand: boolean; dauer: boolean; frei: boolean; autoAus: boolean; seit: number; zeit: boolean }
 export interface Meldung { nr: number; zeit: number; art: 'bedienung' | 'abgelehnt' | 'stoerung' | 'betrieb'; text: string; quittiert: boolean }
 /** Reiner Datenzustand: kann jederzeit als JSON gespeichert und wieder geladen werden. */
 export interface Zustand {
@@ -58,6 +76,6 @@ export interface Zustand {
   abschnitte: Record<string, AbschnittZustand>; weichen: Record<string, WeichenZustand>; signale: Record<string, SignalZustand>;
   strecken: Record<string, StreckenZustand>; fahrstrassen: FahrstrassenZustand[]; zuege: ZugZustand[]; offen: string[];
   meldungen: Meldung[]; meldungsNr: number; zaehlwerk: number;
-  lkGesperrt: boolean; merkhinweise: Record<string, string[]>;
+  lkGesperrt: boolean; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>;
 }
 export interface Antwort { ok: boolean; text: string }

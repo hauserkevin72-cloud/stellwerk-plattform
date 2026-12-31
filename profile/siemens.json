@@ -8,133 +8,151 @@
    "text": "Weiche umstellen",
    "element": "weiche",
    "kf": false,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90"
   },
   "WUS": {
    "text": "Weichenumstellen sperren",
    "element": "weiche",
    "kf": false,
-   "beleg": "Fachbuch"
+   "beleg": "Fachbuch",
+   "gruppe": "Andere"
   },
   "WUE": {
    "text": "Weichenumstellen entsperren",
    "element": "weiche",
    "kf": true,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
   },
   "FSP": {
    "text": "Weiche gegen Befahren sperren",
    "element": "weiche",
    "kf": false,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90",
+   "gruppe": "Merker"
   },
   "FESP": {
    "text": "Sperre gegen Befahren aufheben",
    "element": "weiche",
    "kf": true,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90",
+   "gruppe": "Merker"
   },
   "WHU": {
    "text": "Weiche hilfsweise umstellen",
    "element": "weiche",
    "kf": true,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
   },
   "AWU": {
    "text": "Aufgefahrene Weiche umstellen",
    "element": "weiche",
    "kf": true,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
   },
   "HAGT": {
    "text": "Signal auf Halt stellen",
    "element": "signal",
    "kf": false,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90"
   },
   "SS": {
    "text": "Signal sperren",
    "element": "signal",
    "kf": false,
-   "beleg": "Fachbuch"
+   "beleg": "Fachbuch",
+   "gruppe": "Andere"
   },
   "SE": {
    "text": "Signal entsperren",
    "element": "signal",
    "kf": true,
-   "beleg": "Fachbuch"
+   "beleg": "Fachbuch",
+   "gruppe": "Andere"
   },
   "SBE": {
    "text": "Selbststellbetrieb einschalten",
    "element": "signal",
    "kf": false,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90",
+   "gruppe": "SB"
   },
   "SBA": {
    "text": "Selbststellbetrieb ausschalten",
    "element": "signal",
    "kf": false,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90",
+   "gruppe": "SB"
   },
   "FA": {
    "text": "Rangierfahrstraße auflösen",
    "element": "signal",
    "kf": false,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
   },
   "FHA": {
    "text": "Zugfahrstraße hilfsweise auflösen",
    "element": "ziel",
    "kf": true,
-   "beleg": "Fachbuch (am Ziel), Handbuch"
+   "beleg": "Fachbuch (am Ziel), Handbuch L90",
+   "gruppe": "Andere"
   },
   "AZG": {
    "text": "Achszählgrundstellung",
    "element": "abschnitt",
    "kf": true,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90"
   },
   "EA": {
    "text": "Erlaubnis abgeben",
    "element": "strecke",
    "kf": false,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90"
   },
   "FHAE": {
    "text": "Einzelauflösung",
    "element": "abschnitt",
    "kf": true,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90",
+   "gruppe": "Andere"
   },
   "DHA": {
    "text": "Durchrutschweg hilfsweise auflösen",
    "element": "ziel",
    "kf": true,
-   "beleg": "Handbuch, KF-Pflicht angenommen"
+   "beleg": "Handbuch L90, KF-Pflicht angenommen",
+   "gruppe": "Andere"
   },
   "EE1": {
    "text": "Ersatzsignal, Fahrstraße festgelegt",
    "element": "signal",
    "kf": true,
-   "beleg": "Fachbuch, Handbuch"
+   "beleg": "Fachbuch, Handbuch L90",
+   "gruppe": "Stellen"
   },
   "EE2": {
    "text": "Ersatzsignal ohne Festlegung",
    "element": "signal",
    "kf": true,
-   "beleg": "Fachbuch, Handbuch"
+   "beleg": "Fachbuch, Handbuch L90",
+   "gruppe": "Stellen"
   },
   "VE1": {
    "text": "Vorsichtsignal, Fahrstraße festgelegt",
    "element": "signal",
    "kf": true,
-   "beleg": "Fachbuch, Handbuch"
+   "beleg": "Fachbuch, Handbuch L90",
+   "gruppe": "Stellen"
   },
   "VE2": {
    "text": "Vorsichtsignal ohne Festlegung",
    "element": "signal",
    "kf": true,
-   "beleg": "Fachbuch, Handbuch"
+   "beleg": "Fachbuch, Handbuch L90",
+   "gruppe": "Stellen"
   },
   "WLS": {
    "text": "Weichenlaufkette sperren",
@@ -146,7 +164,7 @@
    "text": "Weichenlaufkette entsperren",
    "element": "lk",
    "kf": true,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90"
   },
   "ME": {
    "text": "Merkhinweis eingeben",
@@ -158,13 +176,13 @@
    "text": "Merkhinweis löschen",
    "element": "merkhinweis",
    "kf": true,
-   "beleg": "Handbuch"
+   "beleg": "Handbuch L90"
   },
   "S": {
    "text": "Fahrstraße mit Sperrumgehung",
    "element": "fahrstrasse",
    "kf": true,
-   "beleg": "Fachbuch, Handbuch"
+   "beleg": "Fachbuch, Handbuch L90"
   }
  },
  "nichtVerfuegbar": {
