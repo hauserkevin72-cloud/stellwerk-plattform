@@ -54,3 +54,4 @@ button:focus-visible, input:focus-visible { outline: 2px solid #0000a0; outline-
 .vq { overflow: hidden; text-overflow: ellipsis; } .vq.nein { color: #ffff00; } .z6 span { color: #ff5050; }
 .m { width: calc(12.5 * var(--u)); } .m.gruen { color: #0a5a14; } .m.rot { color: #6a1010; } .m.gelb { color: #5e5a10; } .m.gruen.an { color: #1ee632; } .m.rot.an { color: #ff2020; } .m.gelb.an { color: #f0e832; } .m.blinkt { animation: blinken 1s steps(2, jump-none) infinite; }
 .zeit { right: calc(12 * var(--u)); bottom: calc(5 * var(--u)); white-space: pre; } .quelle { left: calc(114 * var(--u)); bottom: calc(5 * var(--u)); color: #8a8a8a; font-size: max(11px, calc(4.6 * var(--u))); }
+.bildname { right: calc(12 * var(--u)); top: calc(53 * var(--u)); font-weight: bold; }

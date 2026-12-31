@@ -16,6 +16,8 @@ export function pruefePaket(p: Stellwerkspaket): string[] {
     else if (!nachbarn(n).includes(id)) f.push(`${id} und ${n} sind nur einseitig verbunden`);
   }
   for (const x of p.signale) if (!a.has(x.abschnitt)) f.push(`Signal ${x.id} steht an keinem bekannten Abschnitt`);
+  for (const x of p.strecken) if (x.gegen) { const g = st.get(x.gegen); if (!g || g.gegen !== x.id || g.abschnitt !== x.abschnitt || g.erlaubnisZuBeginn === x.erlaubnisZuBeginn) f.push(`Strecke ${x.id}: Gegenseite ${x.gegen} passt nicht`); }
+  for (const x of p.fahrplan) for (const h of x.halte ?? []) if (!a.has(h.gleis)) f.push(`Zug ${x.nr}: Halt ${h.gleis} fehlt`);
   for (const x of p.strecken) if (!a.has(x.abschnitt)) f.push(`Strecke ${x.id} hat keinen Blockabschnitt`);
   for (const x of p.bahnuebergaenge ?? []) if (!a.has(x.abschnitt)) f.push(`Bahnübergang ${x.id} liegt an keinem bekannten Abschnitt`);
   const schritt = (von: string, r: Richtung, lagen: Record<string, string>): string | null => {

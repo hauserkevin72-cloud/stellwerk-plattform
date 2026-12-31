@@ -1,94 +1,121 @@
-// Erzeugt das Datenpaket Rottenburg (Neckar).
+// Erzeugt das Datenpaket Rottenburg (Neckar) mit den ferngesteuerten Bahnhöfen Kilchberg, Bieringen und Eyach.
 // Gleise, Signale und Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0. Annahmen stehen in `annahmen`.
 import { writeFileSync } from 'node:fs';
-import type { FahrplanEintrag, FahrstrassenDaten, Lage, Lupenbild, Stellwerkspaket } from '../kern/typen.ts';
+import type { AbschnittDaten, BahnuebergangDaten, FahrplanEintrag, FahrstrassenDaten, Lage, Lupenbild, Punkt, SignalDaten, Stellwerkspaket, StreckenDaten, WeichenDaten } from '../kern/typen.ts';
 
-// Westkopf (Horb): 2W4 trennt Gleis 1 von 2/3, 2W3 trennt 2 von 3. Ostkopf (Tübingen): 2W1 und 2W2 entsprechend.
-const fs: FahrstrassenDaten[] = [];
-type Weg = { nr: string; v: number; west: Record<string, Lage>; ost: Record<string, Lage> };
-const wege: Weg[] = [
-  { nr: '1', v: 90, west: { '2W4': 'plus' }, ost: { '2W1': 'plus' } },
-  { nr: '2', v: 50, west: { '2W4': 'minus', '2W3': 'plus' }, ost: { '2W1': 'minus', '2W2': 'plus' } },
-  { nr: '3', v: 40, west: { '2W4': 'minus', '2W3': 'minus' }, ost: { '2W1': 'minus', '2W2': 'minus' } },
+/** Kilometer nehmen nach Westen (Horb) zu. `ost` und `west` nennen Nachbar, Streckenabschnitt und Streckenkennzeichen. */
+interface Bahnhof {
+  nr: string; name: string; ds: string; gleise: { nr: string; laenge: number; v: number; bahnsteig: boolean }[];
+  ostkopf: number; westkopf: number; weichen: { ost: string[]; west: string[] };
+  ost: { abschnitt: string; kuerzel: string; nachbar: string; halt?: string }; west: { abschnitt: string; kuerzel: string; nachbar: string; halt?: string };
+  bue?: { km: string }; fremdWest: string[]; fremdOst: string[];
+}
+const kopf = (ostkopf: number, westkopf: number) => ({ ostkopf, westkopf });
+const BF: Bahnhof[] = [
+  { nr: '1', name: 'Kilchberg', ds: 'TKC', ...kopf(350, 360), gleise: [{ nr: '1', laenge: 610, v: 90, bahnsteig: true }, { nr: '2', laenge: 610, v: 50, bahnsteig: true }], weichen: { ost: ['1'], west: ['2'] },
+    ost: { abschnitt: '181', kuerzel: 'TT', nachbar: 'Tübingen' }, west: { abschnitt: '191', kuerzel: 'TRT', nachbar: 'Rottenburg', halt: 'Kiebingen' }, fremdWest: [], fremdOst: [] },
+  { nr: '2', name: 'Rottenburg', ds: 'TRT', ...kopf(420, 450), gleise: [{ nr: '1', laenge: 400, v: 90, bahnsteig: true }, { nr: '2', laenge: 460, v: 50, bahnsteig: true }, { nr: '3', laenge: 450, v: 40, bahnsteig: false }], weichen: { ost: ['1', '2'], west: ['4', '3'] },
+    ost: { abschnitt: '191', kuerzel: 'TKC', nachbar: 'Kilchberg', halt: 'Kiebingen' }, west: { abschnitt: '291', kuerzel: 'TBIE', nachbar: 'Bieringen', halt: 'Bad Niedernau' }, bue: { km: '59.6' }, fremdWest: ['62,2', '62,8', '64,0'], fremdOst: [] },
+  { nr: '4', name: 'Bieringen', ds: 'TBIE', ...kopf(340, 530), gleise: [{ nr: '1', laenge: 530, v: 90, bahnsteig: true }, { nr: '2', laenge: 500, v: 50, bahnsteig: true }], weichen: { ost: ['1'], west: ['2'] },
+    ost: { abschnitt: '291', kuerzel: 'TRT', nachbar: 'Rottenburg', halt: 'Bad Niedernau' }, west: { abschnitt: '491', kuerzel: 'TEY', nachbar: 'Eyach' }, bue: { km: '66.5' }, fremdWest: ['68,3'], fremdOst: [] },
+  { nr: '5', name: 'Eyach', ds: 'TEY', ...kopf(320, 550), gleise: [{ nr: '1', laenge: 520, v: 90, bahnsteig: true }, { nr: '2', laenge: 520, v: 50, bahnsteig: true }], weichen: { ost: ['1'], west: ['19'] },
+    ost: { abschnitt: '491', kuerzel: 'TBIE', nachbar: 'Bieringen' }, west: { abschnitt: '591', kuerzel: 'TH', nachbar: 'Horb' }, fremdWest: ['74,6'], fremdOst: ['71,0'] },
 ];
-for (const w of wege) {
-  const g = '20' + w.nr, andere = wege.filter(x => x !== w).map(x => x.nr), ein = Object.keys(w.west), aus = Object.keys(w.ost);
-  const neu = (d: Omit<FahrstrassenDaten, 'id' | 'zwischensignale'>) => fs.push({ id: d.start + (d.art === 'zug' ? '.' : '-') + d.ziel, zwischensignale: [], ...d });
-  const alle = { ...w.west, ...w.ost }, N = '2N' + w.nr, P = '2P' + w.nr;
-  neu({ art: 'zug', start: '2F', ziel: P, vmax: w.v, fahrweg: ['211', ...ein, g], durchrutschweg: [...aus].reverse(), lagen: alle, flankenschutz: andere.map(x => '2N' + x) });
-  neu({ art: 'zug', start: '2A', ziel: N, vmax: w.v, fahrweg: ['221', ...aus, g], durchrutschweg: [...ein].reverse(), lagen: alle, flankenschutz: andere.map(x => '2P' + x) });
-  neu({ art: 'zug', start: N, ziel: 'TBIE', vmax: w.v, fahrweg: [...[...ein].reverse(), '211'], durchrutschweg: [], lagen: w.west, flankenschutz: andere.map(x => '2N' + x), strecke: 'TBIE' });
-  neu({ art: 'zug', start: P, ziel: 'TKC', vmax: w.v, fahrweg: [...[...aus].reverse(), '221'], durchrutschweg: [], lagen: w.ost, flankenschutz: andere.map(x => '2P' + x), strecke: 'TKC' });
-  neu({ art: 'rangier', start: P, ziel: 'G221X', vmax: 25, fahrweg: [...[...aus].reverse(), '221'], durchrutschweg: [], lagen: w.ost, flankenschutz: [] });
+const LAENGE: Record<string, number> = { '181': 3000, '191': 4140, '291': 5240, '491': 4820, '591': 4000 };
+
+// ---------- Stellwerkslogik ----------
+const abschnitte: AbschnittDaten[] = [], weichen: WeichenDaten[] = [], signale: SignalDaten[] = [], strecken: StreckenDaten[] = [], fs: FahrstrassenDaten[] = [], uebergaenge: BahnuebergangDaten[] = [], halttafeln: Stellwerkspaket['halttafeln'] = [];
+for (const [id, laenge] of Object.entries(LAENGE)) abschnitte.push({ id, art: 'strecke', laenge, ost: BF.find(b => b.west.abschnitt === id)?.nr.concat('11') ?? null, west: BF.find(b => b.ost.abschnitt === id)?.nr.concat('21') ?? null });
+for (const b of BF) {
+  const n = b.nr, W = b.weichen.west.map(x => `${n}W${x}`), O = b.weichen.ost.map(x => `${n}W${x}`), drei = b.gleise.length === 3;
+  const g = (i: number) => `${n}0${i}`, an = (k: string[], i: number) => (i === 1 ? k[0]! : k.at(-1)!);
+  abschnitte.push({ id: n + '11', art: 'gleis', laenge: b.westkopf, west: b.west.abschnitt, ost: W[0]!, bahnhof: n }, ...b.gleise.map((x, i) => ({ id: g(i + 1), art: 'gleis' as const, laenge: x.laenge, west: an(W, i + 1), ost: an(O, i + 1), bahnhof: n, ...(x.bahnsteig ? { bahnsteig: true } : {}) })), { id: n + '21', art: 'gleis', laenge: b.ostkopf, west: O[0]!, ost: b.ost.abschnitt, bahnhof: n });
+  for (const [k, spitze, nach] of [[W, 'west', n + '11'], [O, 'ost', n + '21']] as const) {
+    weichen.push({ id: k[0]!, laenge: 75, spitze, spitzeNach: nach, plus: g(1), minus: drei ? k[1]! : g(2), laufzeit: 6, bahnhof: n });
+    if (drei) weichen.push({ id: k[1]!, laenge: 75, spitze, spitzeNach: k[0]!, plus: g(2), minus: g(3), laufzeit: 6, bahnhof: n });
+  }
+  signale.push({ id: n + 'F', art: 'einfahr', abschnitt: b.west.abschnitt, richtung: 'ost' }, { id: n + 'A', art: 'einfahr', abschnitt: b.ost.abschnitt, richtung: 'west' });
+  halttafeln.push({ id: `G${n}21X`, abschnitt: n + '21', richtung: 'ost' });
+  const bezug = (seite: 'west' | 'ost') => n + b[seite].kuerzel;
+  for (const seite of ['west', 'ost'] as const) {
+    const gegen = BF.find(x => x !== b && x[seite === 'west' ? 'ost' : 'west'].abschnitt === b[seite].abschnitt);
+    strecken.push({ id: bezug(seite), abschnitt: b[seite].abschnitt, nachbar: b[seite].nachbar, seite, vmax: seite === 'west' && n !== '1' ? 90 : 100, bahnhof: n, ...(gegen ? { gegen: gegen.nr + gegen[seite === 'west' ? 'ost' : 'west'].kuerzel, erlaubnisZuBeginn: seite === 'west' ? 'eigen' as const : 'nachbar' as const } : { erlaubnisZuBeginn: 'nachbar' as const }) });
+  }
+  if (b.bue) uebergaenge.push({ id: 'BU' + b.bue.km, name: b.bue.km.replace('.', ','), abschnitt: n + '11', schliesszeit: 35, oeffnungszeit: 10, hoechstzeit: 420 });
+  for (const [i, x] of b.gleise.entries()) {
+    const nr = i + 1, lage = (k: string[]): Record<string, Lage> => nr === 1 ? { [k[0]!]: 'plus' } : drei ? { [k[0]!]: 'minus', [k[1]!]: nr === 2 ? 'plus' : 'minus' } : { [k[0]!]: 'minus' };
+    const w = lage(W), o = lage(O), ein = Object.keys(w), aus = Object.keys(o), N = `${n}N${nr}`, P = `${n}P${nr}`, andere = b.gleise.map((_, j) => j + 1).filter(j => j !== nr);
+    signale.push({ id: N, art: 'ausfahr', abschnitt: g(nr), richtung: 'west' }, { id: P, art: 'ausfahr', abschnitt: g(nr), richtung: 'ost' });
+    const neu = (d: Omit<FahrstrassenDaten, 'id' | 'zwischensignale' | 'vmax'>, vmax = x.v) => fs.push({ id: d.start + (d.art === 'zug' ? '.' : '-') + d.ziel, zwischensignale: [], vmax, ...d });
+    neu({ art: 'zug', start: n + 'F', ziel: P, fahrweg: [n + '11', ...ein, g(nr)], durchrutschweg: [...aus].reverse(), lagen: { ...w, ...o }, flankenschutz: andere.map(j => `${n}N${j}`) });
+    neu({ art: 'zug', start: n + 'A', ziel: N, fahrweg: [n + '21', ...aus, g(nr)], durchrutschweg: [...ein].reverse(), lagen: { ...w, ...o }, flankenschutz: andere.map(j => `${n}P${j}`) });
+    neu({ art: 'zug', start: N, ziel: bezug('west'), fahrweg: [...[...ein].reverse(), n + '11'], durchrutschweg: [], lagen: w, flankenschutz: andere.map(j => `${n}N${j}`), strecke: bezug('west') });
+    neu({ art: 'zug', start: P, ziel: bezug('ost'), fahrweg: [...[...aus].reverse(), n + '21'], durchrutschweg: [], lagen: o, flankenschutz: andere.map(j => `${n}P${j}`), strecke: bezug('ost') });
+    if (n === '2') neu({ art: 'rangier', start: P, ziel: `G${n}21X`, fahrweg: [...[...aus].reverse(), n + '21'], durchrutschweg: [], lagen: o, flankenschutz: [] }, 25);
+  }
 }
 
-const y1 = 78, y2 = 113, y3 = 148;
-const lupe: Lupenbild = {
-  zeichen: 'l90', breite: 500, hoehe: 215,
-  titel: { text: 'Rottenburg (TRT) 2', ort: [250, 22] },
-  texte: [{ text: 'Bieringen', ort: [8, y1 + 25] }, { text: 'Bad Niedernau', ort: [42, 50] }, { text: 'Kiebingen', ort: [432, 50] }, { text: 'Kilchberg', ort: [468, y1 + 25] }],
-  bahnsteige: [{ ort: [52, 60], breite: 16 }, { ort: [440, 60], breite: 16 }, { ort: [244, y1 - 9], breite: 32 }, { ort: [253, y2 - 9], breite: 24 }],
-  gleise: {
-    '291': { weg: [[6, y1], [104, y1]], nummer: [72, y1] },
-    '211': { weg: [[104, y1], [168, y1]], nummer: [134, y1], melder: 104 },
-    '201': { weg: [[208, y1], [292, y1]], nummer: [250, y1], melder: 208 },
-    '202': { weg: [[222, y2], [278, y2]], nummer: [250, y2], melder: 222 },
-    '203': { weg: [[222, y3], [278, y3]], nummer: [250, y3], melder: 222 },
-    '221': { weg: [[332, y1], [396, y1]], nummer: [364, y1], melder: 390 },
-    '281': { weg: [[396, y1], [494, y1]], nummer: [428, y1] },
-  },
-  weichen: {
-    '2W4': { spitze: [168, y1], knoten: [180, y1], plus: [[208, y1]], minus: [[188.5, (y1 + y2) / 2]], name: [176, y1 - 8], bezeichnung: '4' },
-    '2W3': { spitze: [188.5, (y1 + y2) / 2], knoten: [194.1, y2 - 6], plus: [[197, y2], [222, y2]], minus: [[214, y3], [222, y3]], name: [184, y2 - 2], bezeichnung: '3' },
-    '2W2': { spitze: [311.5, (y1 + y2) / 2], knoten: [305.9, y2 - 6], plus: [[303, y2], [278, y2]], minus: [[286, y3], [278, y3]], name: [316, y2 - 2], bezeichnung: '2' },
-    '2W1': { spitze: [332, y1], knoten: [320, y1], plus: [[292, y1]], minus: [[311.5, (y1 + y2) / 2]], name: [324, y1 - 8], bezeichnung: '1' },
-  },
-  grenzen: [{ ort: [104, y1] }, { ort: [168, y1] }, { ort: [208, y1] }, { ort: [292, y1] }, { ort: [332, y1] }, { ort: [396, y1] }, { ort: [222, y2] }, { ort: [278, y2] }, { ort: [222, y3] }, { ort: [278, y3] }, { ort: [188.5, (y1 + y2) / 2], steil: true }, { ort: [311.5, (y1 + y2) / 2], steil: true }],
-  signale: {
-    '2F': { ort: [104, y1], form: 'rund', name: 'F', fuem: [115, y1] }, '2A': { ort: [396, y1], form: 'rund', name: 'A', fuem: [384, y1] },
-    '2N1': { ort: [208, y1], form: 'rund', name: 'N1', fuem: [203, y1], zfm: [219, y1] }, '2P1': { ort: [292, y1], form: 'lang', name: 'P1', fuem: [297, y1], zfm: [286, y1] },
-    '2N2': { ort: [222, y2], form: 'rund', name: 'N2', fuem: [217, y2], zfm: [233, y2] }, '2P2': { ort: [278, y2], form: 'lang', name: 'P2', fuem: [283, y2], zfm: [272, y2] },
-    '2N3': { ort: [222, y3], form: 'rund', name: 'N3', fuem: [217, y3], zfm: [233, y3] }, '2P3': { ort: [278, y3], form: 'lang', name: 'P3', fuem: [283, y3], zfm: [272, y3] },
-  },
-  vorsignale: [{ ort: [30, y1], richtung: 'ost', signal: '2F' }, { ort: [470, y1], richtung: 'west', signal: '2A' }],
-  ziele: {
-    TBIE: { ort: [104, y1], art: 'zug', richtung: 'west', name: 'TBIE', zfm: [98, y1], erlaubnis: [88, y1] },
-    TKC: { ort: [396, y1], art: 'zug', richtung: 'ost', name: 'TKC', zfm: [402, y1], erlaubnis: [412, y1] },
-    G221X: { ort: [349, y1], art: 'rangier', richtung: 'ost', name: 'G221X' },
-  },
-  bahnuebergaenge: { 'BU59.6': { ort: [156, y1], oben: y1 - 14, unten: y1 + 14 } },
-};
+// ---------- Gleisbilder ----------
+/** Zeichnet einen Bahnhof in ein Bild. `s` staucht waagerecht, damit die Bereichsübersicht zwei Bahnhöfe je Zeile fasst. */
+function zeichne(bild: Lupenbild, b: Bahnhof, ox: number, y1: number, s: number) {
+  const n = b.nr, klein = s < 1, X = (x: number) => ox + x * s, drei = b.gleise.length === 3, y2 = y1 + 35, y3 = y1 + 70, mitte = y1 + 17.5;
+  const y = (i: number) => [y1, y2, y3][i - 1]!, l = (i: number) => (i === 1 ? 208 : 222), r = (i: number) => (i === 1 ? 292 : 278);
+  const p = (x: number, yy: number): Punkt => [X(x), yy];
+  bild.titel.push({ bahnhof: n, text: `${klein ? '' : 'Bf.'}${b.name} (${b.ds}) ${n}`, ort: p(250, y1 - (klein ? 26 : 38)) });
+  bild.gleise[`${b.west.abschnitt}-${n}`] = { id: b.west.abschnitt, weg: [p(klein ? 0 : 6, y1), p(104, y1)], ...(klein && (n === '4' || n === '1') ? {} : { nummer: p(klein ? 36 : 72, y1) }) };
+  bild.gleise[`${b.ost.abschnitt}-${n}`] = { id: b.ost.abschnitt, weg: [p(396, y1), p(klein ? 500 : 494, y1)], nummer: p(klein ? (n === '5' || n === '2' ? 500 : 464) : 428, y1) };
+  bild.gleise[n + '11'] = { weg: [p(104, y1), p(168, y1)], ...(klein ? {} : { nummer: p(134, y1) }), melder: X(104) };
+  bild.gleise[n + '21'] = { weg: [p(332, y1), p(396, y1)], ...(klein ? {} : { nummer: p(364, y1) }), melder: X(390) };
+  for (let i = 1; i <= b.gleise.length; i++) {
+    bild.gleise[`${n}0${i}`] = { weg: [p(l(i), y(i)), p(r(i), y(i))], nummer: p(250, y(i)), melder: X(l(i)) };
+    bild.grenzen.push({ ort: p(l(i), y(i)) }, { ort: p(r(i), y(i)) });
+    bild.signale[`${n}N${i}`] = { ort: p(l(i), y(i)), form: 'rund', name: 'N' + i, fuem: [X(l(i)) - 5, y(i)], zfm: [X(l(i)) + 11, y(i)] };
+    bild.signale[`${n}P${i}`] = { ort: p(r(i), y(i)), form: 'lang', name: 'P' + i, fuem: [X(r(i)) + 5, y(i)], zfm: [X(r(i)) - 6, y(i)] };
+    if (b.gleise[i - 1]!.bahnsteig) bild.bahnsteige.push({ ort: [X(i === 1 ? 244 : 253) - (klein ? 6 : 0), y(i) - (klein ? 6 : 9)], breite: klein ? 14 : i === 1 ? 32 : 24 });
+  }
+  bild.grenzen.push(...[104, 168, 332, 396].map(x => ({ ort: p(x, y1) })));
+  for (const [k, sp, kn, v] of [[b.weichen.west, 168, 180, 1], [b.weichen.ost, 332, 320, -1]] as const) {
+    const e = v > 0 ? 208 : 292, i2 = v > 0 ? 222 : 278, bei = (yy: number) => kn + v * 17 * (yy - y1) / 35;
+    bild.weichen[`${n}W${k[0]}`] = { spitze: p(sp, y1), knoten: p(kn, y1), plus: [p(e, y1)], minus: drei ? [p(bei(mitte), mitte)] : [p(bei(y2), y2), p(i2, y2)], name: [X(sp + 8 * v), y1 - 8], bezeichnung: k[0]! };
+    if (drei) {
+      bild.grenzen.push({ ort: p(bei(mitte), mitte), steil: true });
+      bild.weichen[`${n}W${k[1]}`] = { spitze: p(bei(mitte), mitte), knoten: p(bei(y2 - 6), y2 - 6), plus: [p(bei(y2), y2), p(i2, y2)], minus: [p(bei(y3), y3), p(i2, y3)], name: [X(bei(y2)) - 13 * v, y2 - 2], bezeichnung: k[1]! };
+    }
+  }
+  bild.signale[n + 'F'] = { ort: p(104, y1), form: 'rund', name: 'F', fuem: p(115, y1) };
+  bild.signale[n + 'A'] = { ort: p(396, y1), form: 'rund', name: 'A', fuem: p(384, y1) };
+  bild.ziele[n + b.west.kuerzel] = { ort: p(104, y1), art: 'zug', richtung: 'west', name: b.west.kuerzel, zfm: p(98, y1), erlaubnis: p(klein ? 80 : 88, y1) };
+  bild.ziele[n + b.ost.kuerzel] = { ort: p(396, y1), art: 'zug', richtung: 'ost', name: b.ost.kuerzel, zfm: p(402, y1), erlaubnis: p(klein ? 420 : 412, y1) };
+  if (n === '2' && !klein) bild.ziele[`G${n}21X`] = { ort: p(349, y1), art: 'rangier', richtung: 'ost', name: `G${n}21X` };
+  if (b.bue) bild.bahnuebergaenge['BU' + b.bue.km] = { ort: p(156, y1), oben: y1 - 14, unten: y1 + 14 };
+  if (!klein) { b.fremdWest.forEach((name, i) => bild.fremde.push({ ort: p(52 - i * 16, y1), name })); b.fremdOst.forEach((name, i) => bild.fremde.push({ ort: p(456 + i * 16, y1), name })); }
+  if (klein) return;
+  bild.vorsignale.push({ ort: p(30, y1), richtung: 'ost', signal: n + 'F' }, { ort: p(470, y1), richtung: 'west', signal: n + 'A' });
+  bild.texte.push({ text: 'n. ' + b.west.nachbar, ort: p(8, y1 + 22) }, { text: 'n. ' + b.ost.nachbar, ort: p(456, y1 + 22) });
+  if (b.west.halt) { bild.texte.push({ text: b.west.halt, ort: p(34, y1 - 27) }); bild.bahnsteige.push({ ort: p(44, y1 - 17), breite: 16 }); }
+  if (b.ost.halt) { bild.texte.push({ text: b.ost.halt, ort: p(434, y1 - 27) }); bild.bahnsteige.push({ ort: p(440, y1 - 17), breite: 16 }); }
+}
+const leer = (name: string, hoehe: number): Lupenbild => ({ zeichen: 'l90', name, breite: 500, hoehe, titel: [], texte: [], bahnsteige: [], gleise: {}, weichen: {}, grenzen: [], signale: {}, vorsignale: [], ziele: {}, bahnuebergaenge: {}, fremde: [] });
+const [KIL, ROT, BIE, EYA] = BF as [Bahnhof, Bahnhof, Bahnhof, Bahnhof];
+const l1 = leer('L_1', 278), l2 = leer('L_2', 278), bereich = leer('B_1', 278);
+zeichne(l1, KIL, 0, 56, 1); zeichne(l1, ROT, 0, 178, 1); zeichne(l2, EYA, 0, 56, 1); zeichne(l2, BIE, 0, 178, 1);
+zeichne(bereich, EYA, 0, 56, 0.5); zeichne(bereich, BIE, 250, 56, 0.5); zeichne(bereich, ROT, 0, 178, 0.5); zeichne(bereich, KIL, 250, 178, 0.5);
 
-const h = (s: string) => { const [a, b] = s.split(':').map(Number); return a! * 3600 + b! * 60; };
-const zug = (gattung: string, nr: string, von: string, nach: string, gleis: string, ein: string, ab: string, laenge = 55, vmax = 120): FahrplanEintrag => ({ nr, gattung, von, nach, gleis, einbruch: h(ein), abfahrt: h(ab), laenge, achsen: Math.round(laenge / 7) * 2, vmax });
-const fahrplan: FahrplanEintrag[] = [];
-for (let s = 6; s < 22; s++) {
-  const n = (s - 6) * 2, t = (m: number) => `${s}:${String(m).padStart(2, '0')}`;
-  fahrplan.push(zug('RB', String(22801 + n), 'TKC', 'TBIE', '201', t(4), t(12)), zug('RB', String(22802 + n), 'TBIE', 'TKC', '202', t(5), t(13)));
-  if (s % 2 === 0) fahrplan.push(zug('RE', String(19001 + n), 'TKC', 'TBIE', '201', t(34), t(39), 100, 140)); else fahrplan.push(zug('G', String(61000 + n), 'TBIE', 'TKC', '203', t(34), t(43), 380, 90));
+// ---------- Fahrplan (erfunden) ----------
+const T = (h: number, m: number) => (h * 60 + m) * 60, fahrplan: FahrplanEintrag[] = [];
+const zug = (gattung: string, nr: number, west: boolean, ein: number, halte: [string, number][], laenge: number, vmax: number) => fahrplan.push({ nr: String(nr), gattung, von: west ? '1TT' : '5TH', nach: west ? '5TH' : '1TT', gleis: halte[0]![0], einbruch: ein, abfahrt: halte[0]![1], laenge, achsen: Math.round(laenge / 7) * 2, vmax, halte: halte.map(([gleis, abfahrt]) => ({ gleis, abfahrt })) });
+for (let h = 6; h < 22; h++) {
+  const n = (h - 6) * 2;
+  zug('RB', 22801 + n, true, T(h, 2), [['101', T(h, 6)], ['201', T(h, 13)], ['401', T(h, 20)], ['501', T(h, 26)]], 55, 120);
+  zug('RB', 22802 + n, false, T(h, 48), [['502', T(h, 53)], ['401', T(h, 59)], ['202', T(h + 1, 14)], ['101', T(h + 1, 21)]], 55, 120);
+  if (h % 2 === 0) zug('RE', 19001 + n, true, T(h, 28), [['201', T(h, 36)]], 100, 140); else zug('G', 61000 + n, false, T(h, 31), [['203', T(h, 46)]], 380, 90);
 }
 fahrplan.sort((a, b) => a.einbruch - b.einbruch);
 
 const paket: Stellwerkspaket = {
-  format: 1, id: 'rottenburg', name: 'Rottenburg (Neckar)', version: '1.0.0', bauart: 'l90', bezirk: '', beginn: h('6:00'), dwegAufloesezeit: 40,
-  abschnitte: [
-    { id: '291', art: 'strecke', laenge: 5200, west: null, ost: '211' }, { id: '211', art: 'gleis', laenge: 450, west: '291', ost: '2W4' },
-    { id: '201', art: 'gleis', laenge: 400, west: '2W4', ost: '2W1', bahnsteig: true }, { id: '202', art: 'gleis', laenge: 460, west: '2W3', ost: '2W2', bahnsteig: true }, { id: '203', art: 'gleis', laenge: 450, west: '2W3', ost: '2W2' },
-    { id: '221', art: 'gleis', laenge: 420, west: '2W1', ost: '281' }, { id: '281', art: 'strecke', laenge: 4100, west: '221', ost: null },
-  ],
-  weichen: [
-    { id: '2W4', laenge: 70, spitze: 'west', spitzeNach: '211', plus: '201', minus: '2W3', laufzeit: 6 }, { id: '2W3', laenge: 70, spitze: 'west', spitzeNach: '2W4', plus: '202', minus: '203', laufzeit: 6 },
-    { id: '2W2', laenge: 80, spitze: 'ost', spitzeNach: '2W1', plus: '202', minus: '203', laufzeit: 6 }, { id: '2W1', laenge: 80, spitze: 'ost', spitzeNach: '221', plus: '201', minus: '2W2', laufzeit: 6 },
-  ],
-  signale: [
-    { id: '2F', art: 'einfahr', abschnitt: '291', richtung: 'ost' }, { id: '2A', art: 'einfahr', abschnitt: '281', richtung: 'west' },
-    ...['1', '2', '3'].flatMap(g => [{ id: '2N' + g, art: 'ausfahr' as const, abschnitt: '20' + g, richtung: 'west' as const }, { id: '2P' + g, art: 'ausfahr' as const, abschnitt: '20' + g, richtung: 'ost' as const }]),
-  ],
-  halttafeln: [{ id: 'G221X', abschnitt: '221', richtung: 'ost' }],
-  strecken: [{ id: 'TBIE', abschnitt: '291', nachbar: 'Bieringen', seite: 'west', vmax: 90, erlaubnisZuBeginn: 'nachbar' }, { id: 'TKC', abschnitt: '281', nachbar: 'Kilchberg', seite: 'ost', vmax: 100, erlaubnisZuBeginn: 'nachbar' }],
-  bahnuebergaenge: [{ id: 'BU59.6', name: '59,6', abschnitt: '211', schliesszeit: 35, oeffnungszeit: 10, hoechstzeit: 420 }],
-  fahrstrassen: fs, fahrplan, ansichten: { lupe, bereichsuebersicht: lupe },
+  format: 1, id: 'rottenburg', name: 'Rottenburg (Neckar)', version: '2.0.0', bauart: 'l90', bezirk: '', beginn: T(6, 0), dwegAufloesezeit: 40, bahnhoefe: BF.map(b => ({ id: b.nr, name: b.name })),
+  abschnitte, weichen, signale, halttafeln, strecken, bahnuebergaenge: uebergaenge, fahrstrassen: fs, fahrplan, ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
   quelle: 'Gleise, Signale, Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0, Stand 31.12.2026',
-  annahmen: ['Weichennummern 1 bis 4', 'Signalnamen 2F, 2N1, 2P1, 2P2', 'Freimeldeabschnitte und Gleisnummern', 'Durchrutschwege und Flankenschutz', 'Rangierfahrstraßen nach G221X', 'Geschwindigkeit in Gleis 1', 'Schließzeit und Einschaltung des Bahnübergangs', 'Fahrplan und Zugnummern', 'Bauart L90 am Ort (belegt ist die Fernsteuerzentrale)'],
+  annahmen: ['Weichennummern, belegt sind nur 1 und 19 in Eyach', 'Signalnamen 1F, 2F, 2N1, 2P1, 2P2, 4P1, 4P2, 5P2', 'Freimeldeabschnitte und Gleisnummern', 'Durchrutschwege und Flankenschutz', 'Rangierfahrstraßen nach G221X', 'Geschwindigkeiten außer Gleis 2 und 3 in Rottenburg', 'Bahnsteige in Kilchberg, Bieringen und Eyach', 'Länge der Strecken nach Tübingen und Horb', 'Ortsgestellte Weichen 11 und 13 in Eyach sind nicht dargestellt', 'Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5', 'Bahnübergänge der Strecke sind nicht überwacht dargestellt', 'Fahrplan und Zugnummern', 'Bauart L90 am Ort, belegt ist die Fernsteuerzentrale'],
 };
 writeFileSync(new URL('../stellwerke/rottenburg.json', import.meta.url), JSON.stringify(paket, null, 1) + '\n');

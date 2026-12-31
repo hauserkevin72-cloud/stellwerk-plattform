@@ -2,25 +2,106 @@
  "format": 1,
  "id": "rottenburg",
  "name": "Rottenburg (Neckar)",
- "version": "1.0.0",
+ "version": "2.0.0",
  "bauart": "l90",
  "bezirk": "",
  "beginn": 21600,
  "dwegAufloesezeit": 40,
+ "bahnhoefe": [
+  {
+   "id": "1",
+   "name": "Kilchberg"
+  },
+  {
+   "id": "2",
+   "name": "Rottenburg"
+  },
+  {
+   "id": "4",
+   "name": "Bieringen"
+  },
+  {
+   "id": "5",
+   "name": "Eyach"
+  }
+ ],
  "abschnitte": [
+  {
+   "id": "181",
+   "art": "strecke",
+   "laenge": 3000,
+   "ost": null,
+   "west": "121"
+  },
+  {
+   "id": "191",
+   "art": "strecke",
+   "laenge": 4140,
+   "ost": "111",
+   "west": "221"
+  },
   {
    "id": "291",
    "art": "strecke",
-   "laenge": 5200,
-   "west": null,
-   "ost": "211"
+   "laenge": 5240,
+   "ost": "211",
+   "west": "421"
+  },
+  {
+   "id": "491",
+   "art": "strecke",
+   "laenge": 4820,
+   "ost": "411",
+   "west": "521"
+  },
+  {
+   "id": "591",
+   "art": "strecke",
+   "laenge": 4000,
+   "ost": "511",
+   "west": null
+  },
+  {
+   "id": "111",
+   "art": "gleis",
+   "laenge": 360,
+   "west": "191",
+   "ost": "1W2",
+   "bahnhof": "1"
+  },
+  {
+   "id": "101",
+   "art": "gleis",
+   "laenge": 610,
+   "west": "1W2",
+   "ost": "1W1",
+   "bahnhof": "1",
+   "bahnsteig": true
+  },
+  {
+   "id": "102",
+   "art": "gleis",
+   "laenge": 610,
+   "west": "1W2",
+   "ost": "1W1",
+   "bahnhof": "1",
+   "bahnsteig": true
+  },
+  {
+   "id": "121",
+   "art": "gleis",
+   "laenge": 350,
+   "west": "1W1",
+   "ost": "181",
+   "bahnhof": "1"
   },
   {
    "id": "211",
    "art": "gleis",
    "laenge": 450,
    "west": "291",
-   "ost": "2W4"
+   "ost": "2W4",
+   "bahnhof": "2"
   },
   {
    "id": "201",
@@ -28,6 +109,7 @@
    "laenge": 400,
    "west": "2W4",
    "ost": "2W1",
+   "bahnhof": "2",
    "bahnsteig": true
   },
   {
@@ -36,6 +118,7 @@
    "laenge": 460,
    "west": "2W3",
    "ost": "2W2",
+   "bahnhof": "2",
    "bahnsteig": true
   },
   {
@@ -43,62 +126,225 @@
    "art": "gleis",
    "laenge": 450,
    "west": "2W3",
-   "ost": "2W2"
+   "ost": "2W2",
+   "bahnhof": "2"
   },
   {
    "id": "221",
    "art": "gleis",
    "laenge": 420,
    "west": "2W1",
-   "ost": "281"
+   "ost": "191",
+   "bahnhof": "2"
   },
   {
-   "id": "281",
-   "art": "strecke",
-   "laenge": 4100,
-   "west": "221",
-   "ost": null
+   "id": "411",
+   "art": "gleis",
+   "laenge": 530,
+   "west": "491",
+   "ost": "4W2",
+   "bahnhof": "4"
+  },
+  {
+   "id": "401",
+   "art": "gleis",
+   "laenge": 530,
+   "west": "4W2",
+   "ost": "4W1",
+   "bahnhof": "4",
+   "bahnsteig": true
+  },
+  {
+   "id": "402",
+   "art": "gleis",
+   "laenge": 500,
+   "west": "4W2",
+   "ost": "4W1",
+   "bahnhof": "4",
+   "bahnsteig": true
+  },
+  {
+   "id": "421",
+   "art": "gleis",
+   "laenge": 340,
+   "west": "4W1",
+   "ost": "291",
+   "bahnhof": "4"
+  },
+  {
+   "id": "511",
+   "art": "gleis",
+   "laenge": 550,
+   "west": "591",
+   "ost": "5W19",
+   "bahnhof": "5"
+  },
+  {
+   "id": "501",
+   "art": "gleis",
+   "laenge": 520,
+   "west": "5W19",
+   "ost": "5W1",
+   "bahnhof": "5",
+   "bahnsteig": true
+  },
+  {
+   "id": "502",
+   "art": "gleis",
+   "laenge": 520,
+   "west": "5W19",
+   "ost": "5W1",
+   "bahnhof": "5",
+   "bahnsteig": true
+  },
+  {
+   "id": "521",
+   "art": "gleis",
+   "laenge": 320,
+   "west": "5W1",
+   "ost": "491",
+   "bahnhof": "5"
   }
  ],
  "weichen": [
   {
+   "id": "1W2",
+   "laenge": 75,
+   "spitze": "west",
+   "spitzeNach": "111",
+   "plus": "101",
+   "minus": "102",
+   "laufzeit": 6,
+   "bahnhof": "1"
+  },
+  {
+   "id": "1W1",
+   "laenge": 75,
+   "spitze": "ost",
+   "spitzeNach": "121",
+   "plus": "101",
+   "minus": "102",
+   "laufzeit": 6,
+   "bahnhof": "1"
+  },
+  {
    "id": "2W4",
-   "laenge": 70,
+   "laenge": 75,
    "spitze": "west",
    "spitzeNach": "211",
    "plus": "201",
    "minus": "2W3",
-   "laufzeit": 6
+   "laufzeit": 6,
+   "bahnhof": "2"
   },
   {
    "id": "2W3",
-   "laenge": 70,
+   "laenge": 75,
    "spitze": "west",
    "spitzeNach": "2W4",
    "plus": "202",
    "minus": "203",
-   "laufzeit": 6
-  },
-  {
-   "id": "2W2",
-   "laenge": 80,
-   "spitze": "ost",
-   "spitzeNach": "2W1",
-   "plus": "202",
-   "minus": "203",
-   "laufzeit": 6
+   "laufzeit": 6,
+   "bahnhof": "2"
   },
   {
    "id": "2W1",
-   "laenge": 80,
+   "laenge": 75,
    "spitze": "ost",
    "spitzeNach": "221",
    "plus": "201",
    "minus": "2W2",
-   "laufzeit": 6
+   "laufzeit": 6,
+   "bahnhof": "2"
+  },
+  {
+   "id": "2W2",
+   "laenge": 75,
+   "spitze": "ost",
+   "spitzeNach": "2W1",
+   "plus": "202",
+   "minus": "203",
+   "laufzeit": 6,
+   "bahnhof": "2"
+  },
+  {
+   "id": "4W2",
+   "laenge": 75,
+   "spitze": "west",
+   "spitzeNach": "411",
+   "plus": "401",
+   "minus": "402",
+   "laufzeit": 6,
+   "bahnhof": "4"
+  },
+  {
+   "id": "4W1",
+   "laenge": 75,
+   "spitze": "ost",
+   "spitzeNach": "421",
+   "plus": "401",
+   "minus": "402",
+   "laufzeit": 6,
+   "bahnhof": "4"
+  },
+  {
+   "id": "5W19",
+   "laenge": 75,
+   "spitze": "west",
+   "spitzeNach": "511",
+   "plus": "501",
+   "minus": "502",
+   "laufzeit": 6,
+   "bahnhof": "5"
+  },
+  {
+   "id": "5W1",
+   "laenge": 75,
+   "spitze": "ost",
+   "spitzeNach": "521",
+   "plus": "501",
+   "minus": "502",
+   "laufzeit": 6,
+   "bahnhof": "5"
   }
  ],
  "signale": [
+  {
+   "id": "1F",
+   "art": "einfahr",
+   "abschnitt": "191",
+   "richtung": "ost"
+  },
+  {
+   "id": "1A",
+   "art": "einfahr",
+   "abschnitt": "181",
+   "richtung": "west"
+  },
+  {
+   "id": "1N1",
+   "art": "ausfahr",
+   "abschnitt": "101",
+   "richtung": "west"
+  },
+  {
+   "id": "1P1",
+   "art": "ausfahr",
+   "abschnitt": "101",
+   "richtung": "ost"
+  },
+  {
+   "id": "1N2",
+   "art": "ausfahr",
+   "abschnitt": "102",
+   "richtung": "west"
+  },
+  {
+   "id": "1P2",
+   "art": "ausfahr",
+   "abschnitt": "102",
+   "richtung": "ost"
+  },
   {
    "id": "2F",
    "art": "einfahr",
@@ -108,7 +354,7 @@
   {
    "id": "2A",
    "art": "einfahr",
-   "abschnitt": "281",
+   "abschnitt": "191",
    "richtung": "west"
   },
   {
@@ -146,30 +392,179 @@
    "art": "ausfahr",
    "abschnitt": "203",
    "richtung": "ost"
+  },
+  {
+   "id": "4F",
+   "art": "einfahr",
+   "abschnitt": "491",
+   "richtung": "ost"
+  },
+  {
+   "id": "4A",
+   "art": "einfahr",
+   "abschnitt": "291",
+   "richtung": "west"
+  },
+  {
+   "id": "4N1",
+   "art": "ausfahr",
+   "abschnitt": "401",
+   "richtung": "west"
+  },
+  {
+   "id": "4P1",
+   "art": "ausfahr",
+   "abschnitt": "401",
+   "richtung": "ost"
+  },
+  {
+   "id": "4N2",
+   "art": "ausfahr",
+   "abschnitt": "402",
+   "richtung": "west"
+  },
+  {
+   "id": "4P2",
+   "art": "ausfahr",
+   "abschnitt": "402",
+   "richtung": "ost"
+  },
+  {
+   "id": "5F",
+   "art": "einfahr",
+   "abschnitt": "591",
+   "richtung": "ost"
+  },
+  {
+   "id": "5A",
+   "art": "einfahr",
+   "abschnitt": "491",
+   "richtung": "west"
+  },
+  {
+   "id": "5N1",
+   "art": "ausfahr",
+   "abschnitt": "501",
+   "richtung": "west"
+  },
+  {
+   "id": "5P1",
+   "art": "ausfahr",
+   "abschnitt": "501",
+   "richtung": "ost"
+  },
+  {
+   "id": "5N2",
+   "art": "ausfahr",
+   "abschnitt": "502",
+   "richtung": "west"
+  },
+  {
+   "id": "5P2",
+   "art": "ausfahr",
+   "abschnitt": "502",
+   "richtung": "ost"
   }
  ],
  "halttafeln": [
   {
+   "id": "G121X",
+   "abschnitt": "121",
+   "richtung": "ost"
+  },
+  {
    "id": "G221X",
    "abschnitt": "221",
+   "richtung": "ost"
+  },
+  {
+   "id": "G421X",
+   "abschnitt": "421",
+   "richtung": "ost"
+  },
+  {
+   "id": "G521X",
+   "abschnitt": "521",
    "richtung": "ost"
   }
  ],
  "strecken": [
   {
-   "id": "TBIE",
+   "id": "1TRT",
+   "abschnitt": "191",
+   "nachbar": "Rottenburg",
+   "seite": "west",
+   "vmax": 100,
+   "bahnhof": "1",
+   "gegen": "2TKC",
+   "erlaubnisZuBeginn": "eigen"
+  },
+  {
+   "id": "1TT",
+   "abschnitt": "181",
+   "nachbar": "Tübingen",
+   "seite": "ost",
+   "vmax": 100,
+   "bahnhof": "1",
+   "erlaubnisZuBeginn": "nachbar"
+  },
+  {
+   "id": "2TBIE",
    "abschnitt": "291",
    "nachbar": "Bieringen",
    "seite": "west",
    "vmax": 90,
-   "erlaubnisZuBeginn": "nachbar"
+   "bahnhof": "2",
+   "gegen": "4TRT",
+   "erlaubnisZuBeginn": "eigen"
   },
   {
-   "id": "TKC",
-   "abschnitt": "281",
+   "id": "2TKC",
+   "abschnitt": "191",
    "nachbar": "Kilchberg",
    "seite": "ost",
    "vmax": 100,
+   "bahnhof": "2",
+   "gegen": "1TRT",
+   "erlaubnisZuBeginn": "nachbar"
+  },
+  {
+   "id": "4TEY",
+   "abschnitt": "491",
+   "nachbar": "Eyach",
+   "seite": "west",
+   "vmax": 90,
+   "bahnhof": "4",
+   "gegen": "5TBIE",
+   "erlaubnisZuBeginn": "eigen"
+  },
+  {
+   "id": "4TRT",
+   "abschnitt": "291",
+   "nachbar": "Rottenburg",
+   "seite": "ost",
+   "vmax": 100,
+   "bahnhof": "4",
+   "gegen": "2TBIE",
+   "erlaubnisZuBeginn": "nachbar"
+  },
+  {
+   "id": "5TH",
+   "abschnitt": "591",
+   "nachbar": "Horb",
+   "seite": "west",
+   "vmax": 90,
+   "bahnhof": "5",
+   "erlaubnisZuBeginn": "nachbar"
+  },
+  {
+   "id": "5TBIE",
+   "abschnitt": "491",
+   "nachbar": "Bieringen",
+   "seite": "ost",
+   "vmax": 100,
+   "bahnhof": "5",
+   "gegen": "4TEY",
    "erlaubnisZuBeginn": "nachbar"
   }
  ],
@@ -181,16 +576,196 @@
    "schliesszeit": 35,
    "oeffnungszeit": 10,
    "hoechstzeit": 420
+  },
+  {
+   "id": "BU66.5",
+   "name": "66,5",
+   "abschnitt": "411",
+   "schliesszeit": 35,
+   "oeffnungszeit": 10,
+   "hoechstzeit": 420
   }
  ],
  "fahrstrassen": [
   {
+   "id": "1F.1P1",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "1F",
+   "ziel": "1P1",
+   "fahrweg": [
+    "111",
+    "1W2",
+    "101"
+   ],
+   "durchrutschweg": [
+    "1W1"
+   ],
+   "lagen": {
+    "1W2": "plus",
+    "1W1": "plus"
+   },
+   "flankenschutz": [
+    "1N2"
+   ]
+  },
+  {
+   "id": "1A.1N1",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "1A",
+   "ziel": "1N1",
+   "fahrweg": [
+    "121",
+    "1W1",
+    "101"
+   ],
+   "durchrutschweg": [
+    "1W2"
+   ],
+   "lagen": {
+    "1W2": "plus",
+    "1W1": "plus"
+   },
+   "flankenschutz": [
+    "1P2"
+   ]
+  },
+  {
+   "id": "1N1.1TRT",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "1N1",
+   "ziel": "1TRT",
+   "fahrweg": [
+    "1W2",
+    "111"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W2": "plus"
+   },
+   "flankenschutz": [
+    "1N2"
+   ],
+   "strecke": "1TRT"
+  },
+  {
+   "id": "1P1.1TT",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "1P1",
+   "ziel": "1TT",
+   "fahrweg": [
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "plus"
+   },
+   "flankenschutz": [
+    "1P2"
+   ],
+   "strecke": "1TT"
+  },
+  {
+   "id": "1F.1P2",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "1F",
+   "ziel": "1P2",
+   "fahrweg": [
+    "111",
+    "1W2",
+    "102"
+   ],
+   "durchrutschweg": [
+    "1W1"
+   ],
+   "lagen": {
+    "1W2": "minus",
+    "1W1": "minus"
+   },
+   "flankenschutz": [
+    "1N1"
+   ]
+  },
+  {
+   "id": "1A.1N2",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "1A",
+   "ziel": "1N2",
+   "fahrweg": [
+    "121",
+    "1W1",
+    "102"
+   ],
+   "durchrutschweg": [
+    "1W2"
+   ],
+   "lagen": {
+    "1W2": "minus",
+    "1W1": "minus"
+   },
+   "flankenschutz": [
+    "1P1"
+   ]
+  },
+  {
+   "id": "1N2.1TRT",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "1N2",
+   "ziel": "1TRT",
+   "fahrweg": [
+    "1W2",
+    "111"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W2": "minus"
+   },
+   "flankenschutz": [
+    "1N1"
+   ],
+   "strecke": "1TRT"
+  },
+  {
+   "id": "1P2.1TT",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "1P2",
+   "ziel": "1TT",
+   "fahrweg": [
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "minus"
+   },
+   "flankenschutz": [
+    "1P1"
+   ],
+   "strecke": "1TT"
+  },
+  {
    "id": "2F.2P1",
    "zwischensignale": [],
+   "vmax": 90,
    "art": "zug",
    "start": "2F",
    "ziel": "2P1",
-   "vmax": 90,
    "fahrweg": [
     "211",
     "2W4",
@@ -211,10 +786,10 @@
   {
    "id": "2A.2N1",
    "zwischensignale": [],
+   "vmax": 90,
    "art": "zug",
    "start": "2A",
    "ziel": "2N1",
-   "vmax": 90,
    "fahrweg": [
     "221",
     "2W1",
@@ -233,12 +808,12 @@
    ]
   },
   {
-   "id": "2N1.TBIE",
+   "id": "2N1.2TBIE",
    "zwischensignale": [],
+   "vmax": 90,
    "art": "zug",
    "start": "2N1",
-   "ziel": "TBIE",
-   "vmax": 90,
+   "ziel": "2TBIE",
    "fahrweg": [
     "2W4",
     "211"
@@ -251,15 +826,15 @@
     "2N2",
     "2N3"
    ],
-   "strecke": "TBIE"
+   "strecke": "2TBIE"
   },
   {
-   "id": "2P1.TKC",
+   "id": "2P1.2TKC",
    "zwischensignale": [],
+   "vmax": 90,
    "art": "zug",
    "start": "2P1",
-   "ziel": "TKC",
-   "vmax": 90,
+   "ziel": "2TKC",
    "fahrweg": [
     "2W1",
     "221"
@@ -272,15 +847,15 @@
     "2P2",
     "2P3"
    ],
-   "strecke": "TKC"
+   "strecke": "2TKC"
   },
   {
    "id": "2P1-G221X",
    "zwischensignale": [],
+   "vmax": 25,
    "art": "rangier",
    "start": "2P1",
    "ziel": "G221X",
-   "vmax": 25,
    "fahrweg": [
     "2W1",
     "221"
@@ -294,10 +869,10 @@
   {
    "id": "2F.2P2",
    "zwischensignale": [],
+   "vmax": 50,
    "art": "zug",
    "start": "2F",
    "ziel": "2P2",
-   "vmax": 50,
    "fahrweg": [
     "211",
     "2W4",
@@ -322,10 +897,10 @@
   {
    "id": "2A.2N2",
    "zwischensignale": [],
+   "vmax": 50,
    "art": "zug",
    "start": "2A",
    "ziel": "2N2",
-   "vmax": 50,
    "fahrweg": [
     "221",
     "2W1",
@@ -348,12 +923,12 @@
    ]
   },
   {
-   "id": "2N2.TBIE",
+   "id": "2N2.2TBIE",
    "zwischensignale": [],
+   "vmax": 50,
    "art": "zug",
    "start": "2N2",
-   "ziel": "TBIE",
-   "vmax": 50,
+   "ziel": "2TBIE",
    "fahrweg": [
     "2W3",
     "2W4",
@@ -368,15 +943,15 @@
     "2N1",
     "2N3"
    ],
-   "strecke": "TBIE"
+   "strecke": "2TBIE"
   },
   {
-   "id": "2P2.TKC",
+   "id": "2P2.2TKC",
    "zwischensignale": [],
+   "vmax": 50,
    "art": "zug",
    "start": "2P2",
-   "ziel": "TKC",
-   "vmax": 50,
+   "ziel": "2TKC",
    "fahrweg": [
     "2W2",
     "2W1",
@@ -391,15 +966,15 @@
     "2P1",
     "2P3"
    ],
-   "strecke": "TKC"
+   "strecke": "2TKC"
   },
   {
    "id": "2P2-G221X",
    "zwischensignale": [],
+   "vmax": 25,
    "art": "rangier",
    "start": "2P2",
    "ziel": "G221X",
-   "vmax": 25,
    "fahrweg": [
     "2W2",
     "2W1",
@@ -415,10 +990,10 @@
   {
    "id": "2F.2P3",
    "zwischensignale": [],
+   "vmax": 40,
    "art": "zug",
    "start": "2F",
    "ziel": "2P3",
-   "vmax": 40,
    "fahrweg": [
     "211",
     "2W4",
@@ -443,10 +1018,10 @@
   {
    "id": "2A.2N3",
    "zwischensignale": [],
+   "vmax": 40,
    "art": "zug",
    "start": "2A",
    "ziel": "2N3",
-   "vmax": 40,
    "fahrweg": [
     "221",
     "2W1",
@@ -469,12 +1044,12 @@
    ]
   },
   {
-   "id": "2N3.TBIE",
+   "id": "2N3.2TBIE",
    "zwischensignale": [],
+   "vmax": 40,
    "art": "zug",
    "start": "2N3",
-   "ziel": "TBIE",
-   "vmax": 40,
+   "ziel": "2TBIE",
    "fahrweg": [
     "2W3",
     "2W4",
@@ -489,15 +1064,15 @@
     "2N1",
     "2N2"
    ],
-   "strecke": "TBIE"
+   "strecke": "2TBIE"
   },
   {
-   "id": "2P3.TKC",
+   "id": "2P3.2TKC",
    "zwischensignale": [],
+   "vmax": 40,
    "art": "zug",
    "start": "2P3",
-   "ziel": "TKC",
-   "vmax": 40,
+   "ziel": "2TKC",
    "fahrweg": [
     "2W2",
     "2W1",
@@ -512,15 +1087,15 @@
     "2P1",
     "2P2"
    ],
-   "strecke": "TKC"
+   "strecke": "2TKC"
   },
   {
    "id": "2P3-G221X",
    "zwischensignale": [],
+   "vmax": 25,
    "art": "rangier",
    "start": "2P3",
    "ziel": "G221X",
-   "vmax": 25,
    "fahrweg": [
     "2W2",
     "2W1",
@@ -532,673 +1107,1811 @@
     "2W2": "minus"
    },
    "flankenschutz": []
+  },
+  {
+   "id": "4F.4P1",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "4F",
+   "ziel": "4P1",
+   "fahrweg": [
+    "411",
+    "4W2",
+    "401"
+   ],
+   "durchrutschweg": [
+    "4W1"
+   ],
+   "lagen": {
+    "4W2": "plus",
+    "4W1": "plus"
+   },
+   "flankenschutz": [
+    "4N2"
+   ]
+  },
+  {
+   "id": "4A.4N1",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "4A",
+   "ziel": "4N1",
+   "fahrweg": [
+    "421",
+    "4W1",
+    "401"
+   ],
+   "durchrutschweg": [
+    "4W2"
+   ],
+   "lagen": {
+    "4W2": "plus",
+    "4W1": "plus"
+   },
+   "flankenschutz": [
+    "4P2"
+   ]
+  },
+  {
+   "id": "4N1.4TEY",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "4N1",
+   "ziel": "4TEY",
+   "fahrweg": [
+    "4W2",
+    "411"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "4W2": "plus"
+   },
+   "flankenschutz": [
+    "4N2"
+   ],
+   "strecke": "4TEY"
+  },
+  {
+   "id": "4P1.4TRT",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "4P1",
+   "ziel": "4TRT",
+   "fahrweg": [
+    "4W1",
+    "421"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "4W1": "plus"
+   },
+   "flankenschutz": [
+    "4P2"
+   ],
+   "strecke": "4TRT"
+  },
+  {
+   "id": "4F.4P2",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "4F",
+   "ziel": "4P2",
+   "fahrweg": [
+    "411",
+    "4W2",
+    "402"
+   ],
+   "durchrutschweg": [
+    "4W1"
+   ],
+   "lagen": {
+    "4W2": "minus",
+    "4W1": "minus"
+   },
+   "flankenschutz": [
+    "4N1"
+   ]
+  },
+  {
+   "id": "4A.4N2",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "4A",
+   "ziel": "4N2",
+   "fahrweg": [
+    "421",
+    "4W1",
+    "402"
+   ],
+   "durchrutschweg": [
+    "4W2"
+   ],
+   "lagen": {
+    "4W2": "minus",
+    "4W1": "minus"
+   },
+   "flankenschutz": [
+    "4P1"
+   ]
+  },
+  {
+   "id": "4N2.4TEY",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "4N2",
+   "ziel": "4TEY",
+   "fahrweg": [
+    "4W2",
+    "411"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "4W2": "minus"
+   },
+   "flankenschutz": [
+    "4N1"
+   ],
+   "strecke": "4TEY"
+  },
+  {
+   "id": "4P2.4TRT",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "4P2",
+   "ziel": "4TRT",
+   "fahrweg": [
+    "4W1",
+    "421"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "4W1": "minus"
+   },
+   "flankenschutz": [
+    "4P1"
+   ],
+   "strecke": "4TRT"
+  },
+  {
+   "id": "5F.5P1",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "5F",
+   "ziel": "5P1",
+   "fahrweg": [
+    "511",
+    "5W19",
+    "501"
+   ],
+   "durchrutschweg": [
+    "5W1"
+   ],
+   "lagen": {
+    "5W19": "plus",
+    "5W1": "plus"
+   },
+   "flankenschutz": [
+    "5N2"
+   ]
+  },
+  {
+   "id": "5A.5N1",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "5A",
+   "ziel": "5N1",
+   "fahrweg": [
+    "521",
+    "5W1",
+    "501"
+   ],
+   "durchrutschweg": [
+    "5W19"
+   ],
+   "lagen": {
+    "5W19": "plus",
+    "5W1": "plus"
+   },
+   "flankenschutz": [
+    "5P2"
+   ]
+  },
+  {
+   "id": "5N1.5TH",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "5N1",
+   "ziel": "5TH",
+   "fahrweg": [
+    "5W19",
+    "511"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "5W19": "plus"
+   },
+   "flankenschutz": [
+    "5N2"
+   ],
+   "strecke": "5TH"
+  },
+  {
+   "id": "5P1.5TBIE",
+   "zwischensignale": [],
+   "vmax": 90,
+   "art": "zug",
+   "start": "5P1",
+   "ziel": "5TBIE",
+   "fahrweg": [
+    "5W1",
+    "521"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "5W1": "plus"
+   },
+   "flankenschutz": [
+    "5P2"
+   ],
+   "strecke": "5TBIE"
+  },
+  {
+   "id": "5F.5P2",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "5F",
+   "ziel": "5P2",
+   "fahrweg": [
+    "511",
+    "5W19",
+    "502"
+   ],
+   "durchrutschweg": [
+    "5W1"
+   ],
+   "lagen": {
+    "5W19": "minus",
+    "5W1": "minus"
+   },
+   "flankenschutz": [
+    "5N1"
+   ]
+  },
+  {
+   "id": "5A.5N2",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "5A",
+   "ziel": "5N2",
+   "fahrweg": [
+    "521",
+    "5W1",
+    "502"
+   ],
+   "durchrutschweg": [
+    "5W19"
+   ],
+   "lagen": {
+    "5W19": "minus",
+    "5W1": "minus"
+   },
+   "flankenschutz": [
+    "5P1"
+   ]
+  },
+  {
+   "id": "5N2.5TH",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "5N2",
+   "ziel": "5TH",
+   "fahrweg": [
+    "5W19",
+    "511"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "5W19": "minus"
+   },
+   "flankenschutz": [
+    "5N1"
+   ],
+   "strecke": "5TH"
+  },
+  {
+   "id": "5P2.5TBIE",
+   "zwischensignale": [],
+   "vmax": 50,
+   "art": "zug",
+   "start": "5P2",
+   "ziel": "5TBIE",
+   "fahrweg": [
+    "5W1",
+    "521"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "5W1": "minus"
+   },
+   "flankenschutz": [
+    "5P1"
+   ],
+   "strecke": "5TBIE"
   }
  ],
  "fahrplan": [
   {
    "nr": "22801",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 21840,
-   "abfahrt": 22320,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 21720,
+   "abfahrt": 21960,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22802",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 21900,
-   "abfahrt": 22380,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 21960
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 22380
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 22800
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 23160
+    }
+   ]
   },
   {
    "nr": "19001",
    "gattung": "RE",
-   "von": "TKC",
-   "nach": "TBIE",
+   "von": "1TT",
+   "nach": "5TH",
    "gleis": "201",
-   "einbruch": 23640,
-   "abfahrt": 23940,
+   "einbruch": 23280,
+   "abfahrt": 23760,
    "laenge": 100,
    "achsen": 28,
-   "vmax": 140
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "201",
+     "abfahrt": 23760
+    }
+   ]
+  },
+  {
+   "nr": "22802",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 24480,
+   "abfahrt": 24780,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 24780
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 25140
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 26040
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 26460
+    }
+   ]
   },
   {
    "nr": "22803",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 25440,
-   "abfahrt": 25920,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 25320,
+   "abfahrt": 25560,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22804",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 25500,
-   "abfahrt": 25980,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 25560
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 25980
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 26400
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 26760
+    }
+   ]
   },
   {
    "nr": "61002",
    "gattung": "G",
-   "von": "TBIE",
-   "nach": "TKC",
+   "von": "5TH",
+   "nach": "1TT",
    "gleis": "203",
-   "einbruch": 27240,
-   "abfahrt": 27780,
+   "einbruch": 27060,
+   "abfahrt": 27960,
    "laenge": 380,
    "achsen": 108,
-   "vmax": 90
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "203",
+     "abfahrt": 27960
+    }
+   ]
+  },
+  {
+   "nr": "22804",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 28080,
+   "abfahrt": 28380,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 28380
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 28740
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 29640
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 30060
+    }
+   ]
   },
   {
    "nr": "22805",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 29040,
-   "abfahrt": 29520,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 28920,
+   "abfahrt": 29160,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22806",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 29100,
-   "abfahrt": 29580,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 29160
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 29580
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 30000
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 30360
+    }
+   ]
   },
   {
    "nr": "19005",
    "gattung": "RE",
-   "von": "TKC",
-   "nach": "TBIE",
+   "von": "1TT",
+   "nach": "5TH",
    "gleis": "201",
-   "einbruch": 30840,
-   "abfahrt": 31140,
+   "einbruch": 30480,
+   "abfahrt": 30960,
    "laenge": 100,
    "achsen": 28,
-   "vmax": 140
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "201",
+     "abfahrt": 30960
+    }
+   ]
+  },
+  {
+   "nr": "22806",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 31680,
+   "abfahrt": 31980,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 31980
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 32340
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 33240
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 33660
+    }
+   ]
   },
   {
    "nr": "22807",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 32640,
-   "abfahrt": 33120,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 32520,
+   "abfahrt": 32760,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22808",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 32700,
-   "abfahrt": 33180,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 32760
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 33180
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 33600
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 33960
+    }
+   ]
   },
   {
    "nr": "61006",
    "gattung": "G",
-   "von": "TBIE",
-   "nach": "TKC",
+   "von": "5TH",
+   "nach": "1TT",
    "gleis": "203",
-   "einbruch": 34440,
-   "abfahrt": 34980,
+   "einbruch": 34260,
+   "abfahrt": 35160,
    "laenge": 380,
    "achsen": 108,
-   "vmax": 90
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "203",
+     "abfahrt": 35160
+    }
+   ]
+  },
+  {
+   "nr": "22808",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 35280,
+   "abfahrt": 35580,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 35580
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 35940
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 36840
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 37260
+    }
+   ]
   },
   {
    "nr": "22809",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 36240,
-   "abfahrt": 36720,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 36120,
+   "abfahrt": 36360,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22810",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 36300,
-   "abfahrt": 36780,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 36360
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 36780
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 37200
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 37560
+    }
+   ]
   },
   {
    "nr": "19009",
    "gattung": "RE",
-   "von": "TKC",
-   "nach": "TBIE",
+   "von": "1TT",
+   "nach": "5TH",
    "gleis": "201",
-   "einbruch": 38040,
-   "abfahrt": 38340,
+   "einbruch": 37680,
+   "abfahrt": 38160,
    "laenge": 100,
    "achsen": 28,
-   "vmax": 140
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "201",
+     "abfahrt": 38160
+    }
+   ]
+  },
+  {
+   "nr": "22810",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 38880,
+   "abfahrt": 39180,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 39180
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 39540
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 40440
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 40860
+    }
+   ]
   },
   {
    "nr": "22811",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 39840,
-   "abfahrt": 40320,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 39720,
+   "abfahrt": 39960,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22812",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 39900,
-   "abfahrt": 40380,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 39960
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 40380
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 40800
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 41160
+    }
+   ]
   },
   {
    "nr": "61010",
    "gattung": "G",
-   "von": "TBIE",
-   "nach": "TKC",
+   "von": "5TH",
+   "nach": "1TT",
    "gleis": "203",
-   "einbruch": 41640,
-   "abfahrt": 42180,
+   "einbruch": 41460,
+   "abfahrt": 42360,
    "laenge": 380,
    "achsen": 108,
-   "vmax": 90
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "203",
+     "abfahrt": 42360
+    }
+   ]
+  },
+  {
+   "nr": "22812",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 42480,
+   "abfahrt": 42780,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 42780
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 43140
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 44040
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 44460
+    }
+   ]
   },
   {
    "nr": "22813",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 43440,
-   "abfahrt": 43920,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 43320,
+   "abfahrt": 43560,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22814",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 43500,
-   "abfahrt": 43980,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 43560
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 43980
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 44400
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 44760
+    }
+   ]
   },
   {
    "nr": "19013",
    "gattung": "RE",
-   "von": "TKC",
-   "nach": "TBIE",
+   "von": "1TT",
+   "nach": "5TH",
    "gleis": "201",
-   "einbruch": 45240,
-   "abfahrt": 45540,
+   "einbruch": 44880,
+   "abfahrt": 45360,
    "laenge": 100,
    "achsen": 28,
-   "vmax": 140
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "201",
+     "abfahrt": 45360
+    }
+   ]
+  },
+  {
+   "nr": "22814",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 46080,
+   "abfahrt": 46380,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 46380
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 46740
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 47640
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 48060
+    }
+   ]
   },
   {
    "nr": "22815",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 47040,
-   "abfahrt": 47520,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 46920,
+   "abfahrt": 47160,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22816",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 47100,
-   "abfahrt": 47580,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 47160
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 47580
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 48000
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 48360
+    }
+   ]
   },
   {
    "nr": "61014",
    "gattung": "G",
-   "von": "TBIE",
-   "nach": "TKC",
+   "von": "5TH",
+   "nach": "1TT",
    "gleis": "203",
-   "einbruch": 48840,
-   "abfahrt": 49380,
+   "einbruch": 48660,
+   "abfahrt": 49560,
    "laenge": 380,
    "achsen": 108,
-   "vmax": 90
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "203",
+     "abfahrt": 49560
+    }
+   ]
+  },
+  {
+   "nr": "22816",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 49680,
+   "abfahrt": 49980,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 49980
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 50340
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 51240
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 51660
+    }
+   ]
   },
   {
    "nr": "22817",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 50640,
-   "abfahrt": 51120,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 50520,
+   "abfahrt": 50760,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22818",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 50700,
-   "abfahrt": 51180,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 50760
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 51180
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 51600
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 51960
+    }
+   ]
   },
   {
    "nr": "19017",
    "gattung": "RE",
-   "von": "TKC",
-   "nach": "TBIE",
+   "von": "1TT",
+   "nach": "5TH",
    "gleis": "201",
-   "einbruch": 52440,
-   "abfahrt": 52740,
+   "einbruch": 52080,
+   "abfahrt": 52560,
    "laenge": 100,
    "achsen": 28,
-   "vmax": 140
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "201",
+     "abfahrt": 52560
+    }
+   ]
+  },
+  {
+   "nr": "22818",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 53280,
+   "abfahrt": 53580,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 53580
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 53940
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 54840
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 55260
+    }
+   ]
   },
   {
    "nr": "22819",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 54240,
-   "abfahrt": 54720,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 54120,
+   "abfahrt": 54360,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22820",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 54300,
-   "abfahrt": 54780,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 54360
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 54780
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 55200
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 55560
+    }
+   ]
   },
   {
    "nr": "61018",
    "gattung": "G",
-   "von": "TBIE",
-   "nach": "TKC",
+   "von": "5TH",
+   "nach": "1TT",
    "gleis": "203",
-   "einbruch": 56040,
-   "abfahrt": 56580,
+   "einbruch": 55860,
+   "abfahrt": 56760,
    "laenge": 380,
    "achsen": 108,
-   "vmax": 90
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "203",
+     "abfahrt": 56760
+    }
+   ]
+  },
+  {
+   "nr": "22820",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 56880,
+   "abfahrt": 57180,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 57180
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 57540
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 58440
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 58860
+    }
+   ]
   },
   {
    "nr": "22821",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 57840,
-   "abfahrt": 58320,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 57720,
+   "abfahrt": 57960,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22822",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 57900,
-   "abfahrt": 58380,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 57960
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 58380
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 58800
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 59160
+    }
+   ]
   },
   {
    "nr": "19021",
    "gattung": "RE",
-   "von": "TKC",
-   "nach": "TBIE",
+   "von": "1TT",
+   "nach": "5TH",
    "gleis": "201",
-   "einbruch": 59640,
-   "abfahrt": 59940,
+   "einbruch": 59280,
+   "abfahrt": 59760,
    "laenge": 100,
    "achsen": 28,
-   "vmax": 140
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "201",
+     "abfahrt": 59760
+    }
+   ]
+  },
+  {
+   "nr": "22822",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 60480,
+   "abfahrt": 60780,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 60780
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 61140
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 62040
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 62460
+    }
+   ]
   },
   {
    "nr": "22823",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 61440,
-   "abfahrt": 61920,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 61320,
+   "abfahrt": 61560,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22824",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 61500,
-   "abfahrt": 61980,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 61560
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 61980
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 62400
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 62760
+    }
+   ]
   },
   {
    "nr": "61022",
    "gattung": "G",
-   "von": "TBIE",
-   "nach": "TKC",
+   "von": "5TH",
+   "nach": "1TT",
    "gleis": "203",
-   "einbruch": 63240,
-   "abfahrt": 63780,
+   "einbruch": 63060,
+   "abfahrt": 63960,
    "laenge": 380,
    "achsen": 108,
-   "vmax": 90
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "203",
+     "abfahrt": 63960
+    }
+   ]
+  },
+  {
+   "nr": "22824",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 64080,
+   "abfahrt": 64380,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 64380
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 64740
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 65640
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 66060
+    }
+   ]
   },
   {
    "nr": "22825",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 65040,
-   "abfahrt": 65520,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 64920,
+   "abfahrt": 65160,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22826",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 65100,
-   "abfahrt": 65580,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 65160
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 65580
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 66000
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 66360
+    }
+   ]
   },
   {
    "nr": "19025",
    "gattung": "RE",
-   "von": "TKC",
-   "nach": "TBIE",
+   "von": "1TT",
+   "nach": "5TH",
    "gleis": "201",
-   "einbruch": 66840,
-   "abfahrt": 67140,
+   "einbruch": 66480,
+   "abfahrt": 66960,
    "laenge": 100,
    "achsen": 28,
-   "vmax": 140
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "201",
+     "abfahrt": 66960
+    }
+   ]
+  },
+  {
+   "nr": "22826",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 67680,
+   "abfahrt": 67980,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 67980
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 68340
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 69240
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 69660
+    }
+   ]
   },
   {
    "nr": "22827",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 68640,
-   "abfahrt": 69120,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 68520,
+   "abfahrt": 68760,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22828",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 68700,
-   "abfahrt": 69180,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 68760
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 69180
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 69600
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 69960
+    }
+   ]
   },
   {
    "nr": "61026",
    "gattung": "G",
-   "von": "TBIE",
-   "nach": "TKC",
+   "von": "5TH",
+   "nach": "1TT",
    "gleis": "203",
-   "einbruch": 70440,
-   "abfahrt": 70980,
+   "einbruch": 70260,
+   "abfahrt": 71160,
    "laenge": 380,
    "achsen": 108,
-   "vmax": 90
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "203",
+     "abfahrt": 71160
+    }
+   ]
+  },
+  {
+   "nr": "22828",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 71280,
+   "abfahrt": 71580,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 71580
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 71940
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 72840
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 73260
+    }
+   ]
   },
   {
    "nr": "22829",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 72240,
-   "abfahrt": 72720,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 72120,
+   "abfahrt": 72360,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22830",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 72300,
-   "abfahrt": 72780,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 72360
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 72780
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 73200
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 73560
+    }
+   ]
   },
   {
    "nr": "19029",
    "gattung": "RE",
-   "von": "TKC",
-   "nach": "TBIE",
+   "von": "1TT",
+   "nach": "5TH",
    "gleis": "201",
-   "einbruch": 74040,
-   "abfahrt": 74340,
+   "einbruch": 73680,
+   "abfahrt": 74160,
    "laenge": 100,
    "achsen": 28,
-   "vmax": 140
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "201",
+     "abfahrt": 74160
+    }
+   ]
+  },
+  {
+   "nr": "22830",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 74880,
+   "abfahrt": 75180,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 75180
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 75540
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 76440
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 76860
+    }
+   ]
   },
   {
    "nr": "22831",
    "gattung": "RB",
-   "von": "TKC",
-   "nach": "TBIE",
-   "gleis": "201",
-   "einbruch": 75840,
-   "abfahrt": 76320,
+   "von": "1TT",
+   "nach": "5TH",
+   "gleis": "101",
+   "einbruch": 75720,
+   "abfahrt": 75960,
    "laenge": 55,
    "achsen": 16,
-   "vmax": 120
-  },
-  {
-   "nr": "22832",
-   "gattung": "RB",
-   "von": "TBIE",
-   "nach": "TKC",
-   "gleis": "202",
-   "einbruch": 75900,
-   "abfahrt": 76380,
-   "laenge": 55,
-   "achsen": 16,
-   "vmax": 120
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "abfahrt": 75960
+    },
+    {
+     "gleis": "201",
+     "abfahrt": 76380
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 76800
+    },
+    {
+     "gleis": "501",
+     "abfahrt": 77160
+    }
+   ]
   },
   {
    "nr": "61030",
    "gattung": "G",
-   "von": "TBIE",
-   "nach": "TKC",
+   "von": "5TH",
+   "nach": "1TT",
    "gleis": "203",
-   "einbruch": 77640,
-   "abfahrt": 78180,
+   "einbruch": 77460,
+   "abfahrt": 78360,
    "laenge": 380,
    "achsen": 108,
-   "vmax": 90
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "203",
+     "abfahrt": 78360
+    }
+   ]
+  },
+  {
+   "nr": "22832",
+   "gattung": "RB",
+   "von": "5TH",
+   "nach": "1TT",
+   "gleis": "502",
+   "einbruch": 78480,
+   "abfahrt": 78780,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "502",
+     "abfahrt": 78780
+    },
+    {
+     "gleis": "401",
+     "abfahrt": 79140
+    },
+    {
+     "gleis": "202",
+     "abfahrt": 80040
+    },
+    {
+     "gleis": "101",
+     "abfahrt": 80460
+    }
+   ]
   }
  ],
  "ansichten": {
   "lupe": {
    "zeichen": "l90",
+   "name": "L_1",
    "breite": 500,
-   "hoehe": 215,
-   "titel": {
-    "text": "Rottenburg (TRT) 2",
-    "ort": [
-     250,
-     22
-    ]
-   },
-   "texte": [
+   "hoehe": 278,
+   "titel": [
     {
-     "text": "Bieringen",
+     "bahnhof": "1",
+     "text": "Bf.Kilchberg (TKC) 1",
      "ort": [
-      8,
-      103
+      250,
+      18
      ]
     },
     {
-     "text": "Bad Niedernau",
+     "bahnhof": "2",
+     "text": "Bf.Rottenburg (TRT) 2",
      "ort": [
-      42,
-      50
+      250,
+      140
+     ]
+    }
+   ],
+   "texte": [
+    {
+     "text": "n. Rottenburg",
+     "ort": [
+      8,
+      78
+     ]
+    },
+    {
+     "text": "n. Tübingen",
+     "ort": [
+      456,
+      78
      ]
     },
     {
      "text": "Kiebingen",
      "ort": [
-      432,
-      50
+      34,
+      29
      ]
     },
     {
-     "text": "Kilchberg",
+     "text": "n. Bieringen",
      "ort": [
-      468,
-      103
+      8,
+      200
+     ]
+    },
+    {
+     "text": "n. Kilchberg",
+     "ort": [
+      456,
+      200
+     ]
+    },
+    {
+     "text": "Bad Niedernau",
+     "ort": [
+      34,
+      151
+     ]
+    },
+    {
+     "text": "Kiebingen",
+     "ort": [
+      434,
+      151
      ]
     }
    ],
    "bahnsteige": [
     {
      "ort": [
-      52,
-      60
-     ],
-     "breite": 16
-    },
-    {
-     "ort": [
-      440,
-      60
-     ],
-     "breite": 16
-    },
-    {
-     "ort": [
       244,
-      69
+      47
      ],
      "breite": 32
     },
     {
      "ort": [
       253,
-      104
+      82
      ],
      "breite": 24
+    },
+    {
+     "ort": [
+      44,
+      39
+     ],
+     "breite": 16
+    },
+    {
+     "ort": [
+      244,
+      169
+     ],
+     "breite": 32
+    },
+    {
+     "ort": [
+      253,
+      204
+     ],
+     "breite": 24
+    },
+    {
+     "ort": [
+      44,
+      161
+     ],
+     "breite": 16
+    },
+    {
+     "ort": [
+      440,
+      161
+     ],
+     "breite": 16
     }
    ],
    "gleise": {
-    "201": {
+    "101": {
      "weg": [
       [
        208,
-       78
+       56
       ],
       [
        292,
-       78
+       56
       ]
      ],
      "nummer": [
       250,
-      78
+      56
+     ],
+     "melder": 208
+    },
+    "102": {
+     "weg": [
+      [
+       222,
+       91
+      ],
+      [
+       278,
+       91
+      ]
+     ],
+     "nummer": [
+      250,
+      91
+     ],
+     "melder": 222
+    },
+    "111": {
+     "weg": [
+      [
+       104,
+       56
+      ],
+      [
+       168,
+       56
+      ]
+     ],
+     "nummer": [
+      134,
+      56
+     ],
+     "melder": 104
+    },
+    "121": {
+     "weg": [
+      [
+       332,
+       56
+      ],
+      [
+       396,
+       56
+      ]
+     ],
+     "nummer": [
+      364,
+      56
+     ],
+     "melder": 390
+    },
+    "201": {
+     "weg": [
+      [
+       208,
+       178
+      ],
+      [
+       292,
+       178
+      ]
+     ],
+     "nummer": [
+      250,
+      178
      ],
      "melder": 208
     },
@@ -1206,16 +2919,16 @@
      "weg": [
       [
        222,
-       113
+       213
       ],
       [
        278,
-       113
+       213
       ]
      ],
      "nummer": [
       250,
-      113
+      213
      ],
      "melder": 222
     },
@@ -1223,16 +2936,16 @@
      "weg": [
       [
        222,
-       148
+       248
       ],
       [
        278,
-       148
+       248
       ]
      ],
      "nummer": [
       250,
-      148
+      248
      ],
      "melder": 222
     },
@@ -1240,16 +2953,16 @@
      "weg": [
       [
        104,
-       78
+       178
       ],
       [
        168,
-       78
+       178
       ]
      ],
      "nummer": [
       134,
-      78
+      178
      ],
      "melder": 104
     },
@@ -1257,373 +2970,607 @@
      "weg": [
       [
        332,
-       78
+       178
       ],
       [
        396,
-       78
+       178
       ]
      ],
      "nummer": [
       364,
-      78
+      178
      ],
      "melder": 390
     },
-    "281": {
-     "weg": [
-      [
-       396,
-       78
-      ],
-      [
-       494,
-       78
-      ]
-     ],
-     "nummer": [
-      428,
-      78
-     ]
-    },
-    "291": {
+    "191-1": {
+     "id": "191",
      "weg": [
       [
        6,
-       78
+       56
       ],
       [
        104,
-       78
+       56
       ]
      ],
      "nummer": [
       72,
-      78
+      56
+     ]
+    },
+    "181-1": {
+     "id": "181",
+     "weg": [
+      [
+       396,
+       56
+      ],
+      [
+       494,
+       56
+      ]
+     ],
+     "nummer": [
+      428,
+      56
+     ]
+    },
+    "291-2": {
+     "id": "291",
+     "weg": [
+      [
+       6,
+       178
+      ],
+      [
+       104,
+       178
+      ]
+     ],
+     "nummer": [
+      72,
+      178
+     ]
+    },
+    "191-2": {
+     "id": "191",
+     "weg": [
+      [
+       396,
+       178
+      ],
+      [
+       494,
+       178
+      ]
+     ],
+     "nummer": [
+      428,
+      178
      ]
     }
    },
    "weichen": {
-    "2W4": {
+    "1W2": {
      "spitze": [
       168,
-      78
+      56
      ],
      "knoten": [
       180,
-      78
+      56
      ],
      "plus": [
       [
        208,
-       78
+       56
+      ]
+     ],
+     "minus": [
+      [
+       197,
+       91
+      ],
+      [
+       222,
+       91
+      ]
+     ],
+     "name": [
+      176,
+      48
+     ],
+     "bezeichnung": "2"
+    },
+    "1W1": {
+     "spitze": [
+      332,
+      56
+     ],
+     "knoten": [
+      320,
+      56
+     ],
+     "plus": [
+      [
+       292,
+       56
+      ]
+     ],
+     "minus": [
+      [
+       303,
+       91
+      ],
+      [
+       278,
+       91
+      ]
+     ],
+     "name": [
+      324,
+      48
+     ],
+     "bezeichnung": "1"
+    },
+    "2W4": {
+     "spitze": [
+      168,
+      178
+     ],
+     "knoten": [
+      180,
+      178
+     ],
+     "plus": [
+      [
+       208,
+       178
       ]
      ],
      "minus": [
       [
        188.5,
-       95.5
+       195.5
       ]
      ],
      "name": [
       176,
-      70
+      170
      ],
      "bezeichnung": "4"
     },
     "2W3": {
      "spitze": [
       188.5,
-      95.5
+      195.5
      ],
      "knoten": [
-      194.1,
-      107
+      194.0857142857143,
+      207
      ],
      "plus": [
       [
        197,
-       113
+       213
       ],
       [
        222,
-       113
+       213
       ]
      ],
      "minus": [
       [
        214,
-       148
+       248
       ],
       [
        222,
-       148
+       248
       ]
      ],
      "name": [
       184,
-      111
+      211
      ],
      "bezeichnung": "3"
-    },
-    "2W2": {
-     "spitze": [
-      311.5,
-      95.5
-     ],
-     "knoten": [
-      305.9,
-      107
-     ],
-     "plus": [
-      [
-       303,
-       113
-      ],
-      [
-       278,
-       113
-      ]
-     ],
-     "minus": [
-      [
-       286,
-       148
-      ],
-      [
-       278,
-       148
-      ]
-     ],
-     "name": [
-      316,
-      111
-     ],
-     "bezeichnung": "2"
     },
     "2W1": {
      "spitze": [
       332,
-      78
+      178
      ],
      "knoten": [
       320,
-      78
+      178
      ],
      "plus": [
       [
        292,
-       78
+       178
       ]
      ],
      "minus": [
       [
        311.5,
-       95.5
+       195.5
       ]
      ],
      "name": [
       324,
-      70
+      170
      ],
      "bezeichnung": "1"
+    },
+    "2W2": {
+     "spitze": [
+      311.5,
+      195.5
+     ],
+     "knoten": [
+      305.9142857142857,
+      207
+     ],
+     "plus": [
+      [
+       303,
+       213
+      ],
+      [
+       278,
+       213
+      ]
+     ],
+     "minus": [
+      [
+       286,
+       248
+      ],
+      [
+       278,
+       248
+      ]
+     ],
+     "name": [
+      316,
+      211
+     ],
+     "bezeichnung": "2"
     }
    },
    "grenzen": [
     {
      "ort": [
-      104,
-      78
-     ]
-    },
-    {
-     "ort": [
-      168,
-      78
-     ]
-    },
-    {
-     "ort": [
       208,
-      78
+      56
      ]
     },
     {
      "ort": [
       292,
-      78
+      56
+     ]
+    },
+    {
+     "ort": [
+      222,
+      91
+     ]
+    },
+    {
+     "ort": [
+      278,
+      91
+     ]
+    },
+    {
+     "ort": [
+      104,
+      56
+     ]
+    },
+    {
+     "ort": [
+      168,
+      56
      ]
     },
     {
      "ort": [
       332,
-      78
+      56
      ]
     },
     {
      "ort": [
       396,
-      78
+      56
+     ]
+    },
+    {
+     "ort": [
+      208,
+      178
+     ]
+    },
+    {
+     "ort": [
+      292,
+      178
      ]
     },
     {
      "ort": [
       222,
-      113
+      213
      ]
     },
     {
      "ort": [
       278,
-      113
+      213
      ]
     },
     {
      "ort": [
       222,
-      148
+      248
      ]
     },
     {
      "ort": [
       278,
-      148
+      248
+     ]
+    },
+    {
+     "ort": [
+      104,
+      178
+     ]
+    },
+    {
+     "ort": [
+      168,
+      178
+     ]
+    },
+    {
+     "ort": [
+      332,
+      178
+     ]
+    },
+    {
+     "ort": [
+      396,
+      178
      ]
     },
     {
      "ort": [
       188.5,
-      95.5
+      195.5
      ],
      "steil": true
     },
     {
      "ort": [
       311.5,
-      95.5
+      195.5
      ],
      "steil": true
     }
    ],
    "signale": {
-    "2F": {
-     "ort": [
-      104,
-      78
-     ],
-     "form": "rund",
-     "name": "F",
-     "fuem": [
-      115,
-      78
-     ]
-    },
-    "2A": {
-     "ort": [
-      396,
-      78
-     ],
-     "form": "rund",
-     "name": "A",
-     "fuem": [
-      384,
-      78
-     ]
-    },
-    "2N1": {
+    "1N1": {
      "ort": [
       208,
-      78
+      56
      ],
      "form": "rund",
      "name": "N1",
      "fuem": [
       203,
-      78
+      56
      ],
      "zfm": [
       219,
-      78
+      56
      ]
     },
-    "2P1": {
+    "1P1": {
      "ort": [
       292,
-      78
+      56
      ],
      "form": "lang",
      "name": "P1",
      "fuem": [
       297,
-      78
+      56
      ],
      "zfm": [
       286,
-      78
+      56
      ]
     },
-    "2N2": {
+    "1N2": {
      "ort": [
       222,
-      113
+      91
      ],
      "form": "rund",
      "name": "N2",
      "fuem": [
       217,
-      113
+      91
      ],
      "zfm": [
       233,
-      113
+      91
      ]
     },
-    "2P2": {
+    "1P2": {
      "ort": [
       278,
-      113
+      91
      ],
      "form": "lang",
      "name": "P2",
      "fuem": [
       283,
-      113
+      91
      ],
      "zfm": [
       272,
-      113
+      91
+     ]
+    },
+    "1F": {
+     "ort": [
+      104,
+      56
+     ],
+     "form": "rund",
+     "name": "F",
+     "fuem": [
+      115,
+      56
+     ]
+    },
+    "1A": {
+     "ort": [
+      396,
+      56
+     ],
+     "form": "rund",
+     "name": "A",
+     "fuem": [
+      384,
+      56
+     ]
+    },
+    "2N1": {
+     "ort": [
+      208,
+      178
+     ],
+     "form": "rund",
+     "name": "N1",
+     "fuem": [
+      203,
+      178
+     ],
+     "zfm": [
+      219,
+      178
+     ]
+    },
+    "2P1": {
+     "ort": [
+      292,
+      178
+     ],
+     "form": "lang",
+     "name": "P1",
+     "fuem": [
+      297,
+      178
+     ],
+     "zfm": [
+      286,
+      178
+     ]
+    },
+    "2N2": {
+     "ort": [
+      222,
+      213
+     ],
+     "form": "rund",
+     "name": "N2",
+     "fuem": [
+      217,
+      213
+     ],
+     "zfm": [
+      233,
+      213
+     ]
+    },
+    "2P2": {
+     "ort": [
+      278,
+      213
+     ],
+     "form": "lang",
+     "name": "P2",
+     "fuem": [
+      283,
+      213
+     ],
+     "zfm": [
+      272,
+      213
      ]
     },
     "2N3": {
      "ort": [
       222,
-      148
+      248
      ],
      "form": "rund",
      "name": "N3",
      "fuem": [
       217,
-      148
+      248
      ],
      "zfm": [
       233,
-      148
+      248
      ]
     },
     "2P3": {
      "ort": [
       278,
-      148
+      248
      ],
      "form": "lang",
      "name": "P3",
      "fuem": [
       283,
-      148
+      248
      ],
      "zfm": [
       272,
-      148
+      248
+     ]
+    },
+    "2F": {
+     "ort": [
+      104,
+      178
+     ],
+     "form": "rund",
+     "name": "F",
+     "fuem": [
+      115,
+      178
+     ]
+    },
+    "2A": {
+     "ort": [
+      396,
+      178
+     ],
+     "form": "rund",
+     "name": "A",
+     "fuem": [
+      384,
+      178
      ]
     }
    },
@@ -1631,7 +3578,23 @@
     {
      "ort": [
       30,
-      78
+      56
+     ],
+     "richtung": "ost",
+     "signal": "1F"
+    },
+    {
+     "ort": [
+      470,
+      56
+     ],
+     "richtung": "west",
+     "signal": "1A"
+    },
+    {
+     "ort": [
+      30,
+      178
      ],
      "richtung": "ost",
      "signal": "2F"
@@ -1639,51 +3602,85 @@
     {
      "ort": [
       470,
-      78
+      178
      ],
      "richtung": "west",
      "signal": "2A"
     }
    ],
    "ziele": {
-    "TBIE": {
+    "1TRT": {
      "ort": [
       104,
-      78
+      56
+     ],
+     "art": "zug",
+     "richtung": "west",
+     "name": "TRT",
+     "zfm": [
+      98,
+      56
+     ],
+     "erlaubnis": [
+      88,
+      56
+     ]
+    },
+    "1TT": {
+     "ort": [
+      396,
+      56
+     ],
+     "art": "zug",
+     "richtung": "ost",
+     "name": "TT",
+     "zfm": [
+      402,
+      56
+     ],
+     "erlaubnis": [
+      412,
+      56
+     ]
+    },
+    "2TBIE": {
+     "ort": [
+      104,
+      178
      ],
      "art": "zug",
      "richtung": "west",
      "name": "TBIE",
      "zfm": [
       98,
-      78
+      178
      ],
      "erlaubnis": [
       88,
-      78
+      178
      ]
     },
-    "TKC": {
+    "2TKC": {
      "ort": [
       396,
-      78
+      178
      ],
      "art": "zug",
      "richtung": "ost",
      "name": "TKC",
      "zfm": [
       402,
-      78
+      178
      ],
      "erlaubnis": [
       412,
-      78
+      178
      ]
     },
     "G221X": {
      "ort": [
       349,
-      78
+      178
      ],
      "art": "rangier",
      "richtung": "ost",
@@ -1694,325 +3691,2691 @@
     "BU59.6": {
      "ort": [
       156,
-      78
+      178
      ],
-     "oben": 64,
-     "unten": 92
+     "oben": 164,
+     "unten": 192
     }
-   }
+   },
+   "fremde": [
+    {
+     "ort": [
+      52,
+      178
+     ],
+     "name": "62,2"
+    },
+    {
+     "ort": [
+      36,
+      178
+     ],
+     "name": "62,8"
+    },
+    {
+     "ort": [
+      20,
+      178
+     ],
+     "name": "64,0"
+    }
+   ]
   },
+  "lupen": [
+   {
+    "zeichen": "l90",
+    "name": "L_1",
+    "breite": 500,
+    "hoehe": 278,
+    "titel": [
+     {
+      "bahnhof": "1",
+      "text": "Bf.Kilchberg (TKC) 1",
+      "ort": [
+       250,
+       18
+      ]
+     },
+     {
+      "bahnhof": "2",
+      "text": "Bf.Rottenburg (TRT) 2",
+      "ort": [
+       250,
+       140
+      ]
+     }
+    ],
+    "texte": [
+     {
+      "text": "n. Rottenburg",
+      "ort": [
+       8,
+       78
+      ]
+     },
+     {
+      "text": "n. Tübingen",
+      "ort": [
+       456,
+       78
+      ]
+     },
+     {
+      "text": "Kiebingen",
+      "ort": [
+       34,
+       29
+      ]
+     },
+     {
+      "text": "n. Bieringen",
+      "ort": [
+       8,
+       200
+      ]
+     },
+     {
+      "text": "n. Kilchberg",
+      "ort": [
+       456,
+       200
+      ]
+     },
+     {
+      "text": "Bad Niedernau",
+      "ort": [
+       34,
+       151
+      ]
+     },
+     {
+      "text": "Kiebingen",
+      "ort": [
+       434,
+       151
+      ]
+     }
+    ],
+    "bahnsteige": [
+     {
+      "ort": [
+       244,
+       47
+      ],
+      "breite": 32
+     },
+     {
+      "ort": [
+       253,
+       82
+      ],
+      "breite": 24
+     },
+     {
+      "ort": [
+       44,
+       39
+      ],
+      "breite": 16
+     },
+     {
+      "ort": [
+       244,
+       169
+      ],
+      "breite": 32
+     },
+     {
+      "ort": [
+       253,
+       204
+      ],
+      "breite": 24
+     },
+     {
+      "ort": [
+       44,
+       161
+      ],
+      "breite": 16
+     },
+     {
+      "ort": [
+       440,
+       161
+      ],
+      "breite": 16
+     }
+    ],
+    "gleise": {
+     "101": {
+      "weg": [
+       [
+        208,
+        56
+       ],
+       [
+        292,
+        56
+       ]
+      ],
+      "nummer": [
+       250,
+       56
+      ],
+      "melder": 208
+     },
+     "102": {
+      "weg": [
+       [
+        222,
+        91
+       ],
+       [
+        278,
+        91
+       ]
+      ],
+      "nummer": [
+       250,
+       91
+      ],
+      "melder": 222
+     },
+     "111": {
+      "weg": [
+       [
+        104,
+        56
+       ],
+       [
+        168,
+        56
+       ]
+      ],
+      "nummer": [
+       134,
+       56
+      ],
+      "melder": 104
+     },
+     "121": {
+      "weg": [
+       [
+        332,
+        56
+       ],
+       [
+        396,
+        56
+       ]
+      ],
+      "nummer": [
+       364,
+       56
+      ],
+      "melder": 390
+     },
+     "201": {
+      "weg": [
+       [
+        208,
+        178
+       ],
+       [
+        292,
+        178
+       ]
+      ],
+      "nummer": [
+       250,
+       178
+      ],
+      "melder": 208
+     },
+     "202": {
+      "weg": [
+       [
+        222,
+        213
+       ],
+       [
+        278,
+        213
+       ]
+      ],
+      "nummer": [
+       250,
+       213
+      ],
+      "melder": 222
+     },
+     "203": {
+      "weg": [
+       [
+        222,
+        248
+       ],
+       [
+        278,
+        248
+       ]
+      ],
+      "nummer": [
+       250,
+       248
+      ],
+      "melder": 222
+     },
+     "211": {
+      "weg": [
+       [
+        104,
+        178
+       ],
+       [
+        168,
+        178
+       ]
+      ],
+      "nummer": [
+       134,
+       178
+      ],
+      "melder": 104
+     },
+     "221": {
+      "weg": [
+       [
+        332,
+        178
+       ],
+       [
+        396,
+        178
+       ]
+      ],
+      "nummer": [
+       364,
+       178
+      ],
+      "melder": 390
+     },
+     "191-1": {
+      "id": "191",
+      "weg": [
+       [
+        6,
+        56
+       ],
+       [
+        104,
+        56
+       ]
+      ],
+      "nummer": [
+       72,
+       56
+      ]
+     },
+     "181-1": {
+      "id": "181",
+      "weg": [
+       [
+        396,
+        56
+       ],
+       [
+        494,
+        56
+       ]
+      ],
+      "nummer": [
+       428,
+       56
+      ]
+     },
+     "291-2": {
+      "id": "291",
+      "weg": [
+       [
+        6,
+        178
+       ],
+       [
+        104,
+        178
+       ]
+      ],
+      "nummer": [
+       72,
+       178
+      ]
+     },
+     "191-2": {
+      "id": "191",
+      "weg": [
+       [
+        396,
+        178
+       ],
+       [
+        494,
+        178
+       ]
+      ],
+      "nummer": [
+       428,
+       178
+      ]
+     }
+    },
+    "weichen": {
+     "1W2": {
+      "spitze": [
+       168,
+       56
+      ],
+      "knoten": [
+       180,
+       56
+      ],
+      "plus": [
+       [
+        208,
+        56
+       ]
+      ],
+      "minus": [
+       [
+        197,
+        91
+       ],
+       [
+        222,
+        91
+       ]
+      ],
+      "name": [
+       176,
+       48
+      ],
+      "bezeichnung": "2"
+     },
+     "1W1": {
+      "spitze": [
+       332,
+       56
+      ],
+      "knoten": [
+       320,
+       56
+      ],
+      "plus": [
+       [
+        292,
+        56
+       ]
+      ],
+      "minus": [
+       [
+        303,
+        91
+       ],
+       [
+        278,
+        91
+       ]
+      ],
+      "name": [
+       324,
+       48
+      ],
+      "bezeichnung": "1"
+     },
+     "2W4": {
+      "spitze": [
+       168,
+       178
+      ],
+      "knoten": [
+       180,
+       178
+      ],
+      "plus": [
+       [
+        208,
+        178
+       ]
+      ],
+      "minus": [
+       [
+        188.5,
+        195.5
+       ]
+      ],
+      "name": [
+       176,
+       170
+      ],
+      "bezeichnung": "4"
+     },
+     "2W3": {
+      "spitze": [
+       188.5,
+       195.5
+      ],
+      "knoten": [
+       194.0857142857143,
+       207
+      ],
+      "plus": [
+       [
+        197,
+        213
+       ],
+       [
+        222,
+        213
+       ]
+      ],
+      "minus": [
+       [
+        214,
+        248
+       ],
+       [
+        222,
+        248
+       ]
+      ],
+      "name": [
+       184,
+       211
+      ],
+      "bezeichnung": "3"
+     },
+     "2W1": {
+      "spitze": [
+       332,
+       178
+      ],
+      "knoten": [
+       320,
+       178
+      ],
+      "plus": [
+       [
+        292,
+        178
+       ]
+      ],
+      "minus": [
+       [
+        311.5,
+        195.5
+       ]
+      ],
+      "name": [
+       324,
+       170
+      ],
+      "bezeichnung": "1"
+     },
+     "2W2": {
+      "spitze": [
+       311.5,
+       195.5
+      ],
+      "knoten": [
+       305.9142857142857,
+       207
+      ],
+      "plus": [
+       [
+        303,
+        213
+       ],
+       [
+        278,
+        213
+       ]
+      ],
+      "minus": [
+       [
+        286,
+        248
+       ],
+       [
+        278,
+        248
+       ]
+      ],
+      "name": [
+       316,
+       211
+      ],
+      "bezeichnung": "2"
+     }
+    },
+    "grenzen": [
+     {
+      "ort": [
+       208,
+       56
+      ]
+     },
+     {
+      "ort": [
+       292,
+       56
+      ]
+     },
+     {
+      "ort": [
+       222,
+       91
+      ]
+     },
+     {
+      "ort": [
+       278,
+       91
+      ]
+     },
+     {
+      "ort": [
+       104,
+       56
+      ]
+     },
+     {
+      "ort": [
+       168,
+       56
+      ]
+     },
+     {
+      "ort": [
+       332,
+       56
+      ]
+     },
+     {
+      "ort": [
+       396,
+       56
+      ]
+     },
+     {
+      "ort": [
+       208,
+       178
+      ]
+     },
+     {
+      "ort": [
+       292,
+       178
+      ]
+     },
+     {
+      "ort": [
+       222,
+       213
+      ]
+     },
+     {
+      "ort": [
+       278,
+       213
+      ]
+     },
+     {
+      "ort": [
+       222,
+       248
+      ]
+     },
+     {
+      "ort": [
+       278,
+       248
+      ]
+     },
+     {
+      "ort": [
+       104,
+       178
+      ]
+     },
+     {
+      "ort": [
+       168,
+       178
+      ]
+     },
+     {
+      "ort": [
+       332,
+       178
+      ]
+     },
+     {
+      "ort": [
+       396,
+       178
+      ]
+     },
+     {
+      "ort": [
+       188.5,
+       195.5
+      ],
+      "steil": true
+     },
+     {
+      "ort": [
+       311.5,
+       195.5
+      ],
+      "steil": true
+     }
+    ],
+    "signale": {
+     "1N1": {
+      "ort": [
+       208,
+       56
+      ],
+      "form": "rund",
+      "name": "N1",
+      "fuem": [
+       203,
+       56
+      ],
+      "zfm": [
+       219,
+       56
+      ]
+     },
+     "1P1": {
+      "ort": [
+       292,
+       56
+      ],
+      "form": "lang",
+      "name": "P1",
+      "fuem": [
+       297,
+       56
+      ],
+      "zfm": [
+       286,
+       56
+      ]
+     },
+     "1N2": {
+      "ort": [
+       222,
+       91
+      ],
+      "form": "rund",
+      "name": "N2",
+      "fuem": [
+       217,
+       91
+      ],
+      "zfm": [
+       233,
+       91
+      ]
+     },
+     "1P2": {
+      "ort": [
+       278,
+       91
+      ],
+      "form": "lang",
+      "name": "P2",
+      "fuem": [
+       283,
+       91
+      ],
+      "zfm": [
+       272,
+       91
+      ]
+     },
+     "1F": {
+      "ort": [
+       104,
+       56
+      ],
+      "form": "rund",
+      "name": "F",
+      "fuem": [
+       115,
+       56
+      ]
+     },
+     "1A": {
+      "ort": [
+       396,
+       56
+      ],
+      "form": "rund",
+      "name": "A",
+      "fuem": [
+       384,
+       56
+      ]
+     },
+     "2N1": {
+      "ort": [
+       208,
+       178
+      ],
+      "form": "rund",
+      "name": "N1",
+      "fuem": [
+       203,
+       178
+      ],
+      "zfm": [
+       219,
+       178
+      ]
+     },
+     "2P1": {
+      "ort": [
+       292,
+       178
+      ],
+      "form": "lang",
+      "name": "P1",
+      "fuem": [
+       297,
+       178
+      ],
+      "zfm": [
+       286,
+       178
+      ]
+     },
+     "2N2": {
+      "ort": [
+       222,
+       213
+      ],
+      "form": "rund",
+      "name": "N2",
+      "fuem": [
+       217,
+       213
+      ],
+      "zfm": [
+       233,
+       213
+      ]
+     },
+     "2P2": {
+      "ort": [
+       278,
+       213
+      ],
+      "form": "lang",
+      "name": "P2",
+      "fuem": [
+       283,
+       213
+      ],
+      "zfm": [
+       272,
+       213
+      ]
+     },
+     "2N3": {
+      "ort": [
+       222,
+       248
+      ],
+      "form": "rund",
+      "name": "N3",
+      "fuem": [
+       217,
+       248
+      ],
+      "zfm": [
+       233,
+       248
+      ]
+     },
+     "2P3": {
+      "ort": [
+       278,
+       248
+      ],
+      "form": "lang",
+      "name": "P3",
+      "fuem": [
+       283,
+       248
+      ],
+      "zfm": [
+       272,
+       248
+      ]
+     },
+     "2F": {
+      "ort": [
+       104,
+       178
+      ],
+      "form": "rund",
+      "name": "F",
+      "fuem": [
+       115,
+       178
+      ]
+     },
+     "2A": {
+      "ort": [
+       396,
+       178
+      ],
+      "form": "rund",
+      "name": "A",
+      "fuem": [
+       384,
+       178
+      ]
+     }
+    },
+    "vorsignale": [
+     {
+      "ort": [
+       30,
+       56
+      ],
+      "richtung": "ost",
+      "signal": "1F"
+     },
+     {
+      "ort": [
+       470,
+       56
+      ],
+      "richtung": "west",
+      "signal": "1A"
+     },
+     {
+      "ort": [
+       30,
+       178
+      ],
+      "richtung": "ost",
+      "signal": "2F"
+     },
+     {
+      "ort": [
+       470,
+       178
+      ],
+      "richtung": "west",
+      "signal": "2A"
+     }
+    ],
+    "ziele": {
+     "1TRT": {
+      "ort": [
+       104,
+       56
+      ],
+      "art": "zug",
+      "richtung": "west",
+      "name": "TRT",
+      "zfm": [
+       98,
+       56
+      ],
+      "erlaubnis": [
+       88,
+       56
+      ]
+     },
+     "1TT": {
+      "ort": [
+       396,
+       56
+      ],
+      "art": "zug",
+      "richtung": "ost",
+      "name": "TT",
+      "zfm": [
+       402,
+       56
+      ],
+      "erlaubnis": [
+       412,
+       56
+      ]
+     },
+     "2TBIE": {
+      "ort": [
+       104,
+       178
+      ],
+      "art": "zug",
+      "richtung": "west",
+      "name": "TBIE",
+      "zfm": [
+       98,
+       178
+      ],
+      "erlaubnis": [
+       88,
+       178
+      ]
+     },
+     "2TKC": {
+      "ort": [
+       396,
+       178
+      ],
+      "art": "zug",
+      "richtung": "ost",
+      "name": "TKC",
+      "zfm": [
+       402,
+       178
+      ],
+      "erlaubnis": [
+       412,
+       178
+      ]
+     },
+     "G221X": {
+      "ort": [
+       349,
+       178
+      ],
+      "art": "rangier",
+      "richtung": "ost",
+      "name": "G221X"
+     }
+    },
+    "bahnuebergaenge": {
+     "BU59.6": {
+      "ort": [
+       156,
+       178
+      ],
+      "oben": 164,
+      "unten": 192
+     }
+    },
+    "fremde": [
+     {
+      "ort": [
+       52,
+       178
+      ],
+      "name": "62,2"
+     },
+     {
+      "ort": [
+       36,
+       178
+      ],
+      "name": "62,8"
+     },
+     {
+      "ort": [
+       20,
+       178
+      ],
+      "name": "64,0"
+     }
+    ]
+   },
+   {
+    "zeichen": "l90",
+    "name": "L_2",
+    "breite": 500,
+    "hoehe": 278,
+    "titel": [
+     {
+      "bahnhof": "5",
+      "text": "Bf.Eyach (TEY) 5",
+      "ort": [
+       250,
+       18
+      ]
+     },
+     {
+      "bahnhof": "4",
+      "text": "Bf.Bieringen (TBIE) 4",
+      "ort": [
+       250,
+       140
+      ]
+     }
+    ],
+    "texte": [
+     {
+      "text": "n. Horb",
+      "ort": [
+       8,
+       78
+      ]
+     },
+     {
+      "text": "n. Bieringen",
+      "ort": [
+       456,
+       78
+      ]
+     },
+     {
+      "text": "n. Eyach",
+      "ort": [
+       8,
+       200
+      ]
+     },
+     {
+      "text": "n. Rottenburg",
+      "ort": [
+       456,
+       200
+      ]
+     },
+     {
+      "text": "Bad Niedernau",
+      "ort": [
+       434,
+       151
+      ]
+     }
+    ],
+    "bahnsteige": [
+     {
+      "ort": [
+       244,
+       47
+      ],
+      "breite": 32
+     },
+     {
+      "ort": [
+       253,
+       82
+      ],
+      "breite": 24
+     },
+     {
+      "ort": [
+       244,
+       169
+      ],
+      "breite": 32
+     },
+     {
+      "ort": [
+       253,
+       204
+      ],
+      "breite": 24
+     },
+     {
+      "ort": [
+       440,
+       161
+      ],
+      "breite": 16
+     }
+    ],
+    "gleise": {
+     "401": {
+      "weg": [
+       [
+        208,
+        178
+       ],
+       [
+        292,
+        178
+       ]
+      ],
+      "nummer": [
+       250,
+       178
+      ],
+      "melder": 208
+     },
+     "402": {
+      "weg": [
+       [
+        222,
+        213
+       ],
+       [
+        278,
+        213
+       ]
+      ],
+      "nummer": [
+       250,
+       213
+      ],
+      "melder": 222
+     },
+     "411": {
+      "weg": [
+       [
+        104,
+        178
+       ],
+       [
+        168,
+        178
+       ]
+      ],
+      "nummer": [
+       134,
+       178
+      ],
+      "melder": 104
+     },
+     "421": {
+      "weg": [
+       [
+        332,
+        178
+       ],
+       [
+        396,
+        178
+       ]
+      ],
+      "nummer": [
+       364,
+       178
+      ],
+      "melder": 390
+     },
+     "501": {
+      "weg": [
+       [
+        208,
+        56
+       ],
+       [
+        292,
+        56
+       ]
+      ],
+      "nummer": [
+       250,
+       56
+      ],
+      "melder": 208
+     },
+     "502": {
+      "weg": [
+       [
+        222,
+        91
+       ],
+       [
+        278,
+        91
+       ]
+      ],
+      "nummer": [
+       250,
+       91
+      ],
+      "melder": 222
+     },
+     "511": {
+      "weg": [
+       [
+        104,
+        56
+       ],
+       [
+        168,
+        56
+       ]
+      ],
+      "nummer": [
+       134,
+       56
+      ],
+      "melder": 104
+     },
+     "521": {
+      "weg": [
+       [
+        332,
+        56
+       ],
+       [
+        396,
+        56
+       ]
+      ],
+      "nummer": [
+       364,
+       56
+      ],
+      "melder": 390
+     },
+     "591-5": {
+      "id": "591",
+      "weg": [
+       [
+        6,
+        56
+       ],
+       [
+        104,
+        56
+       ]
+      ],
+      "nummer": [
+       72,
+       56
+      ]
+     },
+     "491-5": {
+      "id": "491",
+      "weg": [
+       [
+        396,
+        56
+       ],
+       [
+        494,
+        56
+       ]
+      ],
+      "nummer": [
+       428,
+       56
+      ]
+     },
+     "491-4": {
+      "id": "491",
+      "weg": [
+       [
+        6,
+        178
+       ],
+       [
+        104,
+        178
+       ]
+      ],
+      "nummer": [
+       72,
+       178
+      ]
+     },
+     "291-4": {
+      "id": "291",
+      "weg": [
+       [
+        396,
+        178
+       ],
+       [
+        494,
+        178
+       ]
+      ],
+      "nummer": [
+       428,
+       178
+      ]
+     }
+    },
+    "weichen": {
+     "5W19": {
+      "spitze": [
+       168,
+       56
+      ],
+      "knoten": [
+       180,
+       56
+      ],
+      "plus": [
+       [
+        208,
+        56
+       ]
+      ],
+      "minus": [
+       [
+        197,
+        91
+       ],
+       [
+        222,
+        91
+       ]
+      ],
+      "name": [
+       176,
+       48
+      ],
+      "bezeichnung": "19"
+     },
+     "5W1": {
+      "spitze": [
+       332,
+       56
+      ],
+      "knoten": [
+       320,
+       56
+      ],
+      "plus": [
+       [
+        292,
+        56
+       ]
+      ],
+      "minus": [
+       [
+        303,
+        91
+       ],
+       [
+        278,
+        91
+       ]
+      ],
+      "name": [
+       324,
+       48
+      ],
+      "bezeichnung": "1"
+     },
+     "4W2": {
+      "spitze": [
+       168,
+       178
+      ],
+      "knoten": [
+       180,
+       178
+      ],
+      "plus": [
+       [
+        208,
+        178
+       ]
+      ],
+      "minus": [
+       [
+        197,
+        213
+       ],
+       [
+        222,
+        213
+       ]
+      ],
+      "name": [
+       176,
+       170
+      ],
+      "bezeichnung": "2"
+     },
+     "4W1": {
+      "spitze": [
+       332,
+       178
+      ],
+      "knoten": [
+       320,
+       178
+      ],
+      "plus": [
+       [
+        292,
+        178
+       ]
+      ],
+      "minus": [
+       [
+        303,
+        213
+       ],
+       [
+        278,
+        213
+       ]
+      ],
+      "name": [
+       324,
+       170
+      ],
+      "bezeichnung": "1"
+     }
+    },
+    "grenzen": [
+     {
+      "ort": [
+       208,
+       56
+      ]
+     },
+     {
+      "ort": [
+       292,
+       56
+      ]
+     },
+     {
+      "ort": [
+       222,
+       91
+      ]
+     },
+     {
+      "ort": [
+       278,
+       91
+      ]
+     },
+     {
+      "ort": [
+       104,
+       56
+      ]
+     },
+     {
+      "ort": [
+       168,
+       56
+      ]
+     },
+     {
+      "ort": [
+       332,
+       56
+      ]
+     },
+     {
+      "ort": [
+       396,
+       56
+      ]
+     },
+     {
+      "ort": [
+       208,
+       178
+      ]
+     },
+     {
+      "ort": [
+       292,
+       178
+      ]
+     },
+     {
+      "ort": [
+       222,
+       213
+      ]
+     },
+     {
+      "ort": [
+       278,
+       213
+      ]
+     },
+     {
+      "ort": [
+       104,
+       178
+      ]
+     },
+     {
+      "ort": [
+       168,
+       178
+      ]
+     },
+     {
+      "ort": [
+       332,
+       178
+      ]
+     },
+     {
+      "ort": [
+       396,
+       178
+      ]
+     }
+    ],
+    "signale": {
+     "5N1": {
+      "ort": [
+       208,
+       56
+      ],
+      "form": "rund",
+      "name": "N1",
+      "fuem": [
+       203,
+       56
+      ],
+      "zfm": [
+       219,
+       56
+      ]
+     },
+     "5P1": {
+      "ort": [
+       292,
+       56
+      ],
+      "form": "lang",
+      "name": "P1",
+      "fuem": [
+       297,
+       56
+      ],
+      "zfm": [
+       286,
+       56
+      ]
+     },
+     "5N2": {
+      "ort": [
+       222,
+       91
+      ],
+      "form": "rund",
+      "name": "N2",
+      "fuem": [
+       217,
+       91
+      ],
+      "zfm": [
+       233,
+       91
+      ]
+     },
+     "5P2": {
+      "ort": [
+       278,
+       91
+      ],
+      "form": "lang",
+      "name": "P2",
+      "fuem": [
+       283,
+       91
+      ],
+      "zfm": [
+       272,
+       91
+      ]
+     },
+     "5F": {
+      "ort": [
+       104,
+       56
+      ],
+      "form": "rund",
+      "name": "F",
+      "fuem": [
+       115,
+       56
+      ]
+     },
+     "5A": {
+      "ort": [
+       396,
+       56
+      ],
+      "form": "rund",
+      "name": "A",
+      "fuem": [
+       384,
+       56
+      ]
+     },
+     "4N1": {
+      "ort": [
+       208,
+       178
+      ],
+      "form": "rund",
+      "name": "N1",
+      "fuem": [
+       203,
+       178
+      ],
+      "zfm": [
+       219,
+       178
+      ]
+     },
+     "4P1": {
+      "ort": [
+       292,
+       178
+      ],
+      "form": "lang",
+      "name": "P1",
+      "fuem": [
+       297,
+       178
+      ],
+      "zfm": [
+       286,
+       178
+      ]
+     },
+     "4N2": {
+      "ort": [
+       222,
+       213
+      ],
+      "form": "rund",
+      "name": "N2",
+      "fuem": [
+       217,
+       213
+      ],
+      "zfm": [
+       233,
+       213
+      ]
+     },
+     "4P2": {
+      "ort": [
+       278,
+       213
+      ],
+      "form": "lang",
+      "name": "P2",
+      "fuem": [
+       283,
+       213
+      ],
+      "zfm": [
+       272,
+       213
+      ]
+     },
+     "4F": {
+      "ort": [
+       104,
+       178
+      ],
+      "form": "rund",
+      "name": "F",
+      "fuem": [
+       115,
+       178
+      ]
+     },
+     "4A": {
+      "ort": [
+       396,
+       178
+      ],
+      "form": "rund",
+      "name": "A",
+      "fuem": [
+       384,
+       178
+      ]
+     }
+    },
+    "vorsignale": [
+     {
+      "ort": [
+       30,
+       56
+      ],
+      "richtung": "ost",
+      "signal": "5F"
+     },
+     {
+      "ort": [
+       470,
+       56
+      ],
+      "richtung": "west",
+      "signal": "5A"
+     },
+     {
+      "ort": [
+       30,
+       178
+      ],
+      "richtung": "ost",
+      "signal": "4F"
+     },
+     {
+      "ort": [
+       470,
+       178
+      ],
+      "richtung": "west",
+      "signal": "4A"
+     }
+    ],
+    "ziele": {
+     "5TH": {
+      "ort": [
+       104,
+       56
+      ],
+      "art": "zug",
+      "richtung": "west",
+      "name": "TH",
+      "zfm": [
+       98,
+       56
+      ],
+      "erlaubnis": [
+       88,
+       56
+      ]
+     },
+     "5TBIE": {
+      "ort": [
+       396,
+       56
+      ],
+      "art": "zug",
+      "richtung": "ost",
+      "name": "TBIE",
+      "zfm": [
+       402,
+       56
+      ],
+      "erlaubnis": [
+       412,
+       56
+      ]
+     },
+     "4TEY": {
+      "ort": [
+       104,
+       178
+      ],
+      "art": "zug",
+      "richtung": "west",
+      "name": "TEY",
+      "zfm": [
+       98,
+       178
+      ],
+      "erlaubnis": [
+       88,
+       178
+      ]
+     },
+     "4TRT": {
+      "ort": [
+       396,
+       178
+      ],
+      "art": "zug",
+      "richtung": "ost",
+      "name": "TRT",
+      "zfm": [
+       402,
+       178
+      ],
+      "erlaubnis": [
+       412,
+       178
+      ]
+     }
+    },
+    "bahnuebergaenge": {
+     "BU66.5": {
+      "ort": [
+       156,
+       178
+      ],
+      "oben": 164,
+      "unten": 192
+     }
+    },
+    "fremde": [
+     {
+      "ort": [
+       52,
+       56
+      ],
+      "name": "74,6"
+     },
+     {
+      "ort": [
+       456,
+       56
+      ],
+      "name": "71,0"
+     },
+     {
+      "ort": [
+       52,
+       178
+      ],
+      "name": "68,3"
+     }
+    ]
+   }
+  ],
   "bereichsuebersicht": {
    "zeichen": "l90",
+   "name": "B_1",
    "breite": 500,
-   "hoehe": 215,
-   "titel": {
-    "text": "Rottenburg (TRT) 2",
-    "ort": [
-     250,
-     22
-    ]
-   },
-   "texte": [
+   "hoehe": 278,
+   "titel": [
     {
-     "text": "Bieringen",
+     "bahnhof": "5",
+     "text": "Eyach (TEY) 5",
      "ort": [
-      8,
-      103
+      125,
+      30
      ]
     },
     {
-     "text": "Bad Niedernau",
+     "bahnhof": "4",
+     "text": "Bieringen (TBIE) 4",
      "ort": [
-      42,
-      50
+      375,
+      30
      ]
     },
     {
-     "text": "Kiebingen",
+     "bahnhof": "2",
+     "text": "Rottenburg (TRT) 2",
      "ort": [
-      432,
-      50
+      125,
+      152
      ]
     },
     {
-     "text": "Kilchberg",
+     "bahnhof": "1",
+     "text": "Kilchberg (TKC) 1",
      "ort": [
-      468,
-      103
+      375,
+      152
      ]
     }
    ],
+   "texte": [],
    "bahnsteige": [
     {
      "ort": [
-      52,
-      60
+      116,
+      50
      ],
-     "breite": 16
+     "breite": 14
     },
     {
      "ort": [
-      440,
-      60
+      120.5,
+      85
      ],
-     "breite": 16
+     "breite": 14
     },
     {
      "ort": [
-      244,
-      69
+      366,
+      50
      ],
-     "breite": 32
+     "breite": 14
     },
     {
      "ort": [
-      253,
-      104
+      370.5,
+      85
      ],
-     "breite": 24
+     "breite": 14
+    },
+    {
+     "ort": [
+      116,
+      172
+     ],
+     "breite": 14
+    },
+    {
+     "ort": [
+      120.5,
+      207
+     ],
+     "breite": 14
+    },
+    {
+     "ort": [
+      366,
+      172
+     ],
+     "breite": 14
+    },
+    {
+     "ort": [
+      370.5,
+      207
+     ],
+     "breite": 14
     }
    ],
    "gleise": {
-    "201": {
+    "101": {
      "weg": [
       [
-       208,
-       78
+       354,
+       178
       ],
       [
-       292,
-       78
+       396,
+       178
       ]
      ],
      "nummer": [
-      250,
-      78
+      375,
+      178
      ],
-     "melder": 208
+     "melder": 354
+    },
+    "102": {
+     "weg": [
+      [
+       361,
+       213
+      ],
+      [
+       389,
+       213
+      ]
+     ],
+     "nummer": [
+      375,
+      213
+     ],
+     "melder": 361
+    },
+    "111": {
+     "weg": [
+      [
+       302,
+       178
+      ],
+      [
+       334,
+       178
+      ]
+     ],
+     "melder": 302
+    },
+    "121": {
+     "weg": [
+      [
+       416,
+       178
+      ],
+      [
+       448,
+       178
+      ]
+     ],
+     "melder": 445
+    },
+    "201": {
+     "weg": [
+      [
+       104,
+       178
+      ],
+      [
+       146,
+       178
+      ]
+     ],
+     "nummer": [
+      125,
+      178
+     ],
+     "melder": 104
     },
     "202": {
      "weg": [
       [
-       222,
-       113
+       111,
+       213
       ],
       [
-       278,
-       113
+       139,
+       213
       ]
      ],
      "nummer": [
-      250,
-      113
+      125,
+      213
      ],
-     "melder": 222
+     "melder": 111
     },
     "203": {
      "weg": [
       [
-       222,
-       148
+       111,
+       248
       ],
       [
-       278,
-       148
+       139,
+       248
       ]
      ],
      "nummer": [
-      250,
-      148
+      125,
+      248
      ],
-     "melder": 222
+     "melder": 111
     },
     "211": {
      "weg": [
       [
-       104,
-       78
+       52,
+       178
       ],
       [
-       168,
-       78
+       84,
+       178
       ]
      ],
-     "nummer": [
-      134,
-      78
-     ],
-     "melder": 104
+     "melder": 52
     },
     "221": {
      "weg": [
       [
-       332,
-       78
+       166,
+       178
+      ],
+      [
+       198,
+       178
+      ]
+     ],
+     "melder": 195
+    },
+    "401": {
+     "weg": [
+      [
+       354,
+       56
       ],
       [
        396,
-       78
+       56
       ]
      ],
      "nummer": [
-      364,
-      78
+      375,
+      56
      ],
-     "melder": 390
+     "melder": 354
     },
-    "281": {
+    "402": {
      "weg": [
       [
-       396,
-       78
+       361,
+       91
       ],
       [
-       494,
-       78
+       389,
+       91
       ]
      ],
      "nummer": [
-      428,
-      78
-     ]
+      375,
+      91
+     ],
+     "melder": 361
     },
-    "291": {
+    "411": {
      "weg": [
       [
-       6,
-       78
+       302,
+       56
       ],
+      [
+       334,
+       56
+      ]
+     ],
+     "melder": 302
+    },
+    "421": {
+     "weg": [
+      [
+       416,
+       56
+      ],
+      [
+       448,
+       56
+      ]
+     ],
+     "melder": 445
+    },
+    "501": {
+     "weg": [
       [
        104,
-       78
+       56
+      ],
+      [
+       146,
+       56
       ]
      ],
      "nummer": [
-      72,
-      78
+      125,
+      56
+     ],
+     "melder": 104
+    },
+    "502": {
+     "weg": [
+      [
+       111,
+       91
+      ],
+      [
+       139,
+       91
+      ]
+     ],
+     "nummer": [
+      125,
+      91
+     ],
+     "melder": 111
+    },
+    "511": {
+     "weg": [
+      [
+       52,
+       56
+      ],
+      [
+       84,
+       56
+      ]
+     ],
+     "melder": 52
+    },
+    "521": {
+     "weg": [
+      [
+       166,
+       56
+      ],
+      [
+       198,
+       56
+      ]
+     ],
+     "melder": 195
+    },
+    "591-5": {
+     "id": "591",
+     "weg": [
+      [
+       0,
+       56
+      ],
+      [
+       52,
+       56
+      ]
+     ],
+     "nummer": [
+      18,
+      56
+     ]
+    },
+    "491-5": {
+     "id": "491",
+     "weg": [
+      [
+       198,
+       56
+      ],
+      [
+       250,
+       56
+      ]
+     ],
+     "nummer": [
+      250,
+      56
+     ]
+    },
+    "491-4": {
+     "id": "491",
+     "weg": [
+      [
+       250,
+       56
+      ],
+      [
+       302,
+       56
+      ]
+     ]
+    },
+    "291-4": {
+     "id": "291",
+     "weg": [
+      [
+       448,
+       56
+      ],
+      [
+       500,
+       56
+      ]
+     ],
+     "nummer": [
+      482,
+      56
+     ]
+    },
+    "291-2": {
+     "id": "291",
+     "weg": [
+      [
+       0,
+       178
+      ],
+      [
+       52,
+       178
+      ]
+     ],
+     "nummer": [
+      18,
+      178
+     ]
+    },
+    "191-2": {
+     "id": "191",
+     "weg": [
+      [
+       198,
+       178
+      ],
+      [
+       250,
+       178
+      ]
+     ],
+     "nummer": [
+      250,
+      178
+     ]
+    },
+    "191-1": {
+     "id": "191",
+     "weg": [
+      [
+       250,
+       178
+      ],
+      [
+       302,
+       178
+      ]
+     ]
+    },
+    "181-1": {
+     "id": "181",
+     "weg": [
+      [
+       448,
+       178
+      ],
+      [
+       500,
+       178
+      ]
+     ],
+     "nummer": [
+      482,
+      178
      ]
     }
    },
    "weichen": {
-    "2W4": {
+    "5W19": {
      "spitze": [
-      168,
-      78
+      84,
+      56
      ],
      "knoten": [
-      180,
-      78
+      90,
+      56
      ],
      "plus": [
       [
-       208,
-       78
+       104,
+       56
       ]
      ],
      "minus": [
       [
-       188.5,
-       95.5
+       98.5,
+       91
+      ],
+      [
+       111,
+       91
       ]
      ],
      "name": [
-      176,
-      70
+      88,
+      48
+     ],
+     "bezeichnung": "19"
+    },
+    "5W1": {
+     "spitze": [
+      166,
+      56
+     ],
+     "knoten": [
+      160,
+      56
+     ],
+     "plus": [
+      [
+       146,
+       56
+      ]
+     ],
+     "minus": [
+      [
+       151.5,
+       91
+      ],
+      [
+       139,
+       91
+      ]
+     ],
+     "name": [
+      162,
+      48
+     ],
+     "bezeichnung": "1"
+    },
+    "4W2": {
+     "spitze": [
+      334,
+      56
+     ],
+     "knoten": [
+      340,
+      56
+     ],
+     "plus": [
+      [
+       354,
+       56
+      ]
+     ],
+     "minus": [
+      [
+       348.5,
+       91
+      ],
+      [
+       361,
+       91
+      ]
+     ],
+     "name": [
+      338,
+      48
+     ],
+     "bezeichnung": "2"
+    },
+    "4W1": {
+     "spitze": [
+      416,
+      56
+     ],
+     "knoten": [
+      410,
+      56
+     ],
+     "plus": [
+      [
+       396,
+       56
+      ]
+     ],
+     "minus": [
+      [
+       401.5,
+       91
+      ],
+      [
+       389,
+       91
+      ]
+     ],
+     "name": [
+      412,
+      48
+     ],
+     "bezeichnung": "1"
+    },
+    "2W4": {
+     "spitze": [
+      84,
+      178
+     ],
+     "knoten": [
+      90,
+      178
+     ],
+     "plus": [
+      [
+       104,
+       178
+      ]
+     ],
+     "minus": [
+      [
+       94.25,
+       195.5
+      ]
+     ],
+     "name": [
+      88,
+      170
      ],
      "bezeichnung": "4"
     },
     "2W3": {
      "spitze": [
-      188.5,
-      95.5
+      94.25,
+      195.5
      ],
      "knoten": [
-      194.1,
-      107
+      97.04285714285714,
+      207
      ],
      "plus": [
       [
-       197,
-       113
+       98.5,
+       213
       ],
       [
-       222,
-       113
+       111,
+       213
       ]
      ],
      "minus": [
       [
-       214,
-       148
+       107,
+       248
       ],
       [
-       222,
-       148
+       111,
+       248
       ]
      ],
      "name": [
-      184,
-      111
+      85.5,
+      211
      ],
      "bezeichnung": "3"
     },
-    "2W2": {
+    "2W1": {
      "spitze": [
-      311.5,
-      95.5
+      166,
+      178
      ],
      "knoten": [
-      305.9,
-      107
+      160,
+      178
      ],
      "plus": [
       [
-       303,
-       113
-      ],
-      [
-       278,
-       113
+       146,
+       178
       ]
      ],
      "minus": [
       [
-       286,
-       148
-      ],
-      [
-       278,
-       148
+       155.75,
+       195.5
       ]
      ],
      "name": [
-      316,
-      111
+      162,
+      170
+     ],
+     "bezeichnung": "1"
+    },
+    "2W2": {
+     "spitze": [
+      155.75,
+      195.5
+     ],
+     "knoten": [
+      152.95714285714286,
+      207
+     ],
+     "plus": [
+      [
+       151.5,
+       213
+      ],
+      [
+       139,
+       213
+      ]
+     ],
+     "minus": [
+      [
+       143,
+       248
+      ],
+      [
+       139,
+       248
+      ]
+     ],
+     "name": [
+      164.5,
+      211
      ],
      "bezeichnung": "2"
     },
-    "2W1": {
+    "1W2": {
      "spitze": [
-      332,
-      78
+      334,
+      178
      ],
      "knoten": [
-      320,
-      78
+      340,
+      178
      ],
      "plus": [
       [
-       292,
-       78
+       354,
+       178
       ]
      ],
      "minus": [
       [
-       311.5,
-       95.5
+       348.5,
+       213
+      ],
+      [
+       361,
+       213
       ]
      ],
      "name": [
-      324,
-      70
+      338,
+      170
+     ],
+     "bezeichnung": "2"
+    },
+    "1W1": {
+     "spitze": [
+      416,
+      178
+     ],
+     "knoten": [
+      410,
+      178
+     ],
+     "plus": [
+      [
+       396,
+       178
+      ]
+     ],
+     "minus": [
+      [
+       401.5,
+       213
+      ],
+      [
+       389,
+       213
+      ]
+     ],
+     "name": [
+      412,
+      170
      ],
      "bezeichnung": "1"
     }
@@ -2021,285 +6384,782 @@
     {
      "ort": [
       104,
-      78
+      56
      ]
     },
     {
      "ort": [
-      168,
-      78
+      146,
+      56
      ]
     },
     {
      "ort": [
-      208,
-      78
+      111,
+      91
      ]
     },
     {
      "ort": [
-      292,
-      78
+      139,
+      91
      ]
     },
     {
      "ort": [
-      332,
-      78
+      52,
+      56
+     ]
+    },
+    {
+     "ort": [
+      84,
+      56
+     ]
+    },
+    {
+     "ort": [
+      166,
+      56
+     ]
+    },
+    {
+     "ort": [
+      198,
+      56
+     ]
+    },
+    {
+     "ort": [
+      354,
+      56
      ]
     },
     {
      "ort": [
       396,
-      78
+      56
      ]
     },
     {
      "ort": [
-      222,
-      113
+      361,
+      91
      ]
     },
     {
      "ort": [
-      278,
-      113
+      389,
+      91
      ]
     },
     {
      "ort": [
-      222,
-      148
+      302,
+      56
      ]
     },
     {
      "ort": [
-      278,
-      148
+      334,
+      56
      ]
     },
     {
      "ort": [
-      188.5,
-      95.5
+      416,
+      56
+     ]
+    },
+    {
+     "ort": [
+      448,
+      56
+     ]
+    },
+    {
+     "ort": [
+      104,
+      178
+     ]
+    },
+    {
+     "ort": [
+      146,
+      178
+     ]
+    },
+    {
+     "ort": [
+      111,
+      213
+     ]
+    },
+    {
+     "ort": [
+      139,
+      213
+     ]
+    },
+    {
+     "ort": [
+      111,
+      248
+     ]
+    },
+    {
+     "ort": [
+      139,
+      248
+     ]
+    },
+    {
+     "ort": [
+      52,
+      178
+     ]
+    },
+    {
+     "ort": [
+      84,
+      178
+     ]
+    },
+    {
+     "ort": [
+      166,
+      178
+     ]
+    },
+    {
+     "ort": [
+      198,
+      178
+     ]
+    },
+    {
+     "ort": [
+      94.25,
+      195.5
      ],
      "steil": true
     },
     {
      "ort": [
-      311.5,
-      95.5
+      155.75,
+      195.5
      ],
      "steil": true
+    },
+    {
+     "ort": [
+      354,
+      178
+     ]
+    },
+    {
+     "ort": [
+      396,
+      178
+     ]
+    },
+    {
+     "ort": [
+      361,
+      213
+     ]
+    },
+    {
+     "ort": [
+      389,
+      213
+     ]
+    },
+    {
+     "ort": [
+      302,
+      178
+     ]
+    },
+    {
+     "ort": [
+      334,
+      178
+     ]
+    },
+    {
+     "ort": [
+      416,
+      178
+     ]
+    },
+    {
+     "ort": [
+      448,
+      178
+     ]
     }
    ],
    "signale": {
-    "2F": {
+    "5N1": {
      "ort": [
       104,
-      78
-     ],
-     "form": "rund",
-     "name": "F",
-     "fuem": [
-      115,
-      78
-     ]
-    },
-    "2A": {
-     "ort": [
-      396,
-      78
-     ],
-     "form": "rund",
-     "name": "A",
-     "fuem": [
-      384,
-      78
-     ]
-    },
-    "2N1": {
-     "ort": [
-      208,
-      78
+      56
      ],
      "form": "rund",
      "name": "N1",
      "fuem": [
-      203,
-      78
+      99,
+      56
      ],
      "zfm": [
-      219,
-      78
+      115,
+      56
      ]
     },
-    "2P1": {
+    "5P1": {
      "ort": [
-      292,
-      78
+      146,
+      56
      ],
      "form": "lang",
      "name": "P1",
      "fuem": [
-      297,
-      78
+      151,
+      56
      ],
      "zfm": [
-      286,
-      78
+      140,
+      56
      ]
     },
-    "2N2": {
+    "5N2": {
      "ort": [
-      222,
-      113
+      111,
+      91
      ],
      "form": "rund",
      "name": "N2",
      "fuem": [
-      217,
-      113
+      106,
+      91
      ],
      "zfm": [
-      233,
-      113
+      122,
+      91
      ]
     },
-    "2P2": {
+    "5P2": {
      "ort": [
-      278,
-      113
+      139,
+      91
      ],
      "form": "lang",
      "name": "P2",
      "fuem": [
-      283,
-      113
+      144,
+      91
      ],
      "zfm": [
-      272,
-      113
+      133,
+      91
+     ]
+    },
+    "5F": {
+     "ort": [
+      52,
+      56
+     ],
+     "form": "rund",
+     "name": "F",
+     "fuem": [
+      57.5,
+      56
+     ]
+    },
+    "5A": {
+     "ort": [
+      198,
+      56
+     ],
+     "form": "rund",
+     "name": "A",
+     "fuem": [
+      192,
+      56
+     ]
+    },
+    "4N1": {
+     "ort": [
+      354,
+      56
+     ],
+     "form": "rund",
+     "name": "N1",
+     "fuem": [
+      349,
+      56
+     ],
+     "zfm": [
+      365,
+      56
+     ]
+    },
+    "4P1": {
+     "ort": [
+      396,
+      56
+     ],
+     "form": "lang",
+     "name": "P1",
+     "fuem": [
+      401,
+      56
+     ],
+     "zfm": [
+      390,
+      56
+     ]
+    },
+    "4N2": {
+     "ort": [
+      361,
+      91
+     ],
+     "form": "rund",
+     "name": "N2",
+     "fuem": [
+      356,
+      91
+     ],
+     "zfm": [
+      372,
+      91
+     ]
+    },
+    "4P2": {
+     "ort": [
+      389,
+      91
+     ],
+     "form": "lang",
+     "name": "P2",
+     "fuem": [
+      394,
+      91
+     ],
+     "zfm": [
+      383,
+      91
+     ]
+    },
+    "4F": {
+     "ort": [
+      302,
+      56
+     ],
+     "form": "rund",
+     "name": "F",
+     "fuem": [
+      307.5,
+      56
+     ]
+    },
+    "4A": {
+     "ort": [
+      448,
+      56
+     ],
+     "form": "rund",
+     "name": "A",
+     "fuem": [
+      442,
+      56
+     ]
+    },
+    "2N1": {
+     "ort": [
+      104,
+      178
+     ],
+     "form": "rund",
+     "name": "N1",
+     "fuem": [
+      99,
+      178
+     ],
+     "zfm": [
+      115,
+      178
+     ]
+    },
+    "2P1": {
+     "ort": [
+      146,
+      178
+     ],
+     "form": "lang",
+     "name": "P1",
+     "fuem": [
+      151,
+      178
+     ],
+     "zfm": [
+      140,
+      178
+     ]
+    },
+    "2N2": {
+     "ort": [
+      111,
+      213
+     ],
+     "form": "rund",
+     "name": "N2",
+     "fuem": [
+      106,
+      213
+     ],
+     "zfm": [
+      122,
+      213
+     ]
+    },
+    "2P2": {
+     "ort": [
+      139,
+      213
+     ],
+     "form": "lang",
+     "name": "P2",
+     "fuem": [
+      144,
+      213
+     ],
+     "zfm": [
+      133,
+      213
      ]
     },
     "2N3": {
      "ort": [
-      222,
-      148
+      111,
+      248
      ],
      "form": "rund",
      "name": "N3",
      "fuem": [
-      217,
-      148
+      106,
+      248
      ],
      "zfm": [
-      233,
-      148
+      122,
+      248
      ]
     },
     "2P3": {
      "ort": [
-      278,
-      148
+      139,
+      248
      ],
      "form": "lang",
      "name": "P3",
      "fuem": [
-      283,
-      148
+      144,
+      248
      ],
      "zfm": [
-      272,
-      148
+      133,
+      248
+     ]
+    },
+    "2F": {
+     "ort": [
+      52,
+      178
+     ],
+     "form": "rund",
+     "name": "F",
+     "fuem": [
+      57.5,
+      178
+     ]
+    },
+    "2A": {
+     "ort": [
+      198,
+      178
+     ],
+     "form": "rund",
+     "name": "A",
+     "fuem": [
+      192,
+      178
+     ]
+    },
+    "1N1": {
+     "ort": [
+      354,
+      178
+     ],
+     "form": "rund",
+     "name": "N1",
+     "fuem": [
+      349,
+      178
+     ],
+     "zfm": [
+      365,
+      178
+     ]
+    },
+    "1P1": {
+     "ort": [
+      396,
+      178
+     ],
+     "form": "lang",
+     "name": "P1",
+     "fuem": [
+      401,
+      178
+     ],
+     "zfm": [
+      390,
+      178
+     ]
+    },
+    "1N2": {
+     "ort": [
+      361,
+      213
+     ],
+     "form": "rund",
+     "name": "N2",
+     "fuem": [
+      356,
+      213
+     ],
+     "zfm": [
+      372,
+      213
+     ]
+    },
+    "1P2": {
+     "ort": [
+      389,
+      213
+     ],
+     "form": "lang",
+     "name": "P2",
+     "fuem": [
+      394,
+      213
+     ],
+     "zfm": [
+      383,
+      213
+     ]
+    },
+    "1F": {
+     "ort": [
+      302,
+      178
+     ],
+     "form": "rund",
+     "name": "F",
+     "fuem": [
+      307.5,
+      178
+     ]
+    },
+    "1A": {
+     "ort": [
+      448,
+      178
+     ],
+     "form": "rund",
+     "name": "A",
+     "fuem": [
+      442,
+      178
      ]
     }
    },
-   "vorsignale": [
-    {
-     "ort": [
-      30,
-      78
-     ],
-     "richtung": "ost",
-     "signal": "2F"
-    },
-    {
-     "ort": [
-      470,
-      78
-     ],
-     "richtung": "west",
-     "signal": "2A"
-    }
-   ],
+   "vorsignale": [],
    "ziele": {
-    "TBIE": {
+    "5TH": {
      "ort": [
-      104,
-      78
+      52,
+      56
+     ],
+     "art": "zug",
+     "richtung": "west",
+     "name": "TH",
+     "zfm": [
+      49,
+      56
+     ],
+     "erlaubnis": [
+      40,
+      56
+     ]
+    },
+    "5TBIE": {
+     "ort": [
+      198,
+      56
+     ],
+     "art": "zug",
+     "richtung": "ost",
+     "name": "TBIE",
+     "zfm": [
+      201,
+      56
+     ],
+     "erlaubnis": [
+      210,
+      56
+     ]
+    },
+    "4TEY": {
+     "ort": [
+      302,
+      56
+     ],
+     "art": "zug",
+     "richtung": "west",
+     "name": "TEY",
+     "zfm": [
+      299,
+      56
+     ],
+     "erlaubnis": [
+      290,
+      56
+     ]
+    },
+    "4TRT": {
+     "ort": [
+      448,
+      56
+     ],
+     "art": "zug",
+     "richtung": "ost",
+     "name": "TRT",
+     "zfm": [
+      451,
+      56
+     ],
+     "erlaubnis": [
+      460,
+      56
+     ]
+    },
+    "2TBIE": {
+     "ort": [
+      52,
+      178
      ],
      "art": "zug",
      "richtung": "west",
      "name": "TBIE",
      "zfm": [
-      98,
-      78
+      49,
+      178
      ],
      "erlaubnis": [
-      88,
-      78
+      40,
+      178
      ]
     },
-    "TKC": {
+    "2TKC": {
      "ort": [
-      396,
-      78
+      198,
+      178
      ],
      "art": "zug",
      "richtung": "ost",
      "name": "TKC",
      "zfm": [
-      402,
-      78
+      201,
+      178
      ],
      "erlaubnis": [
-      412,
-      78
+      210,
+      178
      ]
     },
-    "G221X": {
+    "1TRT": {
      "ort": [
-      349,
-      78
+      302,
+      178
      ],
-     "art": "rangier",
+     "art": "zug",
+     "richtung": "west",
+     "name": "TRT",
+     "zfm": [
+      299,
+      178
+     ],
+     "erlaubnis": [
+      290,
+      178
+     ]
+    },
+    "1TT": {
+     "ort": [
+      448,
+      178
+     ],
+     "art": "zug",
      "richtung": "ost",
-     "name": "G221X"
+     "name": "TT",
+     "zfm": [
+      451,
+      178
+     ],
+     "erlaubnis": [
+      460,
+      178
+     ]
     }
    },
    "bahnuebergaenge": {
+    "BU66.5": {
+     "ort": [
+      328,
+      56
+     ],
+     "oben": 42,
+     "unten": 70
+    },
     "BU59.6": {
      "ort": [
-      156,
-      78
+      78,
+      178
      ],
-     "oben": 64,
-     "unten": 92
+     "oben": 164,
+     "unten": 192
     }
-   }
+   },
+   "fremde": []
   }
  },
  "quelle": "Gleise, Signale, Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0, Stand 31.12.2026",
  "annahmen": [
-  "Weichennummern 1 bis 4",
-  "Signalnamen 2F, 2N1, 2P1, 2P2",
+  "Weichennummern, belegt sind nur 1 und 19 in Eyach",
+  "Signalnamen 1F, 2F, 2N1, 2P1, 2P2, 4P1, 4P2, 5P2",
   "Freimeldeabschnitte und Gleisnummern",
   "Durchrutschwege und Flankenschutz",
   "Rangierfahrstraßen nach G221X",
-  "Geschwindigkeit in Gleis 1",
-  "Schließzeit und Einschaltung des Bahnübergangs",
+  "Geschwindigkeiten außer Gleis 2 und 3 in Rottenburg",
+  "Bahnsteige in Kilchberg, Bieringen und Eyach",
+  "Länge der Strecken nach Tübingen und Horb",
+  "Ortsgestellte Weichen 11 und 13 in Eyach sind nicht dargestellt",
+  "Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5",
+  "Bahnübergänge der Strecke sind nicht überwacht dargestellt",
   "Fahrplan und Zugnummern",
-  "Bauart L90 am Ort (belegt ist die Fernsteuerzentrale)"
+  "Bauart L90 am Ort, belegt ist die Fernsteuerzentrale"
  ]
 }

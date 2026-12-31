@@ -200,17 +200,33 @@ test('Fahrplanbetrieb: alle Züge fahren nur über Bedienbefehle durch, gespeich
   assert.ok(geladen); assert.deepEqual([k.z.offen, k.z.zuege], [[], []], JSON.stringify(k.z.meldungen.slice(-6))); assert.ok(!k.z.meldungen.some(m => m.art === 'stoerung'));
 });
 
-// ---------- Rottenburg (Neckar) ----------
+// ---------- Rottenburg (Neckar) und ferngesteuerte Bahnhöfe ----------
 const rottenburg = (leer = true) => { const p = lies('../stellwerke/rottenburg.json') as Stellwerkspaket; if (leer) p.fahrplan = []; return new Kern(p, lies('../profile/l90.json')); };
-const naehern = (k: Kern, start: string) => { if (start === '2F') besetze(k, '291'); if (start === '2A') besetze(k, '281'); };
 
-test('Rottenburg: jede Fahrstraße läuft ein, kommt in Fahrt und lässt sich auflösen', () => {
+test('Rottenburg: jede Fahrstraße aller vier Bahnhöfe läuft ein, kommt in Fahrt und lässt sich auflösen', () => {
   for (const f of rottenburg().paket.fahrstrassen) {
-    const k = rottenburg(); for (const s of ['TBIE', 'TKC']) k.z.strecken[s]!.erlaubnis = 'eigen';
-    ok(k, f.id); k.laufe(20); naehern(k, f.start); k.laufe(50); assert.notEqual(k.z.signale[f.start]!.begriff, 'Halt', f.id);
-    if (f.art === 'zug') { ok(k, 'HAGT,' + f.start); if (f.start === '2F' || f.start === '2A') { ab(k, 'FHA,' + f.ziel, /zuerst FHAE/, true); ok(k, 'FHAE,' + f.fahrweg[0], true); } ok(k, 'FHA,' + f.ziel, true); } else ok(k, 'FA,' + f.ziel);
+    const k = rottenburg(); if (f.strecke) k.z.strecken[f.strecke]!.erlaubnis = 'eigen';
+    ok(k, f.id); k.laufe(20); const vor = k.paket.signale.find(s => s.id === f.start)!, ein = vor.art === 'einfahr'; if (ein) besetze(k, vor.abschnitt); k.laufe(50); assert.notEqual(k.z.signale[f.start]!.begriff, 'Halt', f.id);
+    if (f.art === 'zug') { ok(k, 'HAGT,' + f.start); if (ein) { ab(k, 'FHA,' + f.ziel, /zuerst FHAE/, true); ok(k, 'FHAE,' + f.fahrweg[0], true); } ok(k, 'FHA,' + f.ziel, true); } else ok(k, 'FA,' + f.ziel);
     assert.equal(k.z.fahrstrassen.length, 0); assert.equal(k.z.signale[f.start]!.begriff, 'Halt');
   }
+});
+
+test('Eigene Strecke: Erlaubnis liegt immer an genau einem Ende, keine Gegenausfahrt', () => {
+  const k = rottenburg(), e = (id: string) => k.z.strecken[id]!.erlaubnis; assert.equal(e('1TRT'), 'eigen'); assert.equal(e('2TKC'), 'nachbar');
+  ab(k, '2P1.2TKC', /Erlaubnis fehlt/); ok(k, '1N1.TRT'); ab(k, 'EA,1TRT', /Ausfahrt ist eingestellt/); k.laufe(9); assert.equal(k.z.signale['1N1']!.begriff, 'Ks1');
+  k.setzeZug({ nr: '1', art: 'zug', richtung: 'west', laenge: 55, achsen: 16, vmax: 90, abschnitt: '101', mitte: true }); bis(k, () => k.belegt('191') && !k.belegt('111'));
+  ab(k, 'EA,1TRT', /nicht frei/); ab(k, '1N2.1TRT', /Block/); ok(k, '2A.2N1'); bis(k, () => k.belegt('201') && !k.belegt('221')); ok(k, 'EA,1TRT'); assert.equal(e('2TKC'), 'eigen'); assert.equal(e('1TRT'), 'nachbar');
+  ab(k, '1N2.1TRT', /Erlaubnis fehlt/);
+});
+
+test('Weichenlaufkette lässt sich je Bahnhof sperren', () => {
+  const k = rottenburg(); ok(k, 'WLS,2'); ab(k, '2A.2N2', /Weichenlaufkette/); ok(k, '1A.1N2'); ab(k, 'WLE,2', /Kommandofreigabe/); ok(k, 'WLE,2', true); ok(k, '2A.2N2'); ab(k, 'WLS,9', /unbekannt/);
+});
+
+test('Umgeleiteter Zug hält auch am anderen Bahnsteiggleis und fährt den nächsten Halt an', () => {
+  const k = rottenburg(); k.paket.fahrplan = [{ nr: '7', gattung: 'RB', von: '1TT', nach: '5TH', gleis: '101', einbruch: k.zeit + 5, abfahrt: k.zeit, laenge: 55, achsen: 16, vmax: 100, halte: [{ gleis: '101', abfahrt: 0 }, { gleis: '201', abfahrt: 0 }] }]; k.z.offen = ['7'];
+  ok(k, '1A.1N2'); bis(k, () => k.z.zuege.some(z => z.steht)); assert.equal(k.z.zuege[0]!.spur.at(-1), '102'); ok(k, '1N2.1TRT'); ok(k, '2A.2N1'); bis(k, () => k.z.zuege.some(z => z.steht && z.spur.at(-1) === '201'));
 });
 
 test('Bahnübergang: Signal kommt erst bei geschlossenem Übergang in Fahrt, danach öffnet er', () => {
@@ -224,22 +240,24 @@ test('Bahnübergang: Signal kommt erst bei geschlossenem Übergang in Fahrt, dan
 test('Bahnübergang: Handeinschaltung, Dauereinschaltung, Automatik aus und Hilfsfreimeldung', () => {
   const k = rottenburg(), u = () => k.z.bue['BU59.6']!; ok(k, 'UE,BU59.6'); k.laufe(36); assert.ok(u().zu); ok(k, 'UHA,BU59.6', true); k.laufe(1); assert.ok(!u().zu);
   ok(k, 'UDE,BU59.6'); k.laufe(36); assert.ok(u().zu); ab(k, 'UDA,BU59.6', /Kommandofreigabe/); ok(k, 'UDA,BU59.6', true); k.laufe(1); assert.ok(!u().zu);
-  ok(k, 'UAS,BU59.6'); k.z.strecken.TBIE!.erlaubnis = 'eigen'; ok(k, '2N1.TBIE'); k.laufe(60); assert.equal(k.z.signale['2N1']!.begriff, 'Halt');
+  ok(k, 'UAS,BU59.6'); ok(k, '2N1.2TBIE'); k.laufe(60); assert.equal(k.z.signale['2N1']!.begriff, 'Halt');
   ok(k, 'UHF,BU59.6', true); k.laufe(2); assert.equal(k.z.signale['2N1']!.begriff, 'Ks1');
 });
 
-test('Rottenburg: Fahrplan der ersten zwei Stunden läuft ohne Störung', () => {
-  const k = rottenburg(false), plan = k.paket.fahrplan;
-  for (let i = 0; i < 2 * 3600; i++) {
+test('Rottenburg: Fahrplan der ersten drei Stunden läuft durch alle Bahnhöfe ohne Störung', () => {
+  const k = rottenburg(false), plan = k.paket.fahrplan, ist: Record<string, string[]> = {}, gegen = (id: string) => k.paket.strecken.find(s => s.id === id)?.gegen;
+  const stelle = (f: string) => { if (k.z.fahrstrassen.some(q => q.id === f)) return; const a = k.bediene(f); if (/Erlaubnis fehlt/.test(a.text)) { const g = gegen(f.split('.')[1]!); if (g) k.bediene('EA,' + g); } };
+  for (let i = 0; i < 3 * 3600; i++) {
     k.laufe(1);
     for (const p of plan) if (k.z.offen.includes(p.nr) && p.einbruch - k.zeit < 60 && k.z.strecken[p.von]!.erlaubnis === 'eigen') k.bediene('EA,' + p.von);
-    for (const p of plan) {
-      const x = k.z.zuege.find(z => z.plan === p.nr); if (!x) continue; const g = p.gleis.at(-1)!, west = p.nach === 'TBIE', ein = west ? `2A.2N${g}` : `2F.2P${g}`, aus = west ? `2N${g}.TBIE` : `2P${g}.TKC`;
-      if (x.spur.at(-1) === (west ? '281' : '291') && !k.z.fahrstrassen.some(f => f.id === ein)) k.bediene(ein);
-      if (x.spur.at(-1) === p.gleis && k.zeit >= p.abfahrt - 60 && !k.z.fahrstrassen.some(f => f.id === aus)) k.bediene(aus);
+    for (const x of k.z.zuege) {
+      const p = plan.find(q => q.nr === x.plan)!, west = p.nach === '5TH', ort = x.spur.at(-1)!, gleisIn = (b: string) => p.halte!.find(h => h.gleis[0] === b)?.gleis.at(-1) ?? '1';
+      const s = k.paket.strecken.find(q => q.abschnitt === ort && q.seite === (west ? 'ost' : 'west')); // Ende der Strecke in Fahrtrichtung
+      if (s) stelle(west ? `${s.bahnhof}A.${s.bahnhof}N${gleisIn(s.bahnhof!)}` : `${s.bahnhof}F.${s.bahnhof}P${gleisIn(s.bahnhof!)}`);
+      if (/^.0.$/.test(ort)) { const b = ort[0]!, h = p.halte!.find(q => q.gleis[0] === b); if (h && x.steht) (ist[p.nr] ??= []).includes(ort) || ist[p.nr]!.push(ort); if (!h || k.zeit >= h.abfahrt - 60) stelle(`${b}${west ? 'N' : 'P'}${ort.at(-1)}.${k.paket.strecken.find(q => q.bahnhof === b && q.seite === (west ? 'west' : 'ost'))!.id}`); }
     }
   }
-  const da = plan.filter(p => p.abfahrt < 7.6 * 3600); assert.ok(da.length >= 5);
-  for (const p of da) assert.ok(!k.z.offen.includes(p.nr) && !k.z.zuege.some(z => z.plan === p.nr), `Zug ${p.nr} ist nicht durchgefahren`);
+  const da = plan.filter(p => p.einbruch < 8.2 * 3600); assert.ok(da.length >= 7);
+  for (const p of da) { assert.ok(!k.z.offen.includes(p.nr) && !k.z.zuege.some(z => z.plan === p.nr), `Zug ${p.nr} ist nicht durchgefahren: ${JSON.stringify(k.z.zuege.map(z => [z.nr, z.spur, z.v, z.steht]))}`); assert.deepEqual(ist[p.nr], p.halte!.map(h => h.gleis), `Halte von ${p.nr}`); }
   assert.deepEqual(k.z.meldungen.filter(m => m.art === 'stoerung').map(m => m.text), []);
 });

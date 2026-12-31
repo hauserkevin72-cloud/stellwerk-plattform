@@ -84,7 +84,8 @@ export class Kern {
       for (const [trenner, art] of [[this.profil.trennerZug, 'zug'], [this.profil.trennerRangier, 'rangier']] as const) {
         const t = text.split(trenner);
         if (t.length === 2) {
-          const d = this.paket.fahrstrassen.find(x => x.art === art && x.start === t[0] && x.ziel === t[1]);
+          // Streckenziele dürfen auch ohne Bahnhofsnummer eingegeben werden: 2N1.TBIE
+          const d = this.paket.fahrstrassen.find(x => x.art === art && x.start === t[0] && (x.ziel === t[1] || (!!x.strecke && x.ziel === t[0]![0] + t[1])));
           return d ? this.stelleFahrstrasse(d, umgehung) : nein('Fahrstraße ist nicht projektiert');
         }
       }
@@ -95,10 +96,10 @@ export class Kern {
     const b = Object.hasOwn(this.profil.befehle, k) ? this.profil.befehle[k] : undefined;
     if (b?.element === 'merkhinweis') return this.merkhinweis(k, id, mehr, kf);
     if (!b || mehr.length) return nein('Befehl ist unbekannt');
-    const vorhanden = b.element === 'weiche' ? this.weichen.has(id) : b.element === 'signal' ? this.signale.has(id) : b.element === 'strecke' ? this.strecken.has(id) : b.element === 'lk' ? id === 'LK' : b.element === 'bue' ? Object.hasOwn(this.z.bue, id) : b.element === 'ziel' ? this.paket.fahrstrassen.some(x => x.ziel === id) : Object.hasOwn(this.z.abschnitte, id);
+    const vorhanden = b.element === 'weiche' ? this.weichen.has(id) : b.element === 'signal' ? this.signale.has(id) : b.element === 'strecke' ? this.strecken.has(id) : b.element === 'lk' ? id === 'LK' || !!this.paket.bahnhoefe?.some(x => x.id === id) : b.element === 'bue' ? Object.hasOwn(this.z.bue, id) : b.element === 'ziel' ? this.paket.fahrstrassen.some(x => x.ziel === id) : Object.hasOwn(this.z.abschnitte, id);
     if (!vorhanden && !(k === 'FA' && this.paket.fahrstrassen.some(x => x.ziel === id))) return nein('Element ist unbekannt');
     if (b.kf && !kf) return nein('Kommandofreigabe fehlt');
-    const a = b.element === 'weiche' ? this.weichenbefehl(k, id) : b.element === 'signal' ? this.signalbefehl(k, id) : b.element === 'lk' ? this.laufkette(k) : b.element === 'bue' ? this.uebergangsbefehl(k, id) : b.element === 'ziel' ? this.zielbefehl(k, id)
+    const a = b.element === 'weiche' ? this.weichenbefehl(k, id) : b.element === 'signal' ? this.signalbefehl(k, id) : b.element === 'lk' ? this.laufkette(k, id) : b.element === 'bue' ? this.uebergangsbefehl(k, id) : b.element === 'ziel' ? this.zielbefehl(k, id)
       : k === 'EA' ? this.erlaubnisabgabe(id) : k === 'FHAE' ? this.einzelaufloesung(id) : this.achszaehlgrundstellung(id);
     if (b.kf && a.ok) this.z.zaehlwerk++;
     return a;
@@ -118,7 +119,13 @@ export class Kern {
   /** Befahrbarkeitssperre: FSP an der Weiche oder Merkhinweis „Gesperrt“ (X). */
   befahrGesperrt(id: string) { return !!this.z.weichen[id]?.befahrsperre || !!this.z.merkhinweise[id]?.includes('X'); }
 
-  private laufkette(k: string): Antwort {
+  /** Laufkette des Bahnhofs, zu dem die Weiche gehört, oder des ganzen Stellwerks. */
+  laufketteGesperrt(bahnhof?: string) { return this.z.lkGesperrt || (!!bahnhof && !!this.z.lkBahnhof?.includes(bahnhof)); }
+  private laufkette(k: string, id: string): Antwort {
+    if (id !== 'LK') {
+      const da = this.z.lkBahnhof ?? [], zu = da.includes(id); if (zu === (k === 'WLS')) return nein(zu ? 'ist bereits gesperrt' : 'ist nicht gesperrt');
+      this.z.lkBahnhof = zu ? da.filter(x => x !== id) : [...da, id]; return ja('');
+    }
     const sperren = k === 'WLS'; if (this.z.lkGesperrt === sperren) return nein(sperren ? 'ist bereits gesperrt' : 'ist nicht gesperrt');
     this.z.lkGesperrt = sperren; return ja('');
   }
@@ -201,11 +208,12 @@ export class Kern {
         const fest = f?.phase === 'festgelegt' && !f.aufgeloest.some(Boolean) && this.daten(f.id).art === 'zug';
         if (k.endsWith('1') && !fest) return nein('Fahrstraße ist nicht festgelegt');
         if (k.endsWith('2') && fest) return nein('Fahrstraße ist festgelegt');
-        if (k.endsWith('2') && !this.z.lkGesperrt) return nein('Weichenlaufkette ist nicht gesperrt');
+        if (k.endsWith('2') && !this.laufketteGesperrt(this.abschnitte.get(d.abschnitt)?.bahnhof ?? this.nachbarBahnhof(d))) return nein('Weichenlaufkette ist nicht gesperrt');
         s.begriff = k.startsWith('E') ? 'Zs1' : 'Zs7'; s.vmax = 40; s.zsBis = this.z.takt + 60 * TAKTE_JE_SEKUNDE; return ja('');
       }
     }
   }
+  private nachbarBahnhof(d: SignalDaten) { const n = this.abschnitte.get(d.abschnitt)![d.richtung]; return n ? this.abschnitte.get(n)?.bahnhof : undefined; }
   /** Hilfsauflösung am Ziel der Zugfahrstraße. */
   private zielbefehl(k: string, id: string): Antwort {
     const f = this.z.fahrstrassen.find(x => this.daten(x.id).ziel === id && this.daten(x.id).art === 'zug'); if (!f) return nein('keine Zugfahrstraße zu diesem Ziel eingestellt');
@@ -236,7 +244,8 @@ export class Kern {
     if (s.erlaubnis !== 'eigen') return nein('Erlaubnis ist nicht vorhanden');
     if (this.belegt(d.abschnitt) || s.vorgeblockt) return nein('Strecke ist nicht frei');
     if (this.z.fahrstrassen.some(f => this.daten(f.id).strecke === id)) return nein('Ausfahrt ist eingestellt');
-    s.erlaubnis = 'nachbar'; return ja('');
+    if (d.gegen && this.z.strecken[d.gegen]!.vorgeblockt) return nein('Strecke ist nicht frei');
+    s.erlaubnis = 'nachbar'; if (d.gegen) this.z.strecken[d.gegen]!.erlaubnis = 'eigen'; return ja('');
   }
   private achszaehlgrundstellung(id: string): Antwort {
     const a = this.z.abschnitte[id]!;
@@ -292,7 +301,7 @@ export class Kern {
       const w = this.z.weichen[id]; if (!w) continue; const soll = d.lagen[id]!;
       if (w.aufgefahren) return nein(`Weiche ${id} ist aufgefahren`);
       if (w.soll === soll && (w.lage === soll || w.rest > 0)) continue;
-      if (this.z.lkGesperrt) return nein('Weichenlaufkette ist gesperrt');
+      if (this.laufketteGesperrt(this.weichen.get(id)!.bahnhof)) return nein('Weichenlaufkette ist gesperrt');
       if (w.gesperrt) return nein(`Weiche ${id} ist gegen Umstellen gesperrt`);
       if (this.belegt(id)) return nein(`Weiche ${id} ist besetzt`);
       if (w.rest > 0) return nein(`Weiche ${id} läuft`);
@@ -371,18 +380,18 @@ export class Kern {
     for (const [id, d] of this.strecken) {
       const s = this.z.strecken[id]!, frei = !this.belegt(d.abschnitt);
       if (s.erlaubnis === 'eigen') {
-        if (this.z.takt % TAKTE_JE_SEKUNDE === 0) for (const x of this.paket.fahrplan) if (x.von === id && this.z.offen.includes(x.nr) && Math.round(x.einbruch - this.zeit) === 60) this.meldung('betrieb', `${d.nachbar} bittet um die Erlaubnis für Zug ${x.nr}`);
+        if (!d.gegen && this.z.takt % TAKTE_JE_SEKUNDE === 0) for (const x of this.paket.fahrplan) if (x.von === id && this.z.offen.includes(x.nr) && Math.round(x.einbruch - this.zeit) === 60) this.meldung('betrieb', `${d.nachbar} bittet um die Erlaubnis für Zug ${x.nr}`);
         const ausfahrend = this.z.zuege.some(x => x.spur.includes(d.abschnitt) && x.richtung === d.seite);
         if (ausfahrend) s.vorgeblockt = true; else if (s.vorgeblockt && frei) s.vorgeblockt = false;
-      } else if (frei) {
+      } else if (frei && !d.gegen) {
         // Der Nachbar gibt die Erlaubnis zurück, wenn er in den nächsten fünf Minuten keinen Zug hat.
         const eigener = this.paket.fahrplan.some(x => x.von === id && this.z.offen.includes(x.nr) && x.einbruch - this.zeit < 300);
-        const gebraucht = this.paket.fahrplan.some(x => x.nach === id && this.z.zuege.some(q => q.plan === x.nr));
+        const gebraucht = this.paket.fahrplan.some(x => x.nach === id && this.z.zuege.some(q => q.plan === x.nr && (!d.bahnhof || this.bahnhofVon(q.spur.at(-1)!) === d.bahnhof)));
         if (!eigener && gebraucht) { s.erlaubnis = 'eigen'; this.meldung('betrieb', `Erlaubnis von ${d.nachbar} erhalten`); }
         const p = this.paket.fahrplan.find(x => x.von === id && this.z.offen.includes(x.nr) && x.einbruch <= this.zeit);
         if (p && s.erlaubnis === 'nachbar') {
           this.z.offen = this.z.offen.filter(x => x !== p.nr);
-          this.setzeZug({ nr: p.nr, art: 'zug', richtung: d.seite === 'west' ? 'ost' : 'west', laenge: p.laenge, achsen: p.achsen, vmax: p.vmax, abschnitt: d.abschnitt, haltIn: p.gleis, plan: p.nr });
+          this.setzeZug({ nr: p.nr, art: 'zug', richtung: d.seite === 'west' ? 'ost' : 'west', laenge: p.laenge, achsen: p.achsen, vmax: p.vmax, abschnitt: d.abschnitt, haltIn: p.halte?.[0]?.gleis ?? p.gleis, plan: p.nr });
           this.meldung('betrieb', `Zugmeldung: Zug ${p.nr} ${d.nachbar} ab`);
         }
       }
@@ -390,6 +399,12 @@ export class Kern {
   }
 
   // ---------- Züge ----------
+  private bahnhofVon(id: string) { return (this.abschnitte.get(id) ?? this.weichen.get(id))?.bahnhof; }
+  /** Der Halt gilt für jedes Bahnsteiggleis des Bahnhofs, auch wenn der Zug umgeleitet wird. */
+  private haeltHier(x: ZugZustand, ort: string) {
+    if (!x.haltIn) return false; if (x.haltIn === ort) return true; const b = this.abschnitte.get(ort), h = this.abschnitte.get(x.haltIn);
+    return !!b?.bahnhof && b.bahnhof === h?.bahnhof && !!b.bahnsteig;
+  }
   setzeZug(o: { nr: string; art: 'zug' | 'rangier'; richtung: Richtung; laenge: number; achsen: number; vmax: number; abschnitt: string; haltIn?: string; plan?: string; mitte?: boolean }) {
     if (this.z.zuege.some(x => x.nr === o.nr)) throw new Error(`Zugnummer ${o.nr} ist bereits vergeben`);
     const l = this.laenge(o.abschnitt);
@@ -415,7 +430,7 @@ export class Kern {
       let erlaubt = Math.min(x.vmax, x.vzul), weg = this.laenge(x.spur.at(-1)!) - x.pos, ort = x.spur.at(-1)!;
       const ziel = (d: number, v: number) => { erlaubt = Math.min(erlaubt, 3.6 * Math.sqrt(kmh(v) ** 2 + 2 * BREMSEN * Math.max(0, d))); };
       for (let n = 0; n < 12 && weg < 2500; n++) {
-        if (x.haltIn === ort) { ziel(weg - 20, 0); break; }
+        if (this.haeltHier(x, ort)) { ziel(weg - 20, 0); break; }
         const s = this.signalAn(ort, x.richtung);
         if (s) {
           const q = this.z.signale[s.id]!;
@@ -430,10 +445,10 @@ export class Kern {
       const v = kmh(erlaubt); x.v = x.v < v ? Math.min(v, x.v + ANFAHREN * DT) : Math.max(v, x.v - 1.5 * DT);
       if (x.v < 0.3 && v < 0.3) x.v = 0;
       // Fahrgastwechsel am Halteplatz
-      if (x.haltIn === x.spur.at(-1) && x.v === 0) {
-        if (!x.steht) { x.steht = true; x.haltBis = this.zeit + 30; this.meldung('betrieb', `Zug ${x.nr} in ${x.haltIn} angekommen`); }
+      if (this.haeltHier(x, x.spur.at(-1)!) && x.v === 0) {
+        if (!x.steht) { x.steht = true; x.haltBis = this.zeit + 30; this.meldung('betrieb', `Zug ${x.nr} in ${x.spur.at(-1)} angekommen`); }
         const p = this.paket.fahrplan.find(q => q.nr === x.plan);
-        if (this.zeit >= Math.max(x.haltBis, p?.abfahrt ?? 0)) { x.haltIn = null; x.steht = false; }
+        if (this.zeit >= Math.max(x.haltBis, p?.halte?.[x.haltNr ?? 0]?.abfahrt ?? p?.abfahrt ?? 0)) { x.haltNr = (x.haltNr ?? 0) + 1; x.haltIn = p?.halte?.[x.haltNr]?.gleis ?? null; x.steht = false; }
         continue;
       }
       x.pos += x.v * DT;
@@ -456,10 +471,10 @@ export class Kern {
         if (rest >= x.laenge) { for (const id of x.spur.splice(0, i + 1)) this.zaehle(id, x.achsen, 'aus'); break; }
         rest += this.laenge(x.spur[i]!);
       }
-      const st = this.paket.strecken.find(q => q.abschnitt === x.spur[0]);
+      const st = this.paket.strecken.find(q => q.abschnitt === x.spur[0] && q.seite === x.richtung);
       if (st && x.spur.length === 1 && x.richtung === st.seite) {
         x.vzul = st.vmax;
-        if (x.pos - x.laenge >= this.laenge(st.abschnitt)) {
+        if (!st.gegen && x.pos - x.laenge >= this.laenge(st.abschnitt)) {
           this.zaehle(st.abschnitt, x.achsen, 'aus'); this.z.zuege = this.z.zuege.filter(q => q !== x);
           this.meldung('betrieb', `Zugmeldung: Zug ${x.nr} in ${st.nachbar}`);
         }

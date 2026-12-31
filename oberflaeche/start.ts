@@ -3,7 +3,7 @@ import { GleisbildL90 } from './gleisbild-l90.ts';
 import { messung } from './messung.ts';
 import type { Ansicht, Bauartprofil, Lupenbild } from '../kern/typen.ts';
 
-type Paket = Aufbau & { name: string; bezirk: string; stellwerk: string; quelle: string; ansichten: { lupe: Ansicht | Lupenbild; bereichsuebersicht: Ansicht | Lupenbild } };
+type Paket = Aufbau & { name: string; bezirk: string; stellwerk: string; quelle: string; bahnhoefe: { id: string; name: string }[]; ansichten: { lupen?: Lupenbild[]; lupe: Ansicht | Lupenbild; bereichsuebersicht: Ansicht | Lupenbild } };
 type Auswahl = { id: string; name: string }[];
 const app = document.getElementById('app')!, frage = new URLSearchParams(location.search), fenster = frage.get('fenster') ?? 'gesamt', port = Number(frage.get('port')) || 8080;
 const server = location.protocol === 'http:' && location.port ? `ws://${location.host}/spiel` : `ws://127.0.0.1:${port}/spiel`;
@@ -27,7 +27,7 @@ function menue(t: Treffer, x: number, y: number, profil: Bauartprofil, p: Paket)
   };
   // Bei gewählter Fahrstraße bietet das Ziel die Sperrumgehung an.
   const zeile = lage?.platz.eingabe ?? ''; if (p.fahrstrassen?.some(f => f.id === zeile && zeile.endsWith(t.id))) eintrag('S,  Sperrumgehung', 'S,' + zeile);
-  const passt = (e: string, k: string) => e === t.art || (t.art === 'ziel' && ((e === 'strecke' && p.strecken.some(s => s.id === t.id)) || k === 'FA')) || (t.art === 'signal' && e === 'ziel') || (t.art === 'weiche' && e === 'abschnitt');
+  const passt = (e: string, k: string) => e === t.art || (t.art === 'ziel' && ((e === 'strecke' && p.strecken.some(s => s.id === t.id)) || k === 'FA')) || (t.art === 'signal' && e === 'ziel') || (t.art === 'bahnhof' && e === 'lk') || (t.art === 'weiche' && e === 'abschnitt');
   const reihe = ['', 'SB', 'Stellen', 'Merker', 'Andere'], liste = Object.entries(profil.befehle).filter(([k, b]) => passt(b.element, k)).sort((x, y) => reihe.indexOf(x[1].gruppe ?? '') - reihe.indexOf(y[1].gruppe ?? ''));
   for (const [k, b] of liste) if (b.gruppe !== 'SB' || p.signale.find(s => s.id === t.id)?.sb) eintrag(`${k}  ${b.text}`, `${k},${id}`, b.gruppe);
   if (t.art === 'weiche' || t.art === 'abschnitt') for (const [c, text] of Object.entries(profil.merkhinweise)) { const da = lage?.abschnitte[t.id]?.merk.includes(c); eintrag(`${da ? 'ML' : 'ME'},${c}  ${text}`, `${da ? 'ML' : 'ME'},${c},${id}`, 'Merker'); }
@@ -36,11 +36,11 @@ function menue(t: Treffer, x: number, y: number, profil: Bauartprofil, p: Paket)
 }
 addEventListener('pointerdown', e => { if (!(e.target as Element).closest('.menue')) document.querySelector('.menue')?.remove(); });
 
-function bild(a: Ansicht | Lupenbild, p: Paket, profil: Bauartprofil, lupe: boolean) {
+function bild(a: Ansicht | Lupenbild, p: Paket, profil: Bauartprofil, lupe: boolean, beiBahnhof?: (id: string) => void) {
   const g = 'zeichen' in a ? new GleisbildL90(a, p, profil, lupe) : new Gleisbild(a, p, profil.farben, lupe), d = el('div', { className: 'bild' }, g.canvas);
   const t = (e: MouseEvent) => { const r = g.canvas.getBoundingClientRect(); return g.treffer(e.clientX - r.left, e.clientY - r.top); };
   g.canvas.onclick = e => {
-    const x = t(e); if (!x || (x.art !== 'signal' && x.art !== 'ziel')) return;
+    const x = t(e); if (x?.art === 'bahnhof') { beiBahnhof?.(x.id); return; } if (!x || (x.art !== 'signal' && x.art !== 'ziel')) return;
     // Der Startpunkt gilt nur, solange er noch in der Eingabezeile steht, auch wenn ein anderes Fenster ihn gesetzt hat.
     const zeile = lage?.platz.eingabe ?? '', offen = p.signale.some(s => zeile === p.bezirk + s.id || zeile === p.bezirk + s.id + profil.trennerRangier);
     if (offen) { const rangier = zeile.endsWith(profil.trennerRangier); sende('eingabe', (rangier ? zeile : zeile + profil.trennerZug) + p.bezirk + x.id); }
@@ -75,7 +75,7 @@ function tasten() {
   return el('div', { className: 'leiste' }, s, dreh, knopf('Verarbeiten', 'verarbeiten'), k1, k2, knopf('Quittieren', 'quittieren'), knopf('Rücknehmen', 'ruecknehmen'), knopf('Abbrechen', 'abbrechen'), ...Object.values(melder));
 }
 /** Bedienbereich der Bauart L90: Tasten links, Melder und Zeilen in der Mitte, Bildwechsel rechts. */
-function bedienbereich(p: Paket, wechsel?: () => string) {
+function bedienbereich(p: Paket, wechsel: () => void, bildJetzt: () => Lupenbild) {
   const knopf = (t: string, typ: string, k: string) => el('button', { textContent: t, className: k, onclick: () => sende(typ) });
   const k1 = knopf('KF 1', 'kf1', 't12'), k2 = knopf('KF 2', 'kf2', 't21'), sicher = el('span', { className: 'a-melder', textContent: 'A', title: 'Sichere Anzeige: rot heißt keine Kommandofreigabe' }), scheibe = el('i');
   const zeile = el('input', { ariaLabel: 'Bedienzeile BN', spellcheck: false, autocomplete: 'off', maxLength: 40 }); zeile.oninput = () => sende('eingabe', zeile.value); zeile.onkeydown = e => { if (e.key === 'Enter') sende('verarbeiten'); };
@@ -85,8 +85,8 @@ function bedienbereich(p: Paket, wechsel?: () => string) {
   zeigen.push(l => {
     letzte = performance.now(); winkel += 45; scheibe.style.transform = `rotate(${winkel}deg)`; if (zeile.value.toUpperCase() !== l.platz.eingabe) zeile.value = l.platz.eingabe;
     zw.textContent = String(l.zaehlwerk).padStart(4, '0'); vq.textContent = l.platz.antwort?.text ?? ''; vq.classList.toggle('nein', l.platz.antwort?.ok === false); zeit.textContent = `${new Date().toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)} ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}   ${uhr(l.zeit)}`;
-    const offen = l.meldungen.filter(q => q.art === 'stoerung' && !q.quittiert), auf = Object.values(l.weichen).some(w => w.aufgefahren || w.gestoert), bue = Object.values(l.bue).some(u => u.zeit), ss = offen.some(q => q.text.startsWith('Signal'));
-    const an: Record<string, boolean> = { TA: true, EV: true, SB: Object.values(l.signale).some(q => q.sb), SS: ss, 'BÜ': bue, BS: false, WS: auf, WL: !l.lkGesperrt, SF: false, RF: false, LK: l.lkGesperrt };
+    const lk = l.lkGesperrt || bildJetzt().titel.some(q => l.lkBahnhof.includes(q.bahnhof)), offen = l.meldungen.filter(q => q.art === 'stoerung' && !q.quittiert), auf = Object.values(l.weichen).some(w => w.aufgefahren || w.gestoert), bue = Object.values(l.bue).some(u => u.zeit), ss = offen.some(q => q.text.startsWith('Signal'));
+    const an: Record<string, boolean> = { TA: true, EV: true, SB: Object.values(l.signale).some(q => q.sb), SS: ss, 'BÜ': bue, BS: false, WS: auf, WL: !lk, SF: false, RF: false, LK: lk };
     for (const [n, e] of Object.entries(melder)) { e.classList.toggle('an', !!an[n]); e.classList.toggle('blinkt', !!an[n] && offen.length > 0 && ['SS', 'BÜ', 'WS'].includes(n)); } st.textContent = offen.at(-1)?.text ?? ''; summer(offen.length > 0);
   });
   setInterval(() => { const gut = performance.now() - letzte < 1500 && ws.readyState === WebSocket.OPEN; sicher.classList.toggle('unsicher', !gut); k1.disabled = !gut || lage?.platz.kf !== 1; k2.disabled = !gut || lage?.platz.kf !== 2; }, 150);
@@ -95,7 +95,7 @@ function bedienbereich(p: Paket, wechsel?: () => string) {
     el('div', { className: 'farbbalken', title: 'Farbprüfung' }, ...['GN', 'WS', 'RT', 'GE', 'BL'].map(x => el('span', { className: x, textContent: x }))), sicher, el('div', { className: 'scheibe', title: 'Bild wird aktualisiert' }, scheibe), el('div', { className: 'marke', textContent: 'Stellbezirk' }),
     zeileMit('BSA:', 'z1', ...Object.values(melder)), zeileMit('ZN:', 'z2 punkte'), zeileMit('ZW:', 'z3', zw), zeileMit('BN:', 'z4 punkte', zeile), zeileMit('VQ:', 'z5', vq), zeileMit('ST:', 'z6', st),
     knopf('Rücknehmen', 'ruecknehmen', 'r2'), knopf('Abbrechen', 'abbrechen', 'r3'), zeit, el('div', { className: 'quelle', textContent: p.quelle }));
-  if (wechsel) { const b = el('button', { className: 'r1', textContent: 'Lupe verlassen' }); b.onclick = () => { b.textContent = wechsel(); }; d.append(b); }
+  d.append(el('button', { className: 'r1', onclick: wechsel }), el('div', { className: 'bildname', title: 'Mit Pfeil hoch und runter wechseln' }));
   return d;
 }
 let ton: { o: OscillatorNode; a: AudioContext } | null = null;
@@ -125,14 +125,16 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const wahl = el('select', { ariaLabel: 'Stellwerk', onchange: () => sende('stellwerk', wahl.value) }, ...auswahl.map(x => el('option', { value: x.id, textContent: x.name }))); wahl.value = stellwerk;
   const neu = el('span', { className: 'neu' }); zeigen.push(l => { const x = l.meldungen.findLast(q => q.art === 'betrieb'); neu.textContent = x ? `${uhr(x.zeit)}  ${x.text}` : ''; });
   const d = el('div', { className: 'simulation' }, wahl, tempo, pause);
-  for (const [t, f] of [['Lupe', 'lupe'], ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
+  const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
+  for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
   if (bauart!.id === 'l90') d.append(neu); else d.append(z, u); return d;
 }
 /** Im Programm als eigenes Fenster, im Browser als Aufklappfenster. */
 async function oeffne(f: string, titel: string) {
+  const ziel = f === 'lupe2' ? 'lupe&bild=1' : f;
   const tauri = (window as unknown as { __TAURI__?: { webviewWindow: { WebviewWindow: new (label: string, o: object) => unknown } } }).__TAURI__;
-  if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${f}&port=${port}`, title: titel, width: 1200, height: 600 });
-  else window.open(`?fenster=${f}`, f, 'popup,width=1200,height=600');
+  if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: 1200, height: 600 });
+  else window.open(`?fenster=${ziel}`, f, 'popup,width=1200,height=600');
 }
 function meldungen() {
   const d = el('div', { className: 'meldungen' }); let stand = '';
@@ -153,9 +155,13 @@ function verbinde() {
       const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.className = 'fenster-' + fenster;
       if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk));
       if (profil.id === 'l90' && fenster !== 'kommunikation' && fenster !== 'messung') {
-        document.body.classList.add('l90'); const lupe = bild(p.ansichten.lupe, p, profil, true), berue = bild(p.ansichten.bereichsuebersicht, p, profil, false); let inLupe = fenster !== 'bereichsuebersicht';
-        const zeige = () => { lupe.hidden = !inLupe; berue.hidden = inLupe; return inLupe ? 'Lupe verlassen' : 'Lupe'; };
-        const b = bedienbereich(p, () => { inLupe = !inLupe; return zeige(); }); b.querySelector('.r1')!.textContent = zeige(); app.append(el('div', { className: 'schirm' }, lupe, berue, b)); return;
+        document.body.classList.add('l90'); const lupen = p.ansichten.lupen ?? [p.ansichten.lupe as Lupenbild], alle = [...lupen, p.ansichten.bereichsuebersicht as Lupenbild], letztes = alle.length - 1;
+        let akt = fenster === 'bereichsuebersicht' ? letztes : Math.min(Number(frage.get('bild')) || 0, letztes - 1), vorher = Math.min(akt, letztes - 1);
+        const zeige = (i: number) => { akt = i; if (i < letztes) vorher = i; bilder.forEach((d, k) => { d.hidden = k !== i; }); bb.querySelector('.r1')!.textContent = i < letztes ? 'Lupe verlassen' : 'Lupe'; bb.querySelector('.bildname')!.textContent = alle[i]!.name; };
+        const bilder = alle.map((a, i) => bild(a, p, profil, i < letztes, bahnhof => { if (i === letztes) zeige(lupen.findIndex(l => l.titel.some(x => x.bahnhof === bahnhof))); }));
+        const bb = bedienbereich(p, () => zeige(akt < letztes ? letztes : vorher), () => alle[akt]!); zeige(akt);
+        addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); zeige((akt + (e.key === 'ArrowDown' ? 1 : letztes)) % alle.length); } });
+        app.append(el('div', { className: 'schirm' }, ...bilder, bb)); return;
       }
       if (fenster === 'lupe' || fenster === 'gesamt') app.append(bild(p.ansichten.lupe, p, profil, true), tasten());
       if (fenster === 'bereichsuebersicht') app.append(bild(p.ansichten.bereichsuebersicht, p, profil, false), tasten());

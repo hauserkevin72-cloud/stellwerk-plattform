@@ -48,7 +48,7 @@ const lage = () => {
     abschnitte: Object.fromEntries(alle.map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id), verschluss: kern.verschluss(id), befahrsperre: kern.befahrGesperrt(id), merk: kern.z.merkhinweise[id] ?? [] }])),
     weichen: kern.z.weichen, signale: kern.z.signale, strecken: kern.z.strecken,
     fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, strecke: kern.daten(f.id).strecke ?? null, art: kern.daten(f.id).art })),
-    lkGesperrt: kern.z.lkGesperrt, bue: kern.z.bue,
+    lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue,
     zuege: [
       ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false })),
       ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
@@ -66,7 +66,7 @@ const handlungen: Record<string, (wert: unknown) => void> = {
   tempo: w => { if (w === 1 || w === 2 || w === 4 || w === 8) tempo = w; }, pause: w => { pause = w === true; },
   stellwerk: w => { if (typeof w !== 'string' || w === paket.id || !auswahl.some(x => x.id === w)) return; speichere(); oeffne(w); for (const c of wss.clients) if (c.readyState === WebSocket.OPEN) c.send(aufbau()); },
 };
-const aufbau = () => JSON.stringify({ typ: 'aufbau', paket: { name: paket.name, bezirk: paket.bezirk, ansichten: paket.ansichten, signale: paket.signale, strecken: paket.strecken, halttafeln: paket.halttafeln, fahrplan: paket.fahrplan, bahnuebergaenge: paket.bahnuebergaenge ?? [], quelle: paket.quelle ?? '', fahrstrassen: paket.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: paket.id }, profil, auswahl });
+const aufbau = () => JSON.stringify({ typ: 'aufbau', paket: { name: paket.name, bezirk: paket.bezirk, ansichten: paket.ansichten, signale: paket.signale, strecken: paket.strecken, halttafeln: paket.halttafeln, fahrplan: paket.fahrplan, bahnuebergaenge: paket.bahnuebergaenge ?? [], bahnhoefe: paket.bahnhoefe ?? [], quelle: paket.quelle ?? '', fahrstrassen: paket.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: paket.id }, profil, auswahl });
 wss.on('connection', c => {
   c.on('error', () => c.terminate());
   c.send(aufbau());

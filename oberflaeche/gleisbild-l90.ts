@@ -30,8 +30,8 @@ export class GleisbildL90 {
     c.setTransform(r, 0, 0, r, 0, 0); this.feld(0, 0, w, h, f.grund!); c.setTransform(r * this.m, 0, 0, r * this.m, r * this.dx, r * this.dy);
 
     this.rahme(l);
-    for (const [id, g] of Object.entries(a.gleise)) {
-      const x = l.abschnitte[id]!, farbe = this.farbe(id, l), d = this.stark(id, l);
+    for (const [k, g] of Object.entries(a.gleise)) {
+      const id = g.id ?? k, x = l.abschnitte[id]!, farbe = this.farbe(id, l), d = this.stark(id, l);
       if (x.befahrsperre) for (const v of [-1.4, 1.4]) this.linie(g.weg.map(([px, py]) => [px, py + v] as Punkt), farbe, 0.9); else this.linie(g.weg, farbe, d);
       // Verschlussmelder: kurzer Strich neben dem Achszähler, in Grundstellung weiß.
       if (this.lupe && g.melder !== undefined) { const y = g.weg[0]![1], v = g.melder === g.weg[0]![0] ? 1 : -1, s = g.melder; this.feld(Math.min(s, s + 9 * v), y - 2, 9, 4, f.grund!); this.linie([[s, y], [s + 7 * v, y]], x.belegt ? f.besetzt! : x.verschluss.art ? f[x.verschluss.art]! : f.weiss!, d); }
@@ -66,19 +66,21 @@ export class GleisbildL90 {
     }
 
     // Gleisnummern stehen im Gleis, eine Zugnummer verdrängt sie.
-    for (const [id, g] of Object.entries(a.gleise)) {
+    for (const [k, g] of Object.entries(a.gleise)) {
+      const id = g.id ?? k; if (!g.nummer) continue;
       const z = l.zuege.find(q => q.ort === id && !(q.angeboten && l.abschnitte[id]!.belegt)), t = z ? z.nr : g.bezeichnung ?? id, b = this.breite(t, 7.8) + 3;
       if (z?.angeboten && !blink) { this.feld(g.nummer[0] - b / 2, g.nummer[1] - 4, b, 8, f.grund!); continue; }
       this.feld(g.nummer[0] - b / 2, g.nummer[1] - 4, b, 8, f.grund!); this.text(t, g.nummer, z ? (z.halt ? f.besetzt! : f.frei!) : f.weiss!, 7.8);
       const m = l.abschnitte[id]!.merk; if (m.length) this.text(m.join(' '), [g.nummer[0] + b / 2 + 14, g.nummer[1] - 7], f.halt!, 7.6, 'center', true);
     }
     for (const t of a.texte) this.text(t.text, t.ort, f.weiss!, 5.6, 'left');
-    const tb = this.breite(a.titel.text, 10, true) + 14; this.c.strokeStyle = f.weiss!; this.c.lineWidth = 0.9; this.c.strokeRect(a.titel.ort[0] - tb / 2, a.titel.ort[1] - 7.5, tb, 15); this.text(a.titel.text, a.titel.ort, f.weiss!, 10, 'center', true);
+    for (const b of a.fremde) { const [x, y] = b.ort; this.feld(x - 2.6, y - 5, 5.2, 10, f.grund!); this.c.strokeStyle = f.weiss!; this.c.lineWidth = 0.8; this.c.strokeRect(x - 2.2, y - 5, 4.4, 10); if (this.lupe) this.text(b.name, [x, y - 8.5], f.weiss!, 5); }
+    for (const t of a.titel) { const g = this.lupe ? 10 : 7, tb = this.breite(t.text, g, this.lupe) + g * 1.4; this.c.strokeStyle = f.weiss!; this.c.lineWidth = 0.9; this.c.strokeRect(t.ort[0] - tb / 2, t.ort[1] - g * 0.75, tb, g * 1.5); this.text(t.text, t.ort, f.weiss!, g, 'center', this.lupe); }
   }
 
   /** Trennstellen tragen die Farbe der Fahrstraße, wenn beide Seiten beansprucht sind. */
   private grenzfarbe(o: Punkt, l: Lage) {
-    const an = (p: Punkt[]) => p.some(q => q[0] === o[0] && q[1] === o[1]), ids = [...Object.entries(this.a.gleise).filter(([, g]) => an(g.weg)), ...Object.entries(this.a.weichen).filter(([id, w]) => an([w.spitze]) || (l.weichen[id]!.lage && an(w[l.weichen[id]!.lage!])))].map(([id]) => this.farbe(id, l));
+    const an = (p: Punkt[]) => p.some(q => q[0] === o[0] && q[1] === o[1]), ids = [...Object.entries(this.a.gleise).filter(([, g]) => an(g.weg)).map(([k, g]) => [g.id ?? k, g] as const), ...Object.entries(this.a.weichen).filter(([id, w]) => an([w.spitze]) || (l.weichen[id]!.lage && an(w[l.weichen[id]!.lage!])))].map(([id]) => this.farbe(id, l));
     return ids.length > 1 && ids.every(x => x === ids[0]) ? ids[0]! : this.f.frei!;
   }
 
@@ -93,7 +95,7 @@ export class GleisbildL90 {
   private signal(id: string, richtung: Richtung, l: Lage, blink: boolean) {
     const f = this.f, s = this.a.signale[id]!, z = l.signale[id]!, v = richtung === 'ost' ? 1 : -1, x = s.ort[0], sh = z.begriff === 'Sh1';
     const farbe = z.begriff === 'Ks1' ? f.fahrt! : z.begriff === 'Ks2' ? f.warnung! : f.halt!;
-    const start = l.fahrstrassen.find(q => q.start === id && q.art === 'zug' && q.phase !== 'lauf'), ziel = l.fahrstrassen.find(q => q.ziel === id && q.art === 'zug' && q.phase === 'festgelegt');
+    const start = l.fahrstrassen.find(q => q.start === id && q.art === 'zug' && q.phase !== 'lauf' && !q.signalVerbraucht), ziel = l.fahrstrassen.find(q => q.ziel === id && q.art === 'zug' && q.phase === 'festgelegt');
     if (!this.lupe) {
       const y = s.ort[1], q = x + (id.includes('A') || id.includes('F') ? 4 * v : -4 * v), farb = z.begriff.startsWith('Ks') ? f.fahrt! : f.halt!;
       this.feld(q - 4.5, y - 4, 9, 8, f.grund!); const d: Punkt[] = [[q + 3.4 * v, y], [q - 2.6 * v, y - 3.6], [q - 2.6 * v, y + 3.6]];
@@ -118,7 +120,7 @@ export class GleisbildL90 {
     const f = this.f, v = z.richtung === 'ost' ? 1 : -1, x = z.ort[0], y = z.ort[1] + (v > 0 ? 10 : -12), st = this.auf.strecken.find(s => s.id === id);
     if (st && z.erlaubnis) {
       // Erlaubnismelder: Pfeil im Streckengleis, rot sobald der Block nicht in Grundstellung ist.
-      const q = l.strecken[id]!, aus = q.erlaubnis === 'eigen' ? v : -v, [ex, ey] = z.erlaubnis, rot = q.vorgeblockt || l.abschnitte[st.abschnitt]!.belegt || l.fahrstrassen.some(k => k.strecke === id);
+      const q = l.strecken[id]!, g = st.gegen, aus = q.erlaubnis === 'eigen' ? v : -v, [ex, ey] = z.erlaubnis, rot = q.vorgeblockt || l.abschnitte[st.abschnitt]!.belegt || l.fahrstrassen.some(k => k.strecke === id || (!!g && k.strecke === g));
       this.feld(ex - 5, ey - 3, 10, 6, f.grund!); this.flaeche([[ex + 3.4 * aus, ey], [ex - 2.8 * aus, ey - 3.2], [ex - 2.8 * aus, ey + 3.2]], rot ? f.besetzt! : f.frei!);
     }
     const fs = l.fahrstrassen.find(q => q.ziel === id && q.art === 'zug' && q.phase === 'festgelegt'); if (this.lupe) this.melder(z.zfm, 'zfm', !!fs && (fs.dwegSeit === null || blink));
@@ -148,7 +150,7 @@ export class GleisbildL90 {
     const e = l.platz.eingabe.replace(/^S,/, ''), t = this.trenner.find(q => e.includes(q)), [start, ziel] = t ? e.split(t) : [e, ''];
     const fs = this.auf.fahrstrassen?.find(q => q.id === e), gruen = t === this.trenner[1] ? this.f.rangier! : this.f.zug!;
     if (fs) for (const id of [...fs.fahrweg]) {
-      const g = this.a.gleise[id], w = this.a.weichen[id];
+      const g = Object.entries(this.a.gleise).find(([k, q]) => (q.id ?? k) === id)?.[1], w = this.a.weichen[id];
       const wege: Punkt[][] = g ? [g.weg] : w ? [[w.spitze, w.knoten, ...w[this.schenkel(id, fs.fahrweg)]]] : [];
       for (const p of wege) { this.linie(p, gruen, 7); this.linie(p, this.f.grund!, 5.6); }
     }
@@ -166,7 +168,8 @@ export class GleisbildL90 {
     for (const [id, z] of Object.entries(this.a.ziele)) { const v = z.richtung === 'ost' ? 1 : -1, zy = this.lupe ? z.ort[1] + (v > 0 ? 10 : -12) : z.ort[1]; for (const q of z.art === 'zug' ? (this.lupe ? [-14, -5, 2] : [5]) : [0, 14]) pruefe(z.ort[0] + q * v, zy, { art: 'ziel', id, unten: false }); }
     for (const [id, w] of Object.entries(this.a.weichen)) { pruefe(w.knoten[0], w.knoten[1], { art: 'weiche', id, unten: false }); pruefe(w.name[0], w.name[1], { art: 'weiche', id, unten: false }); }
     for (const [id, b] of Object.entries(this.a.bahnuebergaenge)) for (const q of [b.oben - 5, b.oben + 4, b.unten - 4]) pruefe(b.ort[0], q, { art: 'bue', id, unten: false });
-    if (!best) for (const [id, g] of Object.entries(this.a.gleise)) if (x >= g.weg[0]![0] && x <= g.weg.at(-1)![0] && Math.abs(y - g.weg[0]![1]) < 6) best = { art: 'abschnitt', id, unten: false };
+    for (const q of this.a.titel) if (Math.abs(x - q.ort[0]) < (this.lupe ? 60 : 38) && Math.abs(y - q.ort[1]) < 8) return { art: 'bahnhof', id: q.bahnhof, unten: false };
+    if (!best) for (const [k, g] of Object.entries(this.a.gleise)) if (x >= g.weg[0]![0] && x <= g.weg.at(-1)![0] && Math.abs(y - g.weg[0]![1]) < 6) best = { art: 'abschnitt', id: g.id ?? k, unten: false };
     return best;
   }
 }
