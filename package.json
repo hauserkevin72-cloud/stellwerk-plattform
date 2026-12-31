@@ -1,7 +1,7 @@
 {
   "name": "stellwerk-plattform",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -11,13 +11,15 @@
     "test": "node --test test/*.test.ts",
     "typen": "tsc --noEmit",
     "bauen": "vite build",
-    "start": "vite build && node server/server.ts"
+    "start": "vite build && node --no-warnings server/server.ts"
   },
   "dependencies": {
+    "nodemailer": "^11.4.1",
     "ws": "^8.23.4"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
     "@types/ws": "^8.18.2",
     "typescript": "^5.9.3",
     "vite": "^8.4.6"

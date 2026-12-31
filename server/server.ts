@@ -1,93 +1,128 @@
-// Lokaler Spielserver. Ohne Anmeldung, daher nur auf diesem Rechner erreichbar.
+// Spielserver mit Anmeldung. Hört nur auf diesen Rechner, bis Hosting und verschlüsselte Verbindung entschieden sind.
 import { createServer } from 'node:http';
-import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
-import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
-import { Bedienplatz } from '../kern/bedienplatz.ts';
-import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten } from '../kern/typen.ts';
+import { Konten, type Ergebnis, type Konto, type Rolle } from './konten.ts';
+import { versand } from './post.ts';
+import { Spiel, STELLWERKE } from './spiel.ts';
 
-const wurzel = fileURLToPath(new URL('..', import.meta.url));
-const port = Number(process.env.PORT ?? 8080);
-const ordner = process.env.SPIELSTAND ?? resolve(wurzel, 'spielstand');
-let datei = '';
-const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
-const auswahl: { id: string; name: string }[] = [{ id: 'rottenburg', name: 'Rottenburg (Neckar)' }, { id: 'lindental', name: 'Lindental (Testbahnhof)' }];
-let paket: Stellwerkspaket, profil: Bauartprofil, kern: Kern, platz: Bedienplatz;
-mkdirSync(ordner, { recursive: true });
-const lade = (): Kern => {
-  if (!existsSync(datei)) return new Kern(paket, profil);
-  // Ein Spielstand einer älteren Stellwerksversion wird aufgehoben, aber nicht geladen.
-  try { return new Kern(paket, profil, json(datei)); } catch (e) { console.error('Spielstand nicht geladen:', (e as Error).message); renameSync(datei, `${datei}.alt-${Date.now()}`); return new Kern(paket, profil); }
-};
-let tempo = 1, pause = false;
-const oeffne = (id: string) => { paket = json(resolve(wurzel, `stellwerke/${id}.json`)); profil = json(resolve(wurzel, `profile/${paket.bauart}.json`)); datei = resolve(ordner, id + '.json'); kern = lade(); platz = new Bedienplatz(kern); tempo = 1; pause = false; };
-oeffne(auswahl.some(x => x.id === process.env.STELLWERK) ? process.env.STELLWERK! : 'rottenburg');
+const wurzel = fileURLToPath(new URL('..', import.meta.url)), port = Number(process.env.PORT ?? 8080);
+const ordner = process.env.SPIELSTAND ?? resolve(wurzel, 'spielstand'); mkdirSync(ordner, { recursive: true });
+/** Prüfsumme der Adresse des Hauptadministrators. Die Adresse selbst steht nicht im Programm. */
+const HAUPTADMIN = process.env.HAUPTADMIN_SHA256 ?? '4115a679497415f6adac8d3a9984236f4bba311cfe1f7d95ba2638b958d8671b';
+const post = versand(), test = !post, start = Date.now(), kontenDatei = resolve(ordner, 'konten.sqlite');
+const konten = new Konten(kontenDatei, { test, hauptadmin: HAUPTADMIN }); try { chmodSync(kontenDatei, 0o600); } catch { /* Windows schützt über den Benutzerordner */ }
 
-const speichere = () => { writeFileSync(datei + '.neu', JSON.stringify(kern.z)); renameSync(datei + '.neu', datei); };
-
-const dist = resolve(wurzel, 'dist');
-const arten: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
+const dist = resolve(wurzel, 'dist'), arten: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
 const erlaubt = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
 const http = createServer((q, a) => {
   if (!erlaubt.has(q.headers.host ?? '')) { a.writeHead(403).end(); return; }
   let pfad: string; try { pfad = decodeURIComponent(new URL(q.url ?? '/', 'http://x').pathname); } catch { a.writeHead(400).end(); return; }
   const f = resolve(dist, '.' + (pfad === '/' ? '/index.html' : pfad));
   if (!f.startsWith(dist + sep) || !existsSync(f) || !arten[extname(f)]) { a.writeHead(404).end(); return; }
-  a.writeHead(200, { 'content-type': arten[extname(f)]!, 'x-content-type-options': 'nosniff' }).end(readFileSync(f));
+  a.writeHead(200, { 'content-type': arten[extname(f)]!, 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'content-security-policy': `default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:${port} ws://localhost:${port}; frame-ancestors 'none'` }).end(readFileSync(f));
 });
 // Fremde Webseiten dürfen den lokalen Server nicht bedienen.
 const herkunft = (o: string | undefined) => !o || o === 'tauri://localhost' || o === 'http://tauri.localhost' || [...erlaubt].some(e => o === 'http://' + e);
 const wss = new WebSocketServer({ server: http, path: '/spiel', maxPayload: 4096, verifyClient: (i: { origin?: string; req: { headers: { host?: string } } }) => herkunft(i.origin) && erlaubt.has(i.req.headers.host ?? '') });
 
-const lage = () => {
-  const alle = [...Object.keys(kern.z.abschnitte)];
-  return JSON.stringify({
-    typ: 'lage', zeit: kern.zeit, tempo, pause,
-    abschnitte: Object.fromEntries(alle.map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id), verschluss: kern.verschluss(id), befahrsperre: kern.befahrGesperrt(id), merk: kern.z.merkhinweise[id] ?? [] }])),
-    weichen: kern.z.weichen, signale: kern.z.signale, strecken: kern.z.strecken,
-    fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, strecke: kern.daten(f.id).strecke ?? null, art: kern.daten(f.id).art })),
-    lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue,
-    zuege: [
-      ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false })),
-      ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
-    ],
-    meldungen: kern.z.meldungen.slice(-60), zaehlwerk: kern.z.zaehlwerk,
-    platz: { eingabe: platz.eingabe, kf: platz.kf, antwort: platz.antwort },
-  });
-};
-const sendeAllen = () => { const l = lage(); for (const c of wss.clients) if (c.readyState === WebSocket.OPEN && c.bufferedAmount < 1e6) c.send(l); };
+interface Platz { ws: WebSocket; ip: string; sitzung: string; konto: Konto | null; spiel: Spiel | null; wartend: number; kette: Promise<void> }
+const plaetze = new Set<Platz>(), spiele = new Map<number, Spiel>();
+const sende = (p: Platz, x: object | string) => { if (p.ws.readyState === WebSocket.OPEN) p.ws.send(typeof x === 'string' ? x : JSON.stringify(x)); };
+const eigenerOrdner = (id: number) => resolve(ordner, 'konten', String(id));
+const zuletzt = (id: number) => { const s = konten.nutzung(id)[0]?.stellwerk ?? process.env.STELLWERK; return STELLWERKE.some(x => x.id === s) ? s! : 'rottenburg'; };
 
-const handlungen: Record<string, (wert: unknown) => void> = {
-  eingabe: w => { if (typeof w === 'string') platz.setze(w); },
-  verarbeiten: () => platz.verarbeiten(), kf1: () => platz.kf1(), kf2: () => platz.kf2(),
-  ruecknehmen: () => platz.ruecknehmen(), abbrechen: () => platz.abbrechen(), quittieren: () => kern.quittieren(),
-  tempo: w => { if (w === 1 || w === 2 || w === 4 || w === 8) tempo = w; }, pause: w => { pause = w === true; },
-  stellwerk: w => { if (typeof w !== 'string' || w === paket.id || !auswahl.some(x => x.id === w)) return; speichere(); oeffne(w); for (const c of wss.clients) if (c.readyState === WebSocket.OPEN) c.send(aufbau()); },
+function buche(id: number, s: Spiel) { if (s.sekunden >= 1 || s.gefahren) { konten.zaehle(id, s.paket.id, s.sekunden, s.gefahren); s.sekunden = s.gefahren = 0; } }
+function sichere(id: number, s: Spiel) { s.speichere(); buche(id, s); }
+function betrete(p: Platz, wunsch: unknown) {
+  const id = p.konto!.id; let s = spiele.get(id);
+  if (!s) {
+    const eigen = eigenerOrdner(id); mkdirSync(eigen, { recursive: true });
+    // Spielstände aus der Zeit vor der Anmeldung gehen an das erste Konto auf diesem Rechner.
+    for (const { id: x } of STELLWERKE) { const alt = resolve(ordner, x + '.json'), neu = resolve(eigen, x + '.json'); if (existsSync(alt) && !existsSync(neu)) renameSync(alt, neu); }
+    s = new Spiel(wurzel, eigen, zuletzt(id)); spiele.set(id, s);
+  }
+  p.spiel = s; if (typeof wunsch === 'string') wechsle(id, s, wunsch); konten.zaehle(id, s.paket.id, 0, 0); sende(p, s.aufbau()); sende(p, s.lage());
+}
+function wechsle(id: number, s: Spiel, wunsch: string) {
+  if (wunsch === s.paket.id || !STELLWERKE.some(x => x.id === wunsch)) return;
+  sichere(id, s); s.oeffne(wunsch); konten.zaehle(id, wunsch, 0, 0); for (const q of plaetze) if (q.spiel === s) sende(q, s.aufbau());
+}
+/** Ohne Fenster ruht die Simulation, der Stand ist gespeichert. */
+function verlasse(p: Platz) { const s = p.spiel, id = p.konto?.id; p.spiel = null; if (s && id !== undefined && spiele.get(id) === s && ![...plaetze].some(q => q.spiel === s)) { sichere(id, s); spiele.delete(id); } }
+/** Trennt alle Fenster, deren Sitzung nicht mehr gilt. */
+function pruefeSitzungen() { for (const p of plaetze) if (p.konto) { const k = konten.konto(p.sitzung); if (k) p.konto = k; else { verlasse(p); p.konto = null; p.sitzung = ''; sende(p, { typ: 'abgemeldet' }); } } }
+
+type W = Record<string, unknown>;
+const txt = (w: W, k: string) => typeof w[k] === 'string' ? (w[k] as string).slice(0, 300) : '';
+const ich = (k: Konto) => ({ konto: k, nutzung: konten.nutzung(k.id), stellwerke: STELLWERKE, server: { seit: start, version: '0.3.0', spieler: spiele.size } });
+const willkommen = (p: Platz, r: Ergebnis) => { if (r.ok && r.sitzung) { p.sitzung = r.sitzung; p.konto = r.konto!; } return r; };
+/** Ohne Anmeldung erreichbar. */
+const offen: Record<string, (p: Platz, w: W) => Ergebnis | Promise<Ergebnis>> = {
+  registrieren: (p, w) => konten.registriere({ name: txt(w, 'name'), mail: txt(w, 'mail'), passwort: txt(w, 'passwort'), wiederholung: txt(w, 'wiederholung'), zustimmung: w.zustimmung === true }, p.ip),
+  bestaetigen: (p, w) => willkommen(p, konten.bestaetige(txt(w, 'vorgang'), txt(w, 'code'), w.bleiben === true)),
+  erneut: (_, w) => konten.erneut(txt(w, 'vorgang')),
+  anmelden: async (p, w) => willkommen(p, await konten.anmelde(txt(w, 'mail'), txt(w, 'passwort'), w.bleiben === true, p.ip)),
+  vergessen: (p, w) => konten.vergessen(txt(w, 'mail'), p.ip),
+  neuesPasswort: async (_, w) => { const r = await konten.neuesPasswort(txt(w, 'vorgang'), txt(w, 'code'), txt(w, 'passwort'), txt(w, 'wiederholung')); return r; },
+  sitzung: (p, w) => { const s = txt(w, 'sitzung'), k = konten.konto(s); if (!k) return { ok: false, text: '' }; p.sitzung = s; p.konto = k; return { ok: true, text: '' }; },
 };
-const aufbau = () => JSON.stringify({ typ: 'aufbau', paket: { name: paket.name, bezirk: paket.bezirk, ansichten: paket.ansichten, signale: paket.signale, strecken: paket.strecken, halttafeln: paket.halttafeln, fahrplan: paket.fahrplan, bahnuebergaenge: paket.bahnuebergaenge ?? [], bahnhoefe: paket.bahnhoefe ?? [], quelle: paket.quelle ?? '', fahrstrassen: paket.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: paket.id }, profil, auswahl });
-wss.on('connection', c => {
-  c.on('error', () => c.terminate());
-  c.send(aufbau());
-  c.send(lage());
-  c.on('message', roh => {
-    let m: unknown; try { m = JSON.parse(roh.toString()); } catch { return; }
-    if (!m || typeof m !== 'object') return;
-    const { typ, wert } = m as { typ?: unknown; wert?: unknown };
-    if (typeof typ !== 'string' || !Object.hasOwn(handlungen, typ)) return;
-    handlungen[typ]!(wert); if (typ === 'kf2' || typ === 'verarbeiten') speichere(); sendeAllen();
+/** Nur mit gültiger Sitzung. Rechte prüft `Konten`, nicht die Oberfläche. */
+const eigene: Record<string, (p: Platz, k: Konto, w: W) => object | Promise<object>> = {
+  ich: (_, k) => ({ ok: true, text: '', ...ich(k) }),
+  abmelden: p => { konten.abmelde(p.sitzung); return { ok: true, text: '' }; },
+  ueberallAbmelden: (_, k) => { konten.beendeAlle(k.id); return { ok: true, text: '' }; },
+  passwortAendern: (_, k, w) => konten.aenderePasswort(k.id, txt(w, 'alt'), txt(w, 'passwort'), txt(w, 'wiederholung')),
+  kontoLoeschen: async (_, k, w) => { const r = await konten.loesche(k.id, txt(w, 'alt')); if (r.ok) { spiele.delete(k.id); for (const q of plaetze) if (q.konto?.id === k.id) q.spiel = null; rmSync(eigenerOrdner(k.id), { recursive: true, force: true }); } return r; },
+  nutzer: (_, k) => { const l = konten.liste(k); return l ? { ok: true, text: '', nutzer: l } : { ok: false, text: 'Dafür fehlt dir die Berechtigung.' }; },
+  rolle: (_, k, w) => konten.setzeRolle(k, Number(w.id), txt(w, 'rolle') as Rolle),
+  sperren: (_, k, w) => konten.sperre(k, Number(w.id), w.zu === true),
+};
+
+async function kontoAnfrage(p: Platz, typ: string, w: W, nr: unknown) {
+  let r: W;
+  try {
+    if (Object.hasOwn(offen, typ)) {
+      const { mail, konto: _k, ...rest } = await offen[typ]!(p, w); r = rest;
+      if (mail && post) {
+        // Beim Zurücksetzen nicht warten: die Antwortzeit verriete sonst, ob es das Konto gibt.
+        const weg = post(mail); if (typ === 'vergessen') weg.catch(e => console.error('Mail nicht gesendet:', (e as Error).message));
+        else try { await weg; } catch (e) { console.error('Mail nicht gesendet:', (e as Error).message); r = { ok: false, text: 'Die E-Mail konnte nicht verschickt werden. Bitte versuche es später noch einmal.' }; }
+      } else if (mail) r.testmail = mail;
+      if (r.ok && p.konto && ['bestaetigen', 'anmelden', 'sitzung'].includes(typ)) Object.assign(r, ich(p.konto));
+    } else { const k = p.konto && konten.konto(p.sitzung); r = k ? { ...await eigene[typ]!(p, k, w) } : { ok: false, text: 'Bitte melde dich an.' }; }
+  } catch (e) { console.error(typ, (e as Error).message); r = { ok: false, text: 'Das hat nicht geklappt. Bitte versuche es noch einmal.' }; }
+  sende(p, { typ: 'antwort', nr, ...r }); pruefeSitzungen();
+}
+
+wss.on('connection', (ws, q) => {
+  const p: Platz = { ws, ip: q.socket.remoteAddress ?? '', sitzung: '', konto: null, spiel: null, wartend: 0, kette: Promise.resolve() }; plaetze.add(p);
+  ws.on('error', () => ws.terminate()); ws.on('close', () => { plaetze.delete(p); verlasse(p); });
+  sende(p, { typ: 'hallo', test });
+  ws.on('message', roh => {
+    let m: unknown; try { m = JSON.parse(roh.toString()); } catch { return; } if (!m || typeof m !== 'object') return;
+    const { typ, wert, nr } = m as { typ?: unknown; wert?: unknown; nr?: unknown }; if (typeof typ !== 'string') return;
+    if (Object.hasOwn(offen, typ) || Object.hasOwn(eigene, typ)) {
+      if (p.wartend > 10) return; p.wartend++; const w = wert && typeof wert === 'object' ? wert as W : {};
+      p.kette = p.kette.then(() => kontoAnfrage(p, typ, w, typeof nr === 'number' ? nr : 0)).finally(() => { p.wartend--; }); return;
+    }
+    if (!p.konto) return;
+    if (typ === 'spiel') { if (p.spiel) verlasse(p); betrete(p, wert); return; }
+    if (typ === 'verlassen') { verlasse(p); return; }
+    const s = p.spiel; if (!s) return;
+    if (typ === 'stellwerk') { if (typeof wert === 'string') wechsle(p.konto.id, s, wert); } else s.handle(typ, wert);
+    const l = s.lage(); for (const x of plaetze) if (x.spiel === s) sende(x, l);
   });
 });
 
-let zuletzt = performance.now(), rest = 0;
-setInterval(() => {
-  const jetzt = performance.now(); rest += pause ? 0 : Math.min(1, (jetzt - zuletzt) / 1000) * tempo * TAKTE_JE_SEKUNDE; zuletzt = jetzt;
-  while (rest >= 1) { kern.takt(); rest--; }
-}, 50);
-setInterval(sendeAllen, 250);
-setInterval(speichere, 5000);
-for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { speichere(); process.exit(0); });
+let vorher = performance.now();
+setInterval(() => { const t = performance.now(), d = Math.min(1, (t - vorher) / 1000); vorher = t; for (const s of spiele.values()) s.laufe(d); }, 50);
+setInterval(() => { for (const s of spiele.values()) { const l = s.lage(); for (const p of plaetze) if (p.spiel === s && p.ws.bufferedAmount < 1e6) sende(p, l); } }, 250);
+const alles = () => { for (const [id, s] of spiele) sichere(id, s); };
+setInterval(() => { alles(); pruefeSitzungen(); }, 5000); setInterval(() => konten.aufraeumen(), 600_000);
+for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { alles(); process.exit(0); });
 // Vom Programm gestartet: mit dem Programm enden.
-if (process.argv.includes('--mit-programm')) process.stdin.on('end', () => { speichere(); process.exit(0); }).resume();
-http.listen(port, '127.0.0.1', () => console.log(`Stellwerk ${paket.name}: http://127.0.0.1:${port}`));
+if (process.argv.includes('--mit-programm')) process.stdin.on('end', () => { alles(); process.exit(0); }).resume();
+http.listen(port, '127.0.0.1', () => console.log(`Stellbezirk: http://127.0.0.1:${port}${test ? ' (Testbetrieb, keine Mails)' : ''}`));

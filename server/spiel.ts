@@ -1,0 +1,58 @@
+// Eine laufende Simulation. Jedes Konto hat seine eigene mit eigenen Spielständen.
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
+import { Bedienplatz } from '../kern/bedienplatz.ts';
+import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten } from '../kern/typen.ts';
+
+const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
+export const STELLWERKE = [{ id: 'rottenburg', name: 'Rottenburg (Neckar)', art: 'Bauart L90', text: 'Vier Bahnhöfe zwischen Tübingen und Horb: Kilchberg, Rottenburg, Bieringen und Eyach' }, { id: 'lindental', name: 'Lindental (Testbahnhof)', art: 'Bauart Siemens', text: 'Erfundener kleiner Bahnhof zum Üben' }];
+
+export class Spiel {
+  wurzel: string; ordner: string; datei = ''; tempo = 1; pause = false; gefahren = 0; sekunden = 0; private rest = 0;
+  paket!: Stellwerkspaket; profil!: Bauartprofil; kern!: Kern; platz!: Bedienplatz;
+  constructor(wurzel: string, ordner: string, id: string) { this.wurzel = wurzel; this.ordner = ordner; mkdirSync(ordner, { recursive: true }); this.oeffne(id); }
+  oeffne(id: string) {
+    this.paket = json(resolve(this.wurzel, `stellwerke/${id}.json`)); this.profil = json(resolve(this.wurzel, `profile/${this.paket.bauart}.json`)); this.datei = resolve(this.ordner, id + '.json');
+    this.kern = this.lade(); this.platz = new Bedienplatz(this.kern); this.tempo = 1; this.pause = false; this.rest = 0;
+  }
+  private lade(): Kern {
+    if (!existsSync(this.datei)) return new Kern(this.paket, this.profil);
+    // Ein Spielstand einer älteren Stellwerksversion wird aufgehoben, aber nicht geladen.
+    try { return new Kern(this.paket, this.profil, json(this.datei)); } catch (e) { console.error('Spielstand nicht geladen:', (e as Error).message); renameSync(this.datei, `${this.datei}.alt-${Date.now()}`); return new Kern(this.paket, this.profil); }
+  }
+  speichere() { writeFileSync(this.datei + '.neu', JSON.stringify(this.kern.z)); renameSync(this.datei + '.neu', this.datei); }
+  laufe(sekunden: number) {
+    if (this.pause) return; this.sekunden += sekunden; this.rest += sekunden * this.tempo * TAKTE_JE_SEKUNDE;
+    while (this.rest >= 1) { const vorher = this.kern.z.zuege; this.kern.takt(); this.rest--; if (this.kern.z.zuege !== vorher) this.gefahren += vorher.filter(z => !this.kern.z.zuege.includes(z)).length; }
+  }
+  handle(typ: string, w: unknown) {
+    const { platz, kern } = this;
+    switch (typ) {
+      case 'eingabe': if (typeof w === 'string') platz.setze(w); break;
+      case 'verarbeiten': platz.verarbeiten(); this.speichere(); break; case 'kf1': platz.kf1(); break; case 'kf2': platz.kf2(); this.speichere(); break;
+      case 'ruecknehmen': platz.ruecknehmen(); break; case 'abbrechen': platz.abbrechen(); break; case 'quittieren': kern.quittieren(); break;
+      case 'tempo': if (w === 1 || w === 2 || w === 4 || w === 8) this.tempo = w; break; case 'pause': this.pause = w === true; break;
+    }
+  }
+  lage() {
+    const { kern, paket, platz } = this;
+    return JSON.stringify({
+      typ: 'lage', zeit: kern.zeit, tempo: this.tempo, pause: this.pause,
+      abschnitte: Object.fromEntries(Object.keys(kern.z.abschnitte).map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id), verschluss: kern.verschluss(id), befahrsperre: kern.befahrGesperrt(id), merk: kern.z.merkhinweise[id] ?? [] }])),
+      weichen: kern.z.weichen, signale: kern.z.signale, strecken: kern.z.strecken,
+      fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, strecke: kern.daten(f.id).strecke ?? null, art: kern.daten(f.id).art })),
+      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue,
+      zuege: [
+        ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false })),
+        ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
+      ],
+      meldungen: kern.z.meldungen.slice(-60), zaehlwerk: kern.z.zaehlwerk,
+      platz: { eingabe: platz.eingabe, kf: platz.kf, antwort: platz.antwort },
+    });
+  }
+  aufbau() {
+    const p = this.paket;
+    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: STELLWERKE });
+  }
+}

@@ -9,7 +9,7 @@ Keine Verbindung zur Deutschen Bahn oder zu Stellwerksherstellern.
 | `profile/` | Bauartprofil: Befehle, KF-Pflicht, Farben |
 | `stellwerke/` | Stellwerke als Datenpakete, ohne Programmcode |
 | `werkzeuge/` | Erzeugt Rottenburg (Neckar) und den erfundenen Testbahnhof Lindental |
-| `server/` | Führt den Kern aus, prüft jeden Befehl, speichert den Spielstand |
+| `server/` | Konten und Rollen, führt den Kern aus, prüft jeden Befehl, speichert den Spielstand |
 | `oberflaeche/` | Gleisbild und Bedienfenster |
 | `huelle/` | Programm für Windows, Mac und Linux (Tauri) |
 | `test/` | Automatische Regeltests |
@@ -20,7 +20,15 @@ npm test        # Regeltests
 npm start       # danach http://127.0.0.1:8080 öffnen
 ```
 
-Noch nicht vorhanden: Anmeldung, Mehrspieler, Editor, Shop und Originaltöne.
+## Anmeldung
+
+Registrierung mit 6-stelligem Code, Rollen und ein eigener Spielstand je Konto. Die Konten liegen in `konten.sqlite` im Spielstandordner.
+
+Ohne Mailversand läuft der Server im Testbetrieb: Der Code wird angezeigt statt verschickt. Mit `SMTP_URL` und `SMTP_ABSENDER` verschickt er echte Mails, und im Testbetrieb bestätigte Adressen müssen neu bestätigt werden. Diese Zugangsdaten gehören nur auf den Server, nie in das Programm oder in dieses Repository. `HAUPTADMIN_SHA256` ist die Prüfsumme der Adresse des Hauptadministrators.
+
+Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehlen noch verschlüsselte Verbindung und Hosting.
+
+Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 
 Gleisdaten von Rottenburg (`stellwerke/rottenburg.json`): © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://www.openstreetmap.org/copyright). Annahmen stehen dort im Feld `annahmen`.
 
