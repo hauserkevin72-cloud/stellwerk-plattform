@@ -2,7 +2,7 @@ import { Gleisbild, type Aufbau, type Lage, type Treffer } from './gleisbild.ts'
 import { messung } from './messung.ts';
 import type { Ansicht, Bauartprofil } from '../kern/typen.ts';
 
-type Paket = Aufbau & { name: string; ansichten: { lupe: Ansicht; bereichsuebersicht: Ansicht } };
+type Paket = Aufbau & { name: string; bezirk: string; ansichten: { lupe: Ansicht; bereichsuebersicht: Ansicht } };
 const app = document.getElementById('app')!, frage = new URLSearchParams(location.search), fenster = frage.get('fenster') ?? 'gesamt', port = Number(frage.get('port')) || 8080;
 const server = location.protocol === 'http:' && location.port ? `ws://${location.host}/spiel` : `ws://127.0.0.1:${port}/spiel`;
 let ws: WebSocket, lage: Lage | null = null;
@@ -11,10 +11,12 @@ const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...kind
 const uhr = (s: number) => [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
 const zeigen: ((l: Lage) => void)[] = [];
 
-function menue(t: Treffer, x: number, y: number, profil: Bauartprofil) {
+function menue(t: Treffer, x: number, y: number, profil: Bauartprofil, p: Paket) {
   document.querySelector('.menue')?.remove();
-  const element = t.art === 'ziel' ? 'strecke' : t.art, m = el('div', { className: 'menue' });
-  for (const [k, b] of Object.entries(profil.befehle)) if (b.element === element || (t.art === 'weiche' && b.element === 'abschnitt')) m.append(el('button', { textContent: `${k}  ${b.text}`, onclick: () => { sende('eingabe', `${k},${t.id}`); m.remove(); } }));
+  const m = el('div', { className: 'menue' }), id = p.bezirk + t.id, eintrag = (text: string, befehl: string) => m.append(el('button', { textContent: text, onclick: () => { sende('eingabe', befehl); m.remove(); } }));
+  const passt = (e: string) => e === t.art || (t.art === 'ziel' && e === 'strecke' && p.strecken.some(s => s.id === t.id)) || (t.art === 'signal' && e === 'ziel') || (t.art === 'weiche' && e === 'abschnitt');
+  for (const [k, b] of Object.entries(profil.befehle)) if (passt(b.element)) eintrag(`${k}  ${b.text}`, `${k},${id}`);
+  if (t.art === 'weiche' || t.art === 'abschnitt') for (const [c, text] of Object.entries(profil.merkhinweise)) { const da = lage?.abschnitte[t.id]?.merk.includes(c); eintrag(`${da ? 'ML' : 'ME'},${c}  ${text}`, `${da ? 'ML' : 'ME'},${c},${id}`); }
   if (!m.childElementCount) return;
   document.body.append(m); m.style.left = Math.min(x, innerWidth - m.offsetWidth) + 'px'; m.style.top = Math.min(y, innerHeight - m.offsetHeight) + 'px';
 }
@@ -26,11 +28,11 @@ function bild(a: Ansicht, p: Paket, profil: Bauartprofil, lupe: boolean) {
   g.canvas.onclick = e => {
     const x = t(e); if (!x || (x.art !== 'signal' && x.art !== 'ziel')) return;
     // Der Startpunkt gilt nur, solange er noch in der Eingabezeile steht, auch wenn ein anderes Fenster ihn gesetzt hat.
-    const zeile = lage?.platz.eingabe ?? '', offen = p.signale.some(s => zeile === s.id || zeile === s.id + profil.trennerRangier);
-    if (offen) { const rangier = zeile.endsWith(profil.trennerRangier); sende('eingabe', rangier ? zeile + x.id : zeile + profil.trennerZug + x.id); }
-    else if (x.art === 'signal') { sende('eingabe', x.unten ? x.id + profil.trennerRangier : x.id); }
+    const zeile = lage?.platz.eingabe ?? '', offen = p.signale.some(s => zeile === p.bezirk + s.id || zeile === p.bezirk + s.id + profil.trennerRangier);
+    if (offen) { const rangier = zeile.endsWith(profil.trennerRangier); sende('eingabe', (rangier ? zeile : zeile + profil.trennerZug) + p.bezirk + x.id); }
+    else if (x.art === 'signal') { sende('eingabe', p.bezirk + x.id + (x.unten ? profil.trennerRangier : '')); }
   };
-  g.canvas.oncontextmenu = e => { e.preventDefault(); const x = t(e); if (x) menue(x, e.clientX, e.clientY, profil); };
+  g.canvas.oncontextmenu = e => { e.preventDefault(); const x = t(e); if (x) menue(x, e.clientX, e.clientY, profil, p); };
   // Nur bei neuer Lage, Blinkwechsel oder neuer Fenstergröße zeichnen: das hält auch große Gleisbilder leicht.
   let zuletzt = '', gezeichnet: Lage | null = null;
   const schleife = () => {
@@ -41,23 +43,50 @@ function bild(a: Ansicht, p: Paket, profil: Bauartprofil, lupe: boolean) {
   return d;
 }
 
-function bedienung(name: string) {
-  const zeile = el('input', { className: 'eingabe', ariaLabel: 'Eingabezeile', spellcheck: false, autocomplete: 'off', maxLength: 40 });
-  zeile.oninput = () => sende('eingabe', zeile.value);
+/** Bedienfeld des Arbeitsplatzes: Sicherheitsmelder, Sammelmelder und Tasten. */
+function tasten() {
   const knopf = (t: string, typ: string) => el('button', { textContent: t, onclick: () => sende(typ) });
-  const k1 = knopf('KF 1', 'kf1'), k2 = knopf('KF 2', 'kf2'), antwort = el('div', { className: 'antwort' }), u = el('span', { className: 'uhr' }), z = el('span');
-  const tempo = el('select', { ariaLabel: 'Tempo', onchange: () => sende('tempo', Number(tempo.value)) }, ...[1, 2, 4, 8].map(n => el('option', { value: String(n), textContent: `${n}×` })));
-  const pause = el('button', { onclick: () => sende('pause', !lage?.pause) });
-  const verarbeiten = () => sende('verarbeiten');
-  zeile.onkeydown = e => { if (e.key === 'Enter') verarbeiten(); };
+  const k1 = knopf('KF1', 'kf1'), k2 = knopf('KF2', 'kf2'), s = el('span', { className: 'sicher', textContent: 'S', title: 'Sicherheitsmelder' }), dreh = el('span', { className: 'dreh', title: 'Bild wird aktualisiert' });
+  const melder = Object.fromEntries(['SB', 'WL', 'LK', 'SF'].map(n => [n, el('span', { className: 'melder', textContent: n })])) as Record<string, HTMLElement>;
+  let letzte = 0, winkel = 0;
+  zeigen.push(l => {
+    letzte = performance.now(); winkel += 45; dreh.style.transform = `rotate(${winkel}deg)`;
+    k1.dataset.stufe = String(l.platz.kf); const sb = Object.entries(l.signale).filter(([id]) => paket!.signale.some(q => q.id === id && q.sb));
+    const m = (n: string, z: string) => { melder[n]!.dataset.z = z; };
+    m('SB', !sb.length ? '' : sb.some(([, q]) => q.sb) ? 'gruen' : 'rot'); m('WL', l.lkGesperrt ? '' : 'gruen'); m('LK', l.lkGesperrt ? 'gelb' : '');
+    const st = l.meldungen.filter(q => q.art === 'stoerung'); m('SF', st.some(q => !q.quittiert) ? 'gelb blinkt' : st.length ? 'gelb' : ''); summer(st.some(q => !q.quittiert));
+  });
+  // Ohne frisches Bild keine sichere Anzeige und keine Kommandofreigabe.
+  setInterval(() => { const sicher = performance.now() - letzte < 1500 && ws.readyState === WebSocket.OPEN; s.classList.toggle('unsicher', !sicher); k1.disabled = !sicher || lage?.platz.kf !== 1; k2.disabled = !sicher || lage?.platz.kf !== 2; }, 150);
+  return el('div', { className: 'leiste' }, s, dreh, knopf('Verarbeiten', 'verarbeiten'), k1, k2, knopf('Quittieren', 'quittieren'), knopf('Rücknehmen', 'ruecknehmen'), knopf('Abbrechen', 'abbrechen'), ...Object.values(melder));
+}
+let ton: { o: OscillatorNode; a: AudioContext } | null = null;
+/** Störungssummer bis zum Quittieren. Eigener Ton, keine Originalaufnahme. */
+function summer(an: boolean) {
+  if (!an) { ton?.o.stop(); void ton?.a.close(); ton = null; return; } if (ton) return;
+  const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 420; g.gain.value = 0.04; o.connect(g).connect(a.destination); o.start(); ton = { o, a };
+}
+
+/** Kommunikationsanzeige: oben Meldungen und Eingaben, unten die EIN-Zeile. */
+function kommunikation() {
+  const zeile = el('input', { className: 'eingabe', ariaLabel: 'Eingabezeile', spellcheck: false, autocomplete: 'off', maxLength: 40 }), antwort = el('div', { className: 'antwort' });
+  zeile.oninput = () => sende('eingabe', zeile.value); zeile.onkeydown = e => { if (e.key === 'Enter') sende('verarbeiten'); };
   zeigen.push(l => {
     if (zeile.value.toUpperCase() !== l.platz.eingabe) zeile.value = l.platz.eingabe;
-    k1.disabled = l.platz.kf !== 1; k2.disabled = l.platz.kf !== 2; antwort.textContent = l.platz.antwort?.text ?? ''; antwort.className = 'antwort' + (l.platz.antwort && !l.platz.antwort.ok ? ' nein' : '');
-    u.textContent = uhr(l.zeit); z.textContent = `Zählwerk ${String(l.zaehlwerk).padStart(4, '0')}`; pause.textContent = l.pause ? 'Weiter' : 'Pause'; if (document.activeElement !== tempo) tempo.value = String(l.tempo);
+    antwort.textContent = l.platz.antwort?.text ?? ''; antwort.className = 'antwort' + (l.platz.antwort && !l.platz.antwort.ok ? ' nein' : '');
   });
-  const d = el('div', { className: 'leiste' }, antwort, zeile, knopf('Verarbeiten', 'verarbeiten'), k1, k2, knopf('Rücknehmen', 'ruecknehmen'), knopf('Abbrechen', 'abbrechen'), knopf('Quittieren', 'quittieren'), z, tempo, pause);
-  for (const [t, f] of [['Lupe', 'lupe'], ['Bereichsübersicht', 'bereichsuebersicht'], ['Meldungen', 'meldungen']] as const) d.append(el('button', { textContent: `Fenster ${t}`, onclick: () => void oeffne(f, `${t} ${name}`) }));
-  d.append(u); return d;
+  return el('div', { className: 'ka' }, meldungen(), antwort, el('label', { className: 'ein' }, el('span', { textContent: 'EIN' }), zeile));
+}
+
+/** Nur für die Simulation, gehört nicht zum nachgebildeten Arbeitsplatz. */
+function simulation(name: string) {
+  const u = el('span', { className: 'uhr' }), z = el('span', { className: 'zw' });
+  const tempo = el('select', { ariaLabel: 'Tempo', onchange: () => sende('tempo', Number(tempo.value)) }, ...[1, 2, 4, 8].map(n => el('option', { value: String(n), textContent: `${n}×` })));
+  const pause = el('button', { onclick: () => sende('pause', !lage?.pause) });
+  zeigen.push(l => { u.textContent = uhr(l.zeit); z.textContent = `Zählwerk ${String(l.zaehlwerk).padStart(4, '0')}`; pause.textContent = l.pause ? 'Weiter' : 'Pause'; if (document.activeElement !== tempo) tempo.value = String(l.tempo); });
+  const d = el('div', { className: 'simulation' }, el('span', { textContent: name }), tempo, pause);
+  for (const [t, f] of [['Lupe', 'lupe'], ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
+  d.append(z, u); return d;
 }
 /** Im Programm als eigenes Fenster, im Browser als Aufklappfenster. */
 async function oeffne(f: string, titel: string) {
@@ -82,10 +111,10 @@ function verbinde() {
     if (m.typ === 'aufbau') {
       document.querySelector('.getrennt')?.remove(); if (gebaut) return; gebaut = true;
       const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.className = 'fenster-' + fenster;
-      if (fenster === 'lupe' || fenster === 'gesamt') app.append(bild(p.ansichten.lupe, p, profil, true));
-      if (fenster === 'bereichsuebersicht') app.append(bild(p.ansichten.bereichsuebersicht, p, profil, false));
-      if (fenster === 'meldungen' || fenster === 'gesamt') app.append(meldungen());
-      if (fenster === 'gesamt' || fenster === 'bedienung') app.append(bedienung(p.name));
+      if (fenster === 'gesamt') app.append(simulation(p.name));
+      if (fenster === 'lupe' || fenster === 'gesamt') app.append(bild(p.ansichten.lupe, p, profil, true), tasten());
+      if (fenster === 'bereichsuebersicht') app.append(bild(p.ansichten.bereichsuebersicht, p, profil, false), tasten());
+      if (fenster === 'kommunikation' || fenster === 'gesamt') app.append(kommunikation());
     } else {
       if (fenster === 'messung' && !lage) messung(app, paket!.ansichten.lupe, paket!, bauart!, m as Lage);
       lage = m as Lage; for (const f of zeigen) f(lage); }

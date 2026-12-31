@@ -1,29 +1,218 @@
 {
-  "id": "siemens", "name": "ESTW Bauart Siemens",
-  "trennerZug": ".", "trennerRangier": "-",
-  "befehle": {
-    "WU":   { "text": "Weiche umstellen", "element": "weiche", "kf": false, "beleg": "Handbuch" },
-    "WUS":  { "text": "Weichenumstellen sperren", "element": "weiche", "kf": false, "beleg": "Fachbuch" },
-    "WUE":  { "text": "Weichenumstellen entsperren", "element": "weiche", "kf": true, "beleg": "Handbuch" },
-    "FSP":  { "text": "Weiche gegen Befahren sperren", "element": "weiche", "kf": false, "beleg": "Handbuch" },
-    "FESP": { "text": "Sperre gegen Befahren aufheben", "element": "weiche", "kf": true, "beleg": "Handbuch" },
-    "WHU":  { "text": "Weiche hilfsweise umstellen", "element": "weiche", "kf": true, "beleg": "Handbuch" },
-    "AWU":  { "text": "Aufgefahrene Weiche umstellen", "element": "weiche", "kf": true, "beleg": "Handbuch" },
-    "HAGT": { "text": "Signal auf Halt stellen", "element": "signal", "kf": false, "beleg": "Handbuch" },
-    "SS":   { "text": "Signal sperren", "element": "signal", "kf": false, "beleg": "Fachbuch" },
-    "SE":   { "text": "Signal entsperren", "element": "signal", "kf": true, "beleg": "Fachbuch" },
-    "SBE":  { "text": "Selbststellbetrieb einschalten", "element": "signal", "kf": false, "beleg": "Handbuch" },
-    "SBA":  { "text": "Selbststellbetrieb ausschalten", "element": "signal", "kf": false, "beleg": "Handbuch" },
-    "FA":   { "text": "Fahrstraße auflösen", "element": "signal", "kf": false, "beleg": "Handbuch, KF-Pflicht nicht belegt" },
-    "FHA":  { "text": "Fahrstraße hilfsweise auflösen", "element": "signal", "kf": true, "beleg": "Fachbuch, KF-Pflicht angenommen" },
-    "AZG":  { "text": "Achszählgrundstellung", "element": "abschnitt", "kf": true, "beleg": "Handbuch" },
-    "EA":   { "text": "Erlaubnis abgeben", "element": "strecke", "kf": false, "beleg": "Handbuch" }
+ "id": "siemens",
+ "name": "ESTW Bauart Siemens",
+ "trennerZug": ".",
+ "trennerRangier": "-",
+ "befehle": {
+  "WU": {
+   "text": "Weiche umstellen",
+   "element": "weiche",
+   "kf": false,
+   "beleg": "Handbuch"
   },
-  "nichtVerfuegbar": {
-    "EE1": "Ersatzsignal", "EE2": "Ersatzsignal", "VE1": "Vorsichtsignal", "VE2": "Vorsichtsignal",
-    "DHA": "Durchrutschweg hilfsweise auflösen", "FHAE": "Einzelauflösung", "WLS": "Weichenlaufkette sperren", "WLE": "Weichenlaufkette entsperren",
-    "HVB": "Hilfsweise vorblocken", "RB": "Zurückblocken",
-    "UE": "Bahnübergang", "UAS": "Bahnübergang", "UAE": "Bahnübergang", "UHF": "Bahnübergang", "UHA": "Bahnübergang", "UDE": "Bahnübergang", "UDA": "Bahnübergang", "STR": "Bahnübergang"
+  "WUS": {
+   "text": "Weichenumstellen sperren",
+   "element": "weiche",
+   "kf": false,
+   "beleg": "Fachbuch"
   },
-  "farben": { "grund": "#000000", "frei": "#ffff00", "besetzt": "#ff0000", "zug": "#00ff00", "rangier": "#0060ff", "nichtUeberwacht": "#ffffff", "gesperrt": "#ffffff", "text": "#ffff00", "halt": "#ff0000", "fahrt": "#00ff00", "sh1": "#ffffff", "zugnummer": "#ffff00" }
+  "WUE": {
+   "text": "Weichenumstellen entsperren",
+   "element": "weiche",
+   "kf": true,
+   "beleg": "Handbuch"
+  },
+  "FSP": {
+   "text": "Weiche gegen Befahren sperren",
+   "element": "weiche",
+   "kf": false,
+   "beleg": "Handbuch"
+  },
+  "FESP": {
+   "text": "Sperre gegen Befahren aufheben",
+   "element": "weiche",
+   "kf": true,
+   "beleg": "Handbuch"
+  },
+  "WHU": {
+   "text": "Weiche hilfsweise umstellen",
+   "element": "weiche",
+   "kf": true,
+   "beleg": "Handbuch"
+  },
+  "AWU": {
+   "text": "Aufgefahrene Weiche umstellen",
+   "element": "weiche",
+   "kf": true,
+   "beleg": "Handbuch"
+  },
+  "HAGT": {
+   "text": "Signal auf Halt stellen",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Handbuch"
+  },
+  "SS": {
+   "text": "Signal sperren",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Fachbuch"
+  },
+  "SE": {
+   "text": "Signal entsperren",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Fachbuch"
+  },
+  "SBE": {
+   "text": "Selbststellbetrieb einschalten",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Handbuch"
+  },
+  "SBA": {
+   "text": "Selbststellbetrieb ausschalten",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Handbuch"
+  },
+  "FA": {
+   "text": "Rangierfahrstraße auflösen",
+   "element": "signal",
+   "kf": false,
+   "beleg": "Handbuch"
+  },
+  "FHA": {
+   "text": "Zugfahrstraße hilfsweise auflösen",
+   "element": "ziel",
+   "kf": true,
+   "beleg": "Fachbuch (am Ziel), Handbuch"
+  },
+  "AZG": {
+   "text": "Achszählgrundstellung",
+   "element": "abschnitt",
+   "kf": true,
+   "beleg": "Handbuch"
+  },
+  "EA": {
+   "text": "Erlaubnis abgeben",
+   "element": "strecke",
+   "kf": false,
+   "beleg": "Handbuch"
+  },
+  "FHAE": {
+   "text": "Einzelauflösung",
+   "element": "abschnitt",
+   "kf": true,
+   "beleg": "Handbuch"
+  },
+  "DHA": {
+   "text": "Durchrutschweg hilfsweise auflösen",
+   "element": "ziel",
+   "kf": true,
+   "beleg": "Handbuch, KF-Pflicht angenommen"
+  },
+  "EE1": {
+   "text": "Ersatzsignal, Fahrstraße festgelegt",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Fachbuch, Handbuch"
+  },
+  "EE2": {
+   "text": "Ersatzsignal ohne Festlegung",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Fachbuch, Handbuch"
+  },
+  "VE1": {
+   "text": "Vorsichtsignal, Fahrstraße festgelegt",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Fachbuch, Handbuch"
+  },
+  "VE2": {
+   "text": "Vorsichtsignal ohne Festlegung",
+   "element": "signal",
+   "kf": true,
+   "beleg": "Fachbuch, Handbuch"
+  },
+  "WLS": {
+   "text": "Weichenlaufkette sperren",
+   "element": "lk",
+   "kf": false,
+   "beleg": "Fachbuch"
+  },
+  "WLE": {
+   "text": "Weichenlaufkette entsperren",
+   "element": "lk",
+   "kf": true,
+   "beleg": "Handbuch"
+  },
+  "ME": {
+   "text": "Merkhinweis eingeben",
+   "element": "merkhinweis",
+   "kf": false,
+   "beleg": "Fachbuch"
+  },
+  "ML": {
+   "text": "Merkhinweis löschen",
+   "element": "merkhinweis",
+   "kf": true,
+   "beleg": "Handbuch"
+  },
+  "S": {
+   "text": "Fahrstraße mit Sperrumgehung",
+   "element": "fahrstrasse",
+   "kf": true,
+   "beleg": "Fachbuch, Handbuch"
+  }
+ },
+ "nichtVerfuegbar": {
+  "HVB": "Hilfsweise vorblocken",
+  "RB": "Zurückblocken",
+  "UE": "Bahnübergang",
+  "UAS": "Bahnübergang",
+  "UAE": "Bahnübergang",
+  "UHF": "Bahnübergang",
+  "UHA": "Bahnübergang",
+  "UDE": "Bahnübergang",
+  "UDA": "Bahnübergang",
+  "STR": "Bahnübergang",
+  "RBS": "Rückblock",
+  "RBE": "Rückblock",
+  "RMA": "Räumungsmelder",
+  "RML": "Räumungsmelder",
+  "TX": "Merktext",
+  "MA": "Merkhinweis anzeigen",
+  "THU": "Teilfahrstraße",
+  "LE1": "Gegengleis-Ersatzsignal",
+  "LE2": "Gegengleis-Ersatzsignal"
+ },
+ "farben": {
+  "grund": "#000000",
+  "frei": "#ffff00",
+  "besetzt": "#ff0000",
+  "zug": "#00ff00",
+  "rangier": "#0060ff",
+  "nichtUeberwacht": "#ffffff",
+  "gesperrt": "#ffffff",
+  "text": "#ffff00",
+  "halt": "#ff0000",
+  "fahrt": "#00ff00",
+  "sh1": "#ffffff",
+  "zugnummer": "#ffff00",
+  "verschlussmelder": "#ffffff",
+  "sperrfeld": "#ff0000",
+  "zugnummerHalt": "#ff0000",
+  "wiederholungssperre": "#0060ff",
+  "melderGelb": "#ffff00"
+ },
+ "merkhinweise": {
+  "X": "Gesperrt",
+  "AP": "Abschnittsprüfung erforderlich",
+  "KL": "Kleinwagen",
+  "RP": "Rangierfahrt",
+  "NLF": "Nicht links fahren",
+  "BUE": "Bahnübergang"
+ }
 }

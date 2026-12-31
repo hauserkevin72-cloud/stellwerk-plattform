@@ -55,7 +55,7 @@ const zug = (gattung: string, nummer: string, von: string, nach: string, gleis: 
   ({ nr: nummer, gattung, von, nach, gleis, einbruch: h(ein), abfahrt: h(ab), laenge, achsen: Math.round(laenge / 7) * 2, vmax });
 
 const paket: Stellwerkspaket = {
-  format: 1, id: 'lindental', name: 'Lindental (Testbahnhof)', version: '1.0.0', bauart: 'siemens', beginn: h('6:00'), dwegAufloesezeit: 40,
+  format: 1, id: 'lindental', name: 'Lindental (Testbahnhof)', version: '1.1.0', bauart: 'siemens', bezirk: '22', beginn: h('6:00'), dwegAufloesezeit: 40,
   abschnitte: [
     { id: 'AF1', art: 'strecke', laenge: 3000, west: null, ost: 'GA' }, { id: 'GA', art: 'gleis', laenge: 200, west: 'AF1', ost: 'W1' },
     { id: 'G1', art: 'gleis', laenge: 420, west: 'W1', ost: 'W4', bahnsteig: true }, { id: 'G2', art: 'gleis', laenge: 420, west: 'W2', ost: 'W3', bahnsteig: true },

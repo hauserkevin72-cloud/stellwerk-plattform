@@ -25,7 +25,7 @@ export interface Ansicht {
   texte: { text: string; ort: Punkt }[];
 }
 export interface Stellwerkspaket {
-  format: 1; id: string; name: string; version: string; bauart: string; beginn: number;
+  format: 1; id: string; name: string; version: string; bauart: string; bezirk: string; beginn: number;
   abschnitte: AbschnittDaten[]; weichen: WeichenDaten[]; signale: SignalDaten[]; halttafeln: HalttafelDaten[];
   strecken: StreckenDaten[]; fahrstrassen: FahrstrassenDaten[]; dwegAufloesezeit: number;
   fahrplan: FahrplanEintrag[]; ansichten: { lupe: Ansicht; bereichsuebersicht: Ansicht };
@@ -33,14 +33,15 @@ export interface Stellwerkspaket {
 export interface Bauartprofil {
   id: string; name: string; trennerZug: string; trennerRangier: string;
   befehle: Record<string, { text: string; element: string; kf: boolean; beleg: string }>;
+  merkhinweise: Record<string, string>;
   nichtVerfuegbar: Record<string, string>;
   farben: Record<string, string>;
 }
 
 export interface AbschnittZustand { zaehler: number; letzteZaehlung: 'ein' | 'aus' | null; zaehlfehler: number }
 export interface WeichenZustand { lage: Lage | null; soll: Lage; rest: number; gesperrt: boolean; befahrsperre: boolean; aufgefahren: boolean; gestoert: boolean }
-export type Begriff = 'Halt' | 'Ks1' | 'Ks2' | 'Sh1';
-export interface SignalZustand { begriff: Begriff; vmax: number; gesperrt: boolean; sb: boolean }
+export type Begriff = 'Halt' | 'Ks1' | 'Ks2' | 'Sh1' | 'Zs1' | 'Zs7';
+export interface SignalZustand { begriff: Begriff; vmax: number; gesperrt: boolean; sb: boolean; zsBis: number }
 export interface FahrstrassenZustand {
   id: string; phase: 'lauf' | 'verschlossen' | 'festgelegt'; seit: number;
   befahren: boolean[]; aufgeloest: boolean[]; dweg: boolean; dwegSeit: number | null; streckeBefahren: boolean; signalVerbraucht: boolean;
@@ -57,5 +58,6 @@ export interface Zustand {
   abschnitte: Record<string, AbschnittZustand>; weichen: Record<string, WeichenZustand>; signale: Record<string, SignalZustand>;
   strecken: Record<string, StreckenZustand>; fahrstrassen: FahrstrassenZustand[]; zuege: ZugZustand[]; offen: string[];
   meldungen: Meldung[]; meldungsNr: number; zaehlwerk: number;
+  lkGesperrt: boolean; merkhinweise: Record<string, string[]>;
 }
 export interface Antwort { ok: boolean; text: string }

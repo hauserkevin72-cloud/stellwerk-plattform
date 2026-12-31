@@ -10,11 +10,20 @@ button:active:not(:disabled) { border-color: #606060 #fff #fff #606060; }
 button:disabled { color: #707070; }
 button:focus-visible, input:focus-visible { outline: 2px solid #0000a0; outline-offset: 1px; }
 .eingabe { font: 16px "Liberation Mono", monospace; background: #000; color: #fff; border: 2px solid; border-color: #606060 #fff #fff #606060; padding: 4px 8px; flex: 1 1 200px; min-width: 0; text-transform: uppercase; }
-.antwort { flex: 1 1 100%; min-height: 20px; }
-.antwort.nein { color: #a00000; font-weight: bold; }
-.uhr { font: 16px "Liberation Mono", monospace; margin-left: auto; }
-.meldungen { flex: 1; min-height: 0; overflow: auto; font: 13px/1.5 "Liberation Mono", monospace; padding: 6px; user-select: text; }
-.fenster-gesamt .meldungen { flex: 0 0 150px; border-top: 1px solid #606060; }
+.ka { display: flex; flex-direction: column; background: #000; border-top: 2px solid #808080; flex: 1; min-height: 0; }
+.fenster-gesamt .ka { flex: 0 0 200px; }
+.antwort { min-height: 22px; padding: 0 8px; color: #fff; }
+.antwort.nein { color: #ffff00; }
+.ein { display: flex; align-items: center; gap: 8px; padding: 4px 8px 8px; color: #fff; font: 16px "Liberation Mono", monospace; }
+.uhr { font: 16px "Liberation Mono", monospace; } .zw { margin-left: auto; }
+.meldungen { flex: 1; min-height: 0; overflow: auto; font: 13px/1.5 "Liberation Mono", monospace; padding: 6px 8px; user-select: text; }
+.simulation { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 8px; background: #1c2630; color: #d8e0e8; font-size: 13px; }
+.simulation button, .simulation select { background: #2c3a48; color: #fff; border: 1px solid #4a5c6e; padding: 2px 8px; min-height: 26px; }
+.sicher { background: #000; color: #fff; font: bold 24px Arial, sans-serif; width: 34px; text-align: center; border: 1px solid #606060; } .sicher.unsicher { color: #ff0000; }
+.dreh { width: 4px; height: 22px; background: #fff; margin: 0 12px; }
+.melder { background: #000; color: #606060; font: bold 14px Arial, sans-serif; padding: 5px 8px; min-width: 38px; text-align: center; } .melder:first-of-type { margin-left: 0; }
+.melder[data-z~=gruen] { color: #00ff00; } .melder[data-z~=rot] { color: #ff0000; } .melder[data-z~=gelb] { color: #ffff00; } .melder[data-z~=blinkt] { animation: blinken 1s steps(2, jump-none) infinite; }
+@keyframes blinken { from { opacity: 1; } to { opacity: 0.1; } }
 .abgelehnt { color: #ffff00; } .stoerung { color: #ff5050; } .stoerung.offen { background: #ff0000; color: #fff; }
 .menue { position: fixed; background: #c0c0c0; border: 2px solid; border-color: #fff #606060 #606060 #fff; z-index: 5; display: flex; flex-direction: column; max-height: 90vh; overflow: auto; }
 .menue button { border: 0; text-align: left; } .menue button:hover, .menue button:focus { background: #000080; color: #fff; outline: 0; }

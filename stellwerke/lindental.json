@@ -2,8 +2,9 @@
  "format": 1,
  "id": "lindental",
  "name": "Lindental (Testbahnhof)",
- "version": "1.0.0",
+ "version": "1.1.0",
  "bauart": "siemens",
+ "bezirk": "22",
  "beginn": 21600,
  "dwegAufloesezeit": 40,
  "abschnitte": [

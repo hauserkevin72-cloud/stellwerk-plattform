@@ -36,7 +36,7 @@ test('Zugfahrstraße: Weichenlauf, Verschluss, Festlegung, dann Fahrt', () => {
 test('Alle projektierten Fahrstraßen lassen sich einzeln einstellen und zurücknehmen', () => {
   for (const f of paket().fahrstrassen) {
     const k = neu(); k.z.strecken.AF!.erlaubnis = 'eigen'; ok(k, f.id); k.laufe(9);
-    assert.notEqual(k.z.signale[f.start]!.begriff, 'Halt', f.id); ok(k, 'FA,' + f.start); assert.equal(k.z.fahrstrassen.length, 0); assert.equal(k.z.signale[f.start]!.begriff, 'Halt');
+    assert.notEqual(k.z.signale[f.start]!.begriff, 'Halt', f.id); if (f.art === 'zug') { ok(k, 'HAGT,' + f.start); ok(k, 'FHA,' + f.ziel, true); } else ok(k, 'FA,' + f.start); assert.equal(k.z.fahrstrassen.length, 0); assert.equal(k.z.signale[f.start]!.begriff, 'Halt');
   }
 });
 
@@ -82,7 +82,7 @@ test('Gestörte Weiche: Signal bleibt Halt und Störung wird gemeldet', () => {
 
 test('Block: ohne Erlaubnis keine Ausfahrt, Erlaubnisabgabe nur bei freier Strecke', () => {
   const k = neu(); ab(k, 'P2.AF', /Erlaubnis fehlt/); ab(k, 'EA,AF', /nicht vorhanden/);
-  ok(k, 'N2.NH'); ab(k, 'EA,NH', /Ausfahrt/); k.laufe(3); ok(k, 'FA,N2'); besetze(k, 'NH1'); ab(k, 'EA,NH', /nicht frei/); ab(k, 'N2.NH', /Block/);
+  ok(k, 'N2.NH'); ab(k, 'EA,NH', /Ausfahrt/); k.laufe(3); ok(k, 'HAGT,N2'); ok(k, 'FHA,NH', true); besetze(k, 'NH1'); ab(k, 'EA,NH', /nicht frei/); ab(k, 'N2.NH', /Block/);
   k.z.abschnitte.NH1!.zaehler = 0; ok(k, 'EA,NH'); ab(k, 'N2.NH', /Erlaubnis fehlt/);
 });
 
@@ -90,7 +90,7 @@ test('Zug hält vor Halt, fährt ein, löst abschnittsweise auf und fährt aus',
   const k = neu(); zug(k, 'ost', 'G2'); k.laufe(200);
   assert.deepEqual(k.z.zuege[0]!.spur, ['AF1']); assert.equal(k.z.zuege[0]!.v, 0);
   ok(k, 'A.N2'); bis(k, () => k.belegt('GA')); k.takt(); assert.equal(k.z.signale.A!.begriff, 'Halt');
-  ab(k, 'FA,A', /befahren/);
+  ab(k, 'FA,A', /FHA/);
   bis(k, () => k.belegt('G2') && !k.belegt('GA')); k.takt(); assert.equal(k.verschlossen('GA'), false); assert.equal(k.verschlossen('G2'), true);
   bis(k, () => !k.belegt('W2')); k.takt(); assert.equal(k.verschlossen('W3'), true, 'Durchrutschweg bleibt zunächst');
   k.laufe(41); assert.equal(k.verschlossen('W3'), false); assert.equal(k.z.fahrstrassen.length, 0);
@@ -106,16 +106,44 @@ test('Durchfahrt mit übernommenem Durchrutschweg ohne Halt', () => {
   bis(k, () => k.z.zuege.length === 0); k.takt(); assert.equal(k.z.fahrstrassen.length, 0); assert.ok(!k.z.meldungen.some(m => m.art === 'stoerung'));
 });
 
-test('Selbststellbetrieb bringt das Signal nach jedem Zug wieder in Fahrt', () => {
-  const k = neu(); ab(k, 'SBE,A', /nicht eingestellt/); ab(k, 'SBE,N1', /nicht projektiert/);
-  ok(k, 'A.N2'); ok(k, 'N2.NH'); k.laufe(3); ok(k, 'SBE,A'); ok(k, 'SBE,N2');
-  for (let i = 0; i < 2; i++) { zug(k); bis(k, () => k.belegt('G2')); assert.equal(k.z.signale.A!.begriff, 'Halt'); bis(k, () => k.z.zuege.length === 0); k.laufe(2); assert.equal(k.z.signale.A!.begriff, 'Ks1'); assert.equal(k.z.signale.N2!.begriff, 'Ks1'); }
-  ok(k, 'SBA,A'); ok(k, 'FA,A'); ok(k, 'FA,N2'); assert.equal(k.z.fahrstrassen.length, 0);
+test('Selbststellbetrieb stellt die Fahrstraße, sobald sich ein Zug nähert', () => {
+  const k = neu(); ab(k, 'SBE,N1', /nicht projektiert/); ok(k, 'SBE,A'); ok(k, 'SBE,N2'); k.laufe(5); assert.equal(k.z.fahrstrassen.length, 0);
+  for (let i = 0; i < 2; i++) {
+    zug(k); k.laufe(5); assert.equal(k.z.signale.A!.begriff, 'Ks2');
+    bis(k, () => k.z.zuege.length === 0); k.laufe(1); assert.equal(k.z.fahrstrassen.length, 0); assert.equal(k.z.signale.A!.begriff, 'Halt');
+  }
+  ok(k, 'SBA,A'); zug(k); k.laufe(5); assert.equal(k.z.fahrstrassen.length, 0); ok(k, 'SBE,A'); ok(k, 'HAGT,A'); assert.equal(k.z.signale.A!.sb, false);
 });
 
-test('Selbststellbetrieb während der Fahrt aus: Fahrstraße löst sich trotzdem auf', () => {
-  const k = neu(); ok(k, 'A.N2'); ok(k, 'N2.NH'); k.laufe(3); ok(k, 'SBE,A'); zug(k);
-  bis(k, () => k.belegt('W2')); ok(k, 'SBA,A'); bis(k, () => k.z.zuege.length === 0); k.takt(); assert.equal(k.z.fahrstrassen.length, 0);
+test('Hilfsauflösung: FHA am Ziel, bei besetzter Annäherung erst FHAE', () => {
+  const k = neu(); ok(k, 'A.N2'); k.laufe(3); ab(k, 'FHA,N2', /zeigt nicht Halt/, true); ab(k, 'FHA,A', /unbekannt|keine/, true); ab(k, 'FHAE,GA', /zeigt nicht Halt/, true);
+  besetze(k, 'AF1'); ok(k, 'HAGT,A'); ab(k, 'FHA,N2', /zuerst FHAE/, true); ab(k, 'FHAE,GA', /Kommandofreigabe/); ok(k, 'FHAE,GA', true); assert.equal(k.verschlossen('GA'), false); assert.equal(k.verschlossen('W1'), true);
+  ab(k, 'A.N2', /teilweise/); ab(k, 'EE1,A', /nicht festgelegt/, true); ok(k, 'FHA,N2', true); assert.equal(k.z.fahrstrassen.length, 0); assert.equal(k.z.signale.LA!.begriff, 'Halt');
+  const m = neu(); ok(m, 'A.N2'); m.laufe(3); ok(m, 'HAGT,A'); ok(m, 'DHA,N2', true); assert.equal(m.verschlossen('W3'), false); ab(m, 'A.N2', /teilweise/);
+});
+
+test('Ersatzsignal: Bedingungen, 60 Sekunden, Zug fährt mit höchstens 40 km/h vorbei', () => {
+  const k = neu(); ab(k, 'EE2,A', /nicht besetzt/, true); zug(k); k.laufe(200); ab(k, 'EE1,A', /nicht festgelegt/, true); ab(k, 'EE2,A', /laufkette/, true); ok(k, 'WLS,LK'); ab(k, 'EE2,A', /Kommandofreigabe/); ok(k, 'EE2,A', true);
+  assert.equal(k.z.signale.A!.begriff, 'Zs1'); let v = 0; bis(k, () => { v = Math.max(v, k.z.zuege[0]!.v); return k.belegt('W1'); }); assert.ok(v <= 40 / 3.6 + 0.1, String(v)); assert.equal(k.z.signale.A!.begriff, 'Halt');
+  const m = neu(); besetze(m, 'AF1'); ok(m, 'A.N2'); m.laufe(3); ok(m, 'HAGT,A'); ok(m, 'VE1,A', true); assert.equal(m.z.signale.A!.begriff, 'Zs7'); m.laufe(59); assert.equal(m.z.signale.A!.begriff, 'Zs7'); m.laufe(2); assert.equal(m.z.signale.A!.begriff, 'Halt');
+});
+
+test('Gesperrte Weichenlaufkette stellt keine Weiche, Einzelstellung bleibt möglich', () => {
+  const k = neu(); ok(k, 'WLS,LK'); ab(k, 'A.N1', /laufkette/); ok(k, 'A.N2'); k.laufe(3); ok(k, 'HAGT,A'); ok(k, 'FHA,N2', true); ok(k, 'WU,W1'); ab(k, 'WLE,LK', /Kommandofreigabe/); ok(k, 'WLE,LK', true); k.laufe(7); ok(k, 'A.N1');
+});
+
+test('Merkhinweis X sperrt das Befahren, Sperrumgehung gilt für eine Fahrstraße und wird gezählt', () => {
+  const k = neu(); ok(k, 'ME,X,G2'); ab(k, 'A.N2', /G2.*Befahren/); ab(k, 'S,A.N2', /Kommandofreigabe/); ok(k, 'S,A.N2', true); assert.equal(k.z.zaehlwerk, 1);
+  k.laufe(3); ok(k, 'HAGT,A'); ok(k, 'FHA,N2', true); ab(k, 'A.N2', /Befahren/); ab(k, 'ML,X,G2', /Kommandofreigabe/); ok(k, 'ML,X,G2', true); ok(k, 'A.N2');
+  const m = neu(); besetze(m, 'G2'); ab(m, 'S,A.N2', /besetzt/, true); ab(m, 'S,S,A.N2', /unbekannt/, true); ab(m, 'ME,QQ,G2', /Merkhinweis/); ok(m, 'ME,KL,G2'); ab(m, 'ME,KL,G2', /bereits/);
+});
+
+test('Bezirksnummer 22 gehört zu den Bezeichnungen', () => {
+  const k = neu(); ok(k, '22A.22N1'); k.laufe(9); ab(k, 'WU,22W1', /verschlossen/); ab(k, 'WU,23W1', /unbekannt/); ok(k, '22N1.22NH'); ok(k, 'ME,AP,22G3'); assert.equal(k.z.merkhinweise.G3![0], 'AP');
+});
+
+test('Fahrstraßenband läuft vom Ziel zum Start ein', () => {
+  const k = neu(); ok(k, 'A.N1'); assert.equal(k.beansprucht('G1'), 'zug'); assert.equal(k.beansprucht('GA'), null); k.laufe(3); assert.equal(k.beansprucht('GA'), 'zug');
 });
 
 test('Zählfehler: Abschnitt bleibt rot, Grundstellung nur mit KF und nach Auszählung', () => {
@@ -151,11 +179,7 @@ test('Rücknehmen löscht einen Schritt, Abbrechen alles', () => {
 
 test('Jede Ablehnung hinterlässt eine Meldung, fehlende Befehle sind gekennzeichnet', () => {
   const k = neu(); for (const x of ['', 'XY', 'A.F', 'WU,W9', 'WU', 'QQ,A', 'WU,W1,W2', '__PROTO__,A', 'CONSTRUCTOR,A']) { const n = k.z.meldungen.length; assert.equal(k.bediene(x, true).ok, false, x); assert.equal(k.z.meldungen.length, n + 1); }
-  ab(k, 'EE1,A', /noch nicht verfügbar/);
-});
-
-test('Signalhalt und Hilfsauflösung', () => {
-  const k = neu(); ok(k, 'A.N2'); k.laufe(3); ab(k, 'FHA,A', /Fahrt/, true); besetze(k, 'AF1'); ab(k, 'FA,A', /Annäherung/); ok(k, 'HAGT,A'); ok(k, 'FHA,A', true); assert.equal(k.z.fahrstrassen.length, 0); assert.equal(k.z.signale.LA!.begriff, 'Halt');
+  ab(k, 'LE1,A', /noch nicht verfügbar/);
 });
 
 test('Fahrplanbetrieb: alle Züge fahren nur über Bedienbefehle durch, gespeichert und fortgesetzt', () => {

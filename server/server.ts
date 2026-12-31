@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
+import type { FahrplanEintrag, StreckenDaten } from '../kern/typen.ts';
 
 const wurzel = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.env.PORT ?? 8080);
@@ -13,7 +14,12 @@ const ordner = process.env.SPIELSTAND ?? resolve(wurzel, 'spielstand'), datei = 
 const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 const paket = json(resolve(wurzel, 'stellwerke/lindental.json')), profil = json(resolve(wurzel, 'profile/siemens.json'));
 mkdirSync(ordner, { recursive: true });
-const kern = new Kern(paket, profil, existsSync(datei) ? json(datei) : undefined);
+const lade = (): Kern => {
+  if (!existsSync(datei)) return new Kern(paket, profil);
+  // Ein Spielstand einer älteren Stellwerksversion wird aufgehoben, aber nicht geladen.
+  try { return new Kern(paket, profil, json(datei)); } catch (e) { console.error('Spielstand nicht geladen:', (e as Error).message); renameSync(datei, `${datei}.alt-${Date.now()}`); return new Kern(paket, profil); }
+};
+const kern = lade();
 const platz = new Bedienplatz(kern);
 let tempo = 1, pause = false;
 
@@ -37,10 +43,14 @@ const lage = () => {
   const alle = [...Object.keys(kern.z.abschnitte)];
   return JSON.stringify({
     typ: 'lage', zeit: kern.zeit, tempo, pause,
-    abschnitte: Object.fromEntries(alle.map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id) }])),
+    abschnitte: Object.fromEntries(alle.map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id), verschluss: kern.verschluss(id), befahrsperre: kern.befahrGesperrt(id), merk: kern.z.merkhinweise[id] ?? [] }])),
     weichen: kern.z.weichen, signale: kern.z.signale, strecken: kern.z.strecken,
-    fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, art: kern.daten(f.id).art })),
-    zuege: kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1) })),
+    fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, strecke: kern.daten(f.id).strecke ?? null, art: kern.daten(f.id).art })),
+    lkGesperrt: kern.z.lkGesperrt,
+    zuege: [
+      ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false })),
+      ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von).abschnitt, halt: false, angeboten: true })),
+    ],
     meldungen: kern.z.meldungen.slice(-60), zaehlwerk: kern.z.zaehlwerk,
     platz: { eingabe: platz.eingabe, kf: platz.kf, antwort: platz.antwort },
   });
@@ -55,7 +65,7 @@ const handlungen: Record<string, (wert: unknown) => void> = {
 };
 wss.on('connection', c => {
   c.on('error', () => c.terminate());
-  c.send(JSON.stringify({ typ: 'aufbau', paket: { name: paket.name, ansichten: paket.ansichten, signale: paket.signale, strecken: paket.strecken, halttafeln: paket.halttafeln, fahrplan: paket.fahrplan }, profil }));
+  c.send(JSON.stringify({ typ: 'aufbau', paket: { name: paket.name, bezirk: paket.bezirk, ansichten: paket.ansichten, signale: paket.signale, strecken: paket.strecken, halttafeln: paket.halttafeln, fahrplan: paket.fahrplan }, profil }));
   c.send(lage());
   c.on('message', roh => {
     let m: unknown; try { m = JSON.parse(roh.toString()); } catch { return; }
