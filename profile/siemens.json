@@ -1,0 +1,29 @@
+{
+  "id": "siemens", "name": "ESTW Bauart Siemens",
+  "trennerZug": ".", "trennerRangier": "-",
+  "befehle": {
+    "WU":   { "text": "Weiche umstellen", "element": "weiche", "kf": false, "beleg": "Handbuch" },
+    "WUS":  { "text": "Weichenumstellen sperren", "element": "weiche", "kf": false, "beleg": "Fachbuch" },
+    "WUE":  { "text": "Weichenumstellen entsperren", "element": "weiche", "kf": true, "beleg": "Handbuch" },
+    "FSP":  { "text": "Weiche gegen Befahren sperren", "element": "weiche", "kf": false, "beleg": "Handbuch" },
+    "FESP": { "text": "Sperre gegen Befahren aufheben", "element": "weiche", "kf": true, "beleg": "Handbuch" },
+    "WHU":  { "text": "Weiche hilfsweise umstellen", "element": "weiche", "kf": true, "beleg": "Handbuch" },
+    "AWU":  { "text": "Aufgefahrene Weiche umstellen", "element": "weiche", "kf": true, "beleg": "Handbuch" },
+    "HAGT": { "text": "Signal auf Halt stellen", "element": "signal", "kf": false, "beleg": "Handbuch" },
+    "SS":   { "text": "Signal sperren", "element": "signal", "kf": false, "beleg": "Fachbuch" },
+    "SE":   { "text": "Signal entsperren", "element": "signal", "kf": true, "beleg": "Fachbuch" },
+    "SBE":  { "text": "Selbststellbetrieb einschalten", "element": "signal", "kf": false, "beleg": "Handbuch" },
+    "SBA":  { "text": "Selbststellbetrieb ausschalten", "element": "signal", "kf": false, "beleg": "Handbuch" },
+    "FA":   { "text": "Fahrstraße auflösen", "element": "signal", "kf": false, "beleg": "Handbuch, KF-Pflicht nicht belegt" },
+    "FHA":  { "text": "Fahrstraße hilfsweise auflösen", "element": "signal", "kf": true, "beleg": "Fachbuch, KF-Pflicht angenommen" },
+    "AZG":  { "text": "Achszählgrundstellung", "element": "abschnitt", "kf": true, "beleg": "Handbuch" },
+    "EA":   { "text": "Erlaubnis abgeben", "element": "strecke", "kf": false, "beleg": "Handbuch" }
+  },
+  "nichtVerfuegbar": {
+    "EE1": "Ersatzsignal", "EE2": "Ersatzsignal", "VE1": "Vorsichtsignal", "VE2": "Vorsichtsignal",
+    "DHA": "Durchrutschweg hilfsweise auflösen", "FHAE": "Einzelauflösung", "WLS": "Weichenlaufkette sperren", "WLE": "Weichenlaufkette entsperren",
+    "HVB": "Hilfsweise vorblocken", "RB": "Zurückblocken",
+    "UE": "Bahnübergang", "UAS": "Bahnübergang", "UAE": "Bahnübergang", "UHF": "Bahnübergang", "UHA": "Bahnübergang", "UDE": "Bahnübergang", "UDA": "Bahnübergang", "STR": "Bahnübergang"
+  },
+  "farben": { "grund": "#000000", "frei": "#ffff00", "besetzt": "#ff0000", "zug": "#00ff00", "rangier": "#0060ff", "nichtUeberwacht": "#ffffff", "gesperrt": "#ffffff", "text": "#ffff00", "halt": "#ff0000", "fahrt": "#00ff00", "sh1": "#ffffff", "zugnummer": "#ffff00" }
+}

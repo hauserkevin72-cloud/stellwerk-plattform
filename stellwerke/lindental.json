@@ -1,0 +1,1266 @@
+{
+ "format": 1,
+ "id": "lindental",
+ "name": "Lindental (Testbahnhof)",
+ "version": "1.0.0",
+ "bauart": "siemens",
+ "beginn": 21600,
+ "dwegAufloesezeit": 40,
+ "abschnitte": [
+  {
+   "id": "AF1",
+   "art": "strecke",
+   "laenge": 3000,
+   "west": null,
+   "ost": "GA"
+  },
+  {
+   "id": "GA",
+   "art": "gleis",
+   "laenge": 200,
+   "west": "AF1",
+   "ost": "W1"
+  },
+  {
+   "id": "G1",
+   "art": "gleis",
+   "laenge": 420,
+   "west": "W1",
+   "ost": "W4",
+   "bahnsteig": true
+  },
+  {
+   "id": "G2",
+   "art": "gleis",
+   "laenge": 420,
+   "west": "W2",
+   "ost": "W3",
+   "bahnsteig": true
+  },
+  {
+   "id": "G3",
+   "art": "gleis",
+   "laenge": 420,
+   "west": "W2",
+   "ost": "W3"
+  },
+  {
+   "id": "GF",
+   "art": "gleis",
+   "laenge": 200,
+   "west": "W4",
+   "ost": "NH1"
+  },
+  {
+   "id": "NH1",
+   "art": "strecke",
+   "laenge": 3000,
+   "west": "GF",
+   "ost": null
+  }
+ ],
+ "weichen": [
+  {
+   "id": "W1",
+   "laenge": 100,
+   "spitze": "west",
+   "spitzeNach": "GA",
+   "plus": "W2",
+   "minus": "G1",
+   "laufzeit": 6
+  },
+  {
+   "id": "W2",
+   "laenge": 100,
+   "spitze": "west",
+   "spitzeNach": "W1",
+   "plus": "G2",
+   "minus": "G3",
+   "laufzeit": 6
+  },
+  {
+   "id": "W3",
+   "laenge": 100,
+   "spitze": "ost",
+   "spitzeNach": "W4",
+   "plus": "G2",
+   "minus": "G3",
+   "laufzeit": 6
+  },
+  {
+   "id": "W4",
+   "laenge": 100,
+   "spitze": "ost",
+   "spitzeNach": "GF",
+   "plus": "W3",
+   "minus": "G1",
+   "laufzeit": 6
+  }
+ ],
+ "signale": [
+  {
+   "id": "A",
+   "art": "einfahr",
+   "abschnitt": "AF1",
+   "richtung": "ost",
+   "sb": "A.N2"
+  },
+  {
+   "id": "F",
+   "art": "einfahr",
+   "abschnitt": "NH1",
+   "richtung": "west",
+   "sb": "F.P2"
+  },
+  {
+   "id": "LA",
+   "art": "sperr",
+   "abschnitt": "GA",
+   "richtung": "ost"
+  },
+  {
+   "id": "LF",
+   "art": "sperr",
+   "abschnitt": "GF",
+   "richtung": "west"
+  },
+  {
+   "id": "N1",
+   "art": "ausfahr",
+   "abschnitt": "G1",
+   "richtung": "ost"
+  },
+  {
+   "id": "P1",
+   "art": "ausfahr",
+   "abschnitt": "G1",
+   "richtung": "west"
+  },
+  {
+   "id": "N2",
+   "art": "ausfahr",
+   "abschnitt": "G2",
+   "richtung": "ost",
+   "sb": "N2.NH"
+  },
+  {
+   "id": "P2",
+   "art": "ausfahr",
+   "abschnitt": "G2",
+   "richtung": "west",
+   "sb": "P2.AF"
+  },
+  {
+   "id": "N3",
+   "art": "ausfahr",
+   "abschnitt": "G3",
+   "richtung": "ost"
+  },
+  {
+   "id": "P3",
+   "art": "ausfahr",
+   "abschnitt": "G3",
+   "richtung": "west"
+  }
+ ],
+ "halttafeln": [
+  {
+   "id": "RA",
+   "abschnitt": "GA",
+   "richtung": "west"
+  },
+  {
+   "id": "RF",
+   "abschnitt": "GF",
+   "richtung": "ost"
+  }
+ ],
+ "strecken": [
+  {
+   "id": "AF",
+   "abschnitt": "AF1",
+   "nachbar": "Altfeld",
+   "seite": "west",
+   "vmax": 120,
+   "erlaubnisZuBeginn": "nachbar"
+  },
+  {
+   "id": "NH",
+   "abschnitt": "NH1",
+   "nachbar": "Neuhausen",
+   "seite": "ost",
+   "vmax": 120,
+   "erlaubnisZuBeginn": "eigen"
+  }
+ ],
+ "fahrstrassen": [
+  {
+   "id": "A.N1",
+   "art": "zug",
+   "start": "A",
+   "ziel": "N1",
+   "vmax": 60,
+   "fahrweg": [
+    "GA",
+    "W1",
+    "G1"
+   ],
+   "durchrutschweg": [
+    "W4"
+   ],
+   "lagen": {
+    "W1": "minus",
+    "W4": "minus"
+   },
+   "flankenschutz": [
+    "P2",
+    "P3"
+   ],
+   "zwischensignale": [
+    "LA"
+   ]
+  },
+  {
+   "id": "F.P1",
+   "art": "zug",
+   "start": "F",
+   "ziel": "P1",
+   "vmax": 60,
+   "fahrweg": [
+    "GF",
+    "W4",
+    "G1"
+   ],
+   "durchrutschweg": [
+    "W1"
+   ],
+   "lagen": {
+    "W1": "minus",
+    "W4": "minus"
+   },
+   "flankenschutz": [
+    "N2",
+    "N3"
+   ],
+   "zwischensignale": [
+    "LF"
+   ]
+  },
+  {
+   "id": "N1.NH",
+   "art": "zug",
+   "start": "N1",
+   "ziel": "NH",
+   "vmax": 60,
+   "fahrweg": [
+    "W4",
+    "GF"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W4": "minus"
+   },
+   "flankenschutz": [
+    "N2",
+    "N3"
+   ],
+   "zwischensignale": [],
+   "strecke": "NH"
+  },
+  {
+   "id": "P1.AF",
+   "art": "zug",
+   "start": "P1",
+   "ziel": "AF",
+   "vmax": 60,
+   "fahrweg": [
+    "W1",
+    "GA"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W1": "minus"
+   },
+   "flankenschutz": [
+    "P2",
+    "P3"
+   ],
+   "zwischensignale": [],
+   "strecke": "AF"
+  },
+  {
+   "id": "N1-RF",
+   "art": "rangier",
+   "start": "N1",
+   "ziel": "RF",
+   "vmax": 25,
+   "fahrweg": [
+    "W4",
+    "GF"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W4": "minus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "P1-RA",
+   "art": "rangier",
+   "start": "P1",
+   "ziel": "RA",
+   "vmax": 25,
+   "fahrweg": [
+    "W1",
+    "GA"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W1": "minus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "LA-N1",
+   "art": "rangier",
+   "start": "LA",
+   "ziel": "N1",
+   "vmax": 25,
+   "fahrweg": [
+    "W1",
+    "G1"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W1": "minus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "LF-P1",
+   "art": "rangier",
+   "start": "LF",
+   "ziel": "P1",
+   "vmax": 25,
+   "fahrweg": [
+    "W4",
+    "G1"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W4": "minus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "A.N2",
+   "art": "zug",
+   "start": "A",
+   "ziel": "N2",
+   "vmax": 100,
+   "fahrweg": [
+    "GA",
+    "W1",
+    "W2",
+    "G2"
+   ],
+   "durchrutschweg": [
+    "W3",
+    "W4"
+   ],
+   "lagen": {
+    "W1": "plus",
+    "W2": "plus",
+    "W3": "plus",
+    "W4": "plus"
+   },
+   "flankenschutz": [
+    "P1",
+    "P3"
+   ],
+   "zwischensignale": [
+    "LA"
+   ]
+  },
+  {
+   "id": "F.P2",
+   "art": "zug",
+   "start": "F",
+   "ziel": "P2",
+   "vmax": 100,
+   "fahrweg": [
+    "GF",
+    "W4",
+    "W3",
+    "G2"
+   ],
+   "durchrutschweg": [
+    "W2",
+    "W1"
+   ],
+   "lagen": {
+    "W1": "plus",
+    "W2": "plus",
+    "W3": "plus",
+    "W4": "plus"
+   },
+   "flankenschutz": [
+    "N1",
+    "N3"
+   ],
+   "zwischensignale": [
+    "LF"
+   ]
+  },
+  {
+   "id": "N2.NH",
+   "art": "zug",
+   "start": "N2",
+   "ziel": "NH",
+   "vmax": 100,
+   "fahrweg": [
+    "W3",
+    "W4",
+    "GF"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W3": "plus",
+    "W4": "plus"
+   },
+   "flankenschutz": [
+    "N1",
+    "N3"
+   ],
+   "zwischensignale": [],
+   "strecke": "NH"
+  },
+  {
+   "id": "P2.AF",
+   "art": "zug",
+   "start": "P2",
+   "ziel": "AF",
+   "vmax": 100,
+   "fahrweg": [
+    "W2",
+    "W1",
+    "GA"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W1": "plus",
+    "W2": "plus"
+   },
+   "flankenschutz": [
+    "P1",
+    "P3"
+   ],
+   "zwischensignale": [],
+   "strecke": "AF"
+  },
+  {
+   "id": "N2-RF",
+   "art": "rangier",
+   "start": "N2",
+   "ziel": "RF",
+   "vmax": 25,
+   "fahrweg": [
+    "W3",
+    "W4",
+    "GF"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W3": "plus",
+    "W4": "plus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "P2-RA",
+   "art": "rangier",
+   "start": "P2",
+   "ziel": "RA",
+   "vmax": 25,
+   "fahrweg": [
+    "W2",
+    "W1",
+    "GA"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W1": "plus",
+    "W2": "plus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "LA-N2",
+   "art": "rangier",
+   "start": "LA",
+   "ziel": "N2",
+   "vmax": 25,
+   "fahrweg": [
+    "W1",
+    "W2",
+    "G2"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W1": "plus",
+    "W2": "plus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "LF-P2",
+   "art": "rangier",
+   "start": "LF",
+   "ziel": "P2",
+   "vmax": 25,
+   "fahrweg": [
+    "W4",
+    "W3",
+    "G2"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W3": "plus",
+    "W4": "plus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "A.N3",
+   "art": "zug",
+   "start": "A",
+   "ziel": "N3",
+   "vmax": 60,
+   "fahrweg": [
+    "GA",
+    "W1",
+    "W2",
+    "G3"
+   ],
+   "durchrutschweg": [
+    "W3",
+    "W4"
+   ],
+   "lagen": {
+    "W1": "plus",
+    "W2": "minus",
+    "W3": "minus",
+    "W4": "plus"
+   },
+   "flankenschutz": [
+    "P1",
+    "P2"
+   ],
+   "zwischensignale": [
+    "LA"
+   ]
+  },
+  {
+   "id": "F.P3",
+   "art": "zug",
+   "start": "F",
+   "ziel": "P3",
+   "vmax": 60,
+   "fahrweg": [
+    "GF",
+    "W4",
+    "W3",
+    "G3"
+   ],
+   "durchrutschweg": [
+    "W2",
+    "W1"
+   ],
+   "lagen": {
+    "W1": "plus",
+    "W2": "minus",
+    "W3": "minus",
+    "W4": "plus"
+   },
+   "flankenschutz": [
+    "N1",
+    "N2"
+   ],
+   "zwischensignale": [
+    "LF"
+   ]
+  },
+  {
+   "id": "N3.NH",
+   "art": "zug",
+   "start": "N3",
+   "ziel": "NH",
+   "vmax": 60,
+   "fahrweg": [
+    "W3",
+    "W4",
+    "GF"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W3": "minus",
+    "W4": "plus"
+   },
+   "flankenschutz": [
+    "N1",
+    "N2"
+   ],
+   "zwischensignale": [],
+   "strecke": "NH"
+  },
+  {
+   "id": "P3.AF",
+   "art": "zug",
+   "start": "P3",
+   "ziel": "AF",
+   "vmax": 60,
+   "fahrweg": [
+    "W2",
+    "W1",
+    "GA"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W1": "plus",
+    "W2": "minus"
+   },
+   "flankenschutz": [
+    "P1",
+    "P2"
+   ],
+   "zwischensignale": [],
+   "strecke": "AF"
+  },
+  {
+   "id": "N3-RF",
+   "art": "rangier",
+   "start": "N3",
+   "ziel": "RF",
+   "vmax": 25,
+   "fahrweg": [
+    "W3",
+    "W4",
+    "GF"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W3": "minus",
+    "W4": "plus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "P3-RA",
+   "art": "rangier",
+   "start": "P3",
+   "ziel": "RA",
+   "vmax": 25,
+   "fahrweg": [
+    "W2",
+    "W1",
+    "GA"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W1": "plus",
+    "W2": "minus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "LA-N3",
+   "art": "rangier",
+   "start": "LA",
+   "ziel": "N3",
+   "vmax": 25,
+   "fahrweg": [
+    "W1",
+    "W2",
+    "G3"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W1": "plus",
+    "W2": "minus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  },
+  {
+   "id": "LF-P3",
+   "art": "rangier",
+   "start": "LF",
+   "ziel": "P3",
+   "vmax": 25,
+   "fahrweg": [
+    "W4",
+    "W3",
+    "G3"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "W3": "minus",
+    "W4": "plus"
+   },
+   "flankenschutz": [],
+   "zwischensignale": []
+  }
+ ],
+ "fahrplan": [
+  {
+   "nr": "12301",
+   "gattung": "RB",
+   "von": "AF",
+   "nach": "NH",
+   "gleis": "G2",
+   "einbruch": 21720,
+   "abfahrt": 22020,
+   "laenge": 120,
+   "achsen": 34,
+   "vmax": 120
+  },
+  {
+   "nr": "12302",
+   "gattung": "RB",
+   "von": "NH",
+   "nach": "AF",
+   "gleis": "G1",
+   "einbruch": 22320,
+   "abfahrt": 22680,
+   "laenge": 120,
+   "achsen": 34,
+   "vmax": 120
+  },
+  {
+   "nr": "4711",
+   "gattung": "RE",
+   "von": "AF",
+   "nach": "NH",
+   "gleis": "G2",
+   "einbruch": 22920,
+   "abfahrt": 23220,
+   "laenge": 180,
+   "achsen": 52,
+   "vmax": 140
+  },
+  {
+   "nr": "45678",
+   "gattung": "G",
+   "von": "NH",
+   "nach": "AF",
+   "gleis": "G3",
+   "einbruch": 23520,
+   "abfahrt": 24000,
+   "laenge": 380,
+   "achsen": 108,
+   "vmax": 100
+  },
+  {
+   "nr": "12303",
+   "gattung": "RB",
+   "von": "AF",
+   "nach": "NH",
+   "gleis": "G1",
+   "einbruch": 24240,
+   "abfahrt": 24540,
+   "laenge": 120,
+   "achsen": 34,
+   "vmax": 120
+  }
+ ],
+ "ansichten": {
+  "lupe": {
+   "breite": 1600,
+   "hoehe": 520,
+   "gleise": {
+    "AF1": [
+     [
+      40,
+      260
+     ],
+     [
+      255,
+      260
+     ]
+    ],
+    "GA": [
+     [
+      285,
+      260
+     ],
+     [
+      400,
+      260
+     ]
+    ],
+    "G1": [
+     [
+      520,
+      150
+     ],
+     [
+      1080,
+      150
+     ]
+    ],
+    "G2": [
+     [
+      620,
+      260
+     ],
+     [
+      980,
+      260
+     ]
+    ],
+    "G3": [
+     [
+      620,
+      370
+     ],
+     [
+      980,
+      370
+     ]
+    ],
+    "GF": [
+     [
+      1200,
+      260
+     ],
+     [
+      1315,
+      260
+     ]
+    ],
+    "NH1": [
+     [
+      1345,
+      260
+     ],
+     [
+      1560,
+      260
+     ]
+    ]
+   },
+   "weichen": {
+    "W1": {
+     "spitze": [
+      410,
+      260
+     ],
+     "plus": [
+      500,
+      260
+     ],
+     "minus": [
+      510,
+      150
+     ]
+    },
+    "W2": {
+     "spitze": [
+      510,
+      260
+     ],
+     "plus": [
+      610,
+      260
+     ],
+     "minus": [
+      610,
+      370
+     ]
+    },
+    "W3": {
+     "spitze": [
+      1090,
+      260
+     ],
+     "plus": [
+      990,
+      260
+     ],
+     "minus": [
+      990,
+      370
+     ]
+    },
+    "W4": {
+     "spitze": [
+      1190,
+      260
+     ],
+     "plus": [
+      1100,
+      260
+     ],
+     "minus": [
+      1090,
+      150
+     ]
+    }
+   },
+   "signale": {
+    "A": [
+     262,
+     260
+    ],
+    "LA": [
+     392,
+     260
+    ],
+    "F": [
+     1338,
+     260
+    ],
+    "LF": [
+     1208,
+     260
+    ],
+    "N1": [
+     1062,
+     150
+    ],
+    "P1": [
+     538,
+     150
+    ],
+    "N2": [
+     962,
+     260
+    ],
+    "P2": [
+     638,
+     260
+    ],
+    "N3": [
+     962,
+     370
+    ],
+    "P3": [
+     638,
+     370
+    ]
+   },
+   "ziele": {
+    "AF": [
+     150,
+     260
+    ],
+    "NH": [
+     1450,
+     260
+    ],
+    "RA": [
+     300,
+     260
+    ],
+    "RF": [
+     1300,
+     260
+    ]
+   },
+   "zugnummern": {
+    "AF1": [
+     90,
+     260
+    ],
+    "GA": [
+     342,
+     260
+    ],
+    "G1": [
+     800,
+     150
+    ],
+    "G2": [
+     800,
+     260
+    ],
+    "G3": [
+     800,
+     370
+    ],
+    "GF": [
+     1258,
+     260
+    ],
+    "NH1": [
+     1510,
+     260
+    ]
+   },
+   "texte": [
+    {
+     "text": "Altfeld",
+     "ort": [
+      40,
+      200
+     ]
+    },
+    {
+     "text": "Lindental",
+     "ort": [
+      760,
+      60
+     ]
+    },
+    {
+     "text": "Neuhausen",
+     "ort": [
+      1470,
+      200
+     ]
+    }
+   ]
+  },
+  "bereichsuebersicht": {
+   "breite": 800,
+   "hoehe": 300,
+   "gleise": {
+    "AF1": [
+     [
+      20,
+      170
+     ],
+     [
+      127.5,
+      170
+     ]
+    ],
+    "GA": [
+     [
+      142.5,
+      170
+     ],
+     [
+      200,
+      170
+     ]
+    ],
+    "G1": [
+     [
+      260,
+      115
+     ],
+     [
+      540,
+      115
+     ]
+    ],
+    "G2": [
+     [
+      310,
+      170
+     ],
+     [
+      490,
+      170
+     ]
+    ],
+    "G3": [
+     [
+      310,
+      225
+     ],
+     [
+      490,
+      225
+     ]
+    ],
+    "GF": [
+     [
+      600,
+      170
+     ],
+     [
+      657.5,
+      170
+     ]
+    ],
+    "NH1": [
+     [
+      672.5,
+      170
+     ],
+     [
+      780,
+      170
+     ]
+    ]
+   },
+   "weichen": {
+    "W1": {
+     "spitze": [
+      205,
+      170
+     ],
+     "plus": [
+      250,
+      170
+     ],
+     "minus": [
+      255,
+      115
+     ]
+    },
+    "W2": {
+     "spitze": [
+      255,
+      170
+     ],
+     "plus": [
+      305,
+      170
+     ],
+     "minus": [
+      305,
+      225
+     ]
+    },
+    "W3": {
+     "spitze": [
+      545,
+      170
+     ],
+     "plus": [
+      495,
+      170
+     ],
+     "minus": [
+      495,
+      225
+     ]
+    },
+    "W4": {
+     "spitze": [
+      595,
+      170
+     ],
+     "plus": [
+      550,
+      170
+     ],
+     "minus": [
+      545,
+      115
+     ]
+    }
+   },
+   "signale": {
+    "A": [
+     131,
+     170
+    ],
+    "F": [
+     669,
+     170
+    ],
+    "N1": [
+     531,
+     115
+    ],
+    "P1": [
+     269,
+     115
+    ],
+    "N2": [
+     481,
+     170
+    ],
+    "P2": [
+     319,
+     170
+    ],
+    "N3": [
+     481,
+     225
+    ],
+    "P3": [
+     319,
+     225
+    ]
+   },
+   "ziele": {
+    "AF": [
+     75,
+     170
+    ],
+    "NH": [
+     725,
+     170
+    ]
+   },
+   "zugnummern": {
+    "AF1": [
+     45,
+     170
+    ],
+    "GA": [
+     171,
+     170
+    ],
+    "G1": [
+     400,
+     115
+    ],
+    "G2": [
+     400,
+     170
+    ],
+    "G3": [
+     400,
+     225
+    ],
+    "GF": [
+     629,
+     170
+    ],
+    "NH1": [
+     755,
+     170
+    ]
+   },
+   "texte": [
+    {
+     "text": "Altfeld",
+     "ort": [
+      20,
+      140
+     ]
+    },
+    {
+     "text": "Lindental",
+     "ort": [
+      380,
+      70
+     ]
+    },
+    {
+     "text": "Neuhausen",
+     "ort": [
+      735,
+      140
+     ]
+    }
+   ]
+  }
+ }
+}

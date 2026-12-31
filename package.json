@@ -1,0 +1,25 @@
+{
+  "name": "stellwerk-plattform",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "paket": "node werkzeuge/testbahnhof.ts",
+    "test": "node --test test/*.test.ts",
+    "typen": "tsc --noEmit",
+    "bauen": "vite build",
+    "start": "vite build && node server/server.ts"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  }
+}

@@ -1,0 +1,177 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Kern } from '../kern/kern.ts';
+import { Bedienplatz } from '../kern/bedienplatz.ts';
+import { pruefePaket } from '../kern/pruefung.ts';
+import type { Stellwerkspaket, Bauartprofil } from '../kern/typen.ts';
+
+const lies = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const paket = (leer = true): Stellwerkspaket => { const p = lies('../stellwerke/lindental.json'); if (leer) p.fahrplan = []; return p; };
+const profil: Bauartprofil = lies('../profile/siemens.json');
+const neu = (leer = true) => new Kern(paket(leer), profil);
+const ok = (k: Kern, b: string, kf = false) => { const a = k.bediene(b, kf); assert.ok(a.ok, `${b}: ${a.text}`); };
+const ab = (k: Kern, b: string, grund: RegExp, kf = false) => { const a = k.bediene(b, kf); assert.equal(a.ok, false, `${b} hätte abgelehnt werden müssen`); assert.match(a.text, grund); };
+const besetze = (k: Kern, id: string) => { k.z.abschnitte[id]!.zaehler = 8; k.z.abschnitte[id]!.letzteZaehlung = 'ein'; };
+const zug = (k: Kern, richtung: 'ost' | 'west' = 'ost', haltIn?: string) => k.setzeZug({ nr: '1', art: 'zug', richtung, laenge: 120, achsen: 32, vmax: 120, abschnitt: richtung === 'ost' ? 'AF1' : 'NH1', ...(haltIn ? { haltIn } : {}) });
+const bis = (k: Kern, wann: () => boolean, max = 900) => { for (let i = 0; i < max * 10; i++) { if (wann()) return; k.takt(); } assert.fail('Zustand nicht erreicht: ' + JSON.stringify({ zuege: k.z.zuege, f: k.z.fahrstrassen, m: k.z.meldungen.slice(-4) })); };
+
+test('Paket ist fehlerfrei projektiert, Fehler werden erkannt', () => {
+  assert.deepEqual(pruefePaket(paket()), []);
+  const p = paket(); p.fahrstrassen.find(f => f.id === 'A.N3')!.lagen.W2 = 'plus';
+  assert.match(pruefePaket(p).join(), /A\.N3.*nicht verbunden/);
+  const q = paket(); q.fahrstrassen.find(f => f.id === 'N3.NH')!.lagen.W3 = 'plus';
+  assert.match(pruefePaket(q).join(), /W3 liegt falsch/);
+  assert.throws(() => new Kern(p, profil), /fehlerhaft/);
+});
+
+test('Zugfahrstraße: Weichenlauf, Verschluss, Festlegung, dann Fahrt', () => {
+  const k = neu(); ok(k, 'A.N1'); k.laufe(1);
+  assert.equal(k.z.fahrstrassen[0]!.phase, 'lauf'); assert.equal(k.z.signale.A!.begriff, 'Halt'); assert.equal(k.z.weichen.W1!.lage, null);
+  k.laufe(5.2); assert.equal(k.z.fahrstrassen[0]!.phase, 'verschlossen'); assert.equal(k.z.signale.A!.begriff, 'Halt');
+  k.laufe(2); assert.equal(k.z.fahrstrassen[0]!.phase, 'festgelegt'); assert.equal(k.z.signale.A!.begriff, 'Ks2'); assert.equal(k.z.signale.A!.vmax, 60);
+  ok(k, 'N1.NH'); k.laufe(2); assert.equal(k.z.signale.A!.begriff, 'Ks1');
+});
+
+test('Alle projektierten Fahrstraßen lassen sich einzeln einstellen und zurücknehmen', () => {
+  for (const f of paket().fahrstrassen) {
+    const k = neu(); k.z.strecken.AF!.erlaubnis = 'eigen'; ok(k, f.id); k.laufe(9);
+    assert.notEqual(k.z.signale[f.start]!.begriff, 'Halt', f.id); ok(k, 'FA,' + f.start); assert.equal(k.z.fahrstrassen.length, 0); assert.equal(k.z.signale[f.start]!.begriff, 'Halt');
+  }
+});
+
+test('Feindliche Fahrstraßen: kein Paar mit gleichem Abschnitt oder gegenseitigem Flankenschutz', () => {
+  const p = paket(); let gemeinsam = 0;
+  for (const a of p.fahrstrassen) for (const b of p.fahrstrassen) {
+    if (a === b) continue; const k = neu(); k.z.strecken.AF!.erlaubnis = 'eigen'; ok(k, a.id); k.laufe(9);
+    const r = k.bediene(b.id); k.laufe(9); if (!r.ok) continue; gemeinsam++;
+    const weiterfahrt = a.ziel === b.start || b.ziel === a.start;
+    const geteilt = [...a.fahrweg, ...a.durchrutschweg].filter(x => [...b.fahrweg, ...b.durchrutschweg].includes(x));
+    if (geteilt.length) { assert.ok(weiterfahrt, `${a.id} und ${b.id} teilen ${geteilt}`); assert.ok(!a.fahrweg.some(x => b.fahrweg.includes(x))); }
+    for (const [w, l] of Object.entries(a.lagen)) if (b.lagen[w]) assert.equal(b.lagen[w], l);
+    assert.ok(!a.flankenschutz.includes(b.start) && !b.flankenschutz.includes(a.start), `${a.id} / ${b.id} Flanke`);
+  }
+  assert.ok(gemeinsam > 0);
+});
+
+test('Verschlossene, besetzte und gesperrte Weichen lassen sich nicht umstellen', () => {
+  const k = neu(); ok(k, 'A.N2'); ab(k, 'WU,W1', /verschlossen/); ab(k, 'WHU,W1', /verschlossen/, true); ab(k, 'WU,W3', /verschlossen/);
+  const m = neu(); besetze(m, 'W1'); ab(m, 'WU,W1', /besetzt/); ok(m, 'WHU,W1', true); m.laufe(7); assert.equal(m.z.weichen.W1!.lage, 'minus');
+  const n = neu(); ok(n, 'WUS,W1'); ab(n, 'WU,W1', /gesperrt/); ab(n, 'A.N1', /W1.*gesperrt/); ok(n, 'A.N2');
+  const o = neu(); ok(o, 'FSP,W1'); ab(o, 'A.N2', /Befahren gesperrt/);
+});
+
+test('Besetzte Abschnitte im Fahrweg und Durchrutschweg verhindern Zugfahrstraßen', () => {
+  for (const id of ['GA', 'W1', 'G2', 'W3', 'W4']) { const k = neu(); besetze(k, id); ab(k, 'A.N2', /besetzt/); }
+  const k = neu(); besetze(k, 'G2'); ok(k, 'LA-N2');
+});
+
+test('Belegung und Verlust der Endlage lassen das Signal auf Halt fallen, ohne selbst wiederzukommen', () => {
+  const k = neu(); ok(k, 'A.N2'); k.laufe(3); assert.equal(k.z.signale.A!.begriff, 'Ks2');
+  besetze(k, 'W3'); k.takt(); assert.equal(k.z.signale.A!.begriff, 'Halt');
+  k.z.abschnitte.W3!.zaehler = 0; k.laufe(2); assert.equal(k.z.signale.A!.begriff, 'Halt');
+  ok(k, 'A.N2'); k.takt(); assert.equal(k.z.signale.A!.begriff, 'Ks2');
+  k.z.weichen.W1!.lage = null; k.takt(); assert.equal(k.z.signale.A!.begriff, 'Halt');
+});
+
+test('Gestörte Weiche: Signal bleibt Halt und Störung wird gemeldet', () => {
+  const k = neu(); k.z.weichen.W1!.gestoert = true; ok(k, 'A.N1'); k.laufe(30);
+  assert.equal(k.z.signale.A!.begriff, 'Halt'); assert.equal(k.z.fahrstrassen[0]!.phase, 'lauf');
+  assert.ok(k.z.meldungen.some(m => m.art === 'stoerung' && !m.quittiert && /W1/.test(m.text)));
+});
+
+test('Block: ohne Erlaubnis keine Ausfahrt, Erlaubnisabgabe nur bei freier Strecke', () => {
+  const k = neu(); ab(k, 'P2.AF', /Erlaubnis fehlt/); ab(k, 'EA,AF', /nicht vorhanden/);
+  ok(k, 'N2.NH'); ab(k, 'EA,NH', /Ausfahrt/); k.laufe(3); ok(k, 'FA,N2'); besetze(k, 'NH1'); ab(k, 'EA,NH', /nicht frei/); ab(k, 'N2.NH', /Block/);
+  k.z.abschnitte.NH1!.zaehler = 0; ok(k, 'EA,NH'); ab(k, 'N2.NH', /Erlaubnis fehlt/);
+});
+
+test('Zug hält vor Halt, fährt ein, löst abschnittsweise auf und fährt aus', () => {
+  const k = neu(); zug(k, 'ost', 'G2'); k.laufe(200);
+  assert.deepEqual(k.z.zuege[0]!.spur, ['AF1']); assert.equal(k.z.zuege[0]!.v, 0);
+  ok(k, 'A.N2'); bis(k, () => k.belegt('GA')); k.takt(); assert.equal(k.z.signale.A!.begriff, 'Halt');
+  ab(k, 'FA,A', /befahren/);
+  bis(k, () => k.belegt('G2') && !k.belegt('GA')); k.takt(); assert.equal(k.verschlossen('GA'), false); assert.equal(k.verschlossen('G2'), true);
+  bis(k, () => !k.belegt('W2')); k.takt(); assert.equal(k.verschlossen('W3'), true, 'Durchrutschweg bleibt zunächst');
+  k.laufe(41); assert.equal(k.verschlossen('W3'), false); assert.equal(k.z.fahrstrassen.length, 0);
+  ok(k, 'N2.NH'); bis(k, () => k.belegt('NH1')); assert.equal(k.z.signale.N2!.begriff, 'Halt'); k.takt(); assert.equal(k.z.strecken.NH!.vorgeblockt, true);
+  bis(k, () => k.z.zuege.length === 0); k.takt();
+  assert.equal(k.z.strecken.NH!.vorgeblockt, false); assert.equal(k.z.fahrstrassen.length, 0);
+  for (const [id, a] of Object.entries(k.z.abschnitte)) assert.equal(a.zaehler, 0, id);
+  assert.ok(!k.z.meldungen.some(m => m.art === 'stoerung'));
+});
+
+test('Durchfahrt mit übernommenem Durchrutschweg ohne Halt', () => {
+  const k = neu(); zug(k); ok(k, 'A.N2'); ok(k, 'N2.NH'); k.laufe(3); assert.equal(k.z.signale.A!.begriff, 'Ks1');
+  bis(k, () => k.z.zuege.length === 0); k.takt(); assert.equal(k.z.fahrstrassen.length, 0); assert.ok(!k.z.meldungen.some(m => m.art === 'stoerung'));
+});
+
+test('Selbststellbetrieb bringt das Signal nach jedem Zug wieder in Fahrt', () => {
+  const k = neu(); ab(k, 'SBE,A', /nicht eingestellt/); ab(k, 'SBE,N1', /nicht projektiert/);
+  ok(k, 'A.N2'); ok(k, 'N2.NH'); k.laufe(3); ok(k, 'SBE,A'); ok(k, 'SBE,N2');
+  for (let i = 0; i < 2; i++) { zug(k); bis(k, () => k.belegt('G2')); assert.equal(k.z.signale.A!.begriff, 'Halt'); bis(k, () => k.z.zuege.length === 0); k.laufe(2); assert.equal(k.z.signale.A!.begriff, 'Ks1'); assert.equal(k.z.signale.N2!.begriff, 'Ks1'); }
+  ok(k, 'SBA,A'); ok(k, 'FA,A'); ok(k, 'FA,N2'); assert.equal(k.z.fahrstrassen.length, 0);
+});
+
+test('Selbststellbetrieb während der Fahrt aus: Fahrstraße löst sich trotzdem auf', () => {
+  const k = neu(); ok(k, 'A.N2'); ok(k, 'N2.NH'); k.laufe(3); ok(k, 'SBE,A'); zug(k);
+  bis(k, () => k.belegt('W2')); ok(k, 'SBA,A'); bis(k, () => k.z.zuege.length === 0); k.takt(); assert.equal(k.z.fahrstrassen.length, 0);
+});
+
+test('Zählfehler: Abschnitt bleibt rot, Grundstellung nur mit KF und nach Auszählung', () => {
+  const k = neu(); k.z.abschnitte.GA!.zaehlfehler = 2; zug(k, 'ost', 'G2'); ok(k, 'A.N2');
+  bis(k, () => k.belegt('GA')); ab(k, 'AZG,GA', /Einzählung/, true);
+  bis(k, () => !k.belegt('W1') && k.belegt('G2')); k.laufe(5); assert.equal(k.belegt('GA'), true);
+  assert.ok(!k.z.meldungen.some(m => m.art === 'stoerung'), 'Störung wird nicht direkt gemeldet');
+  ab(k, 'AZG,GA', /Kommandofreigabe/); ok(k, 'AZG,GA', true); assert.equal(k.belegt('GA'), false);
+});
+
+test('Rangierfahrt fährt mit Sh 1 bis zur Halttafel, Zugsignal bleibt für sie tabu', () => {
+  const k = neu(); k.setzeZug({ nr: 'R1', art: 'rangier', richtung: 'ost', laenge: 60, achsen: 8, vmax: 25, abschnitt: 'G3', mitte: true });
+  k.laufe(5); assert.deepEqual(k.z.zuege[0]!.spur, ['G3']); ok(k, 'N3-RF'); k.laufe(3); assert.equal(k.z.signale.N3!.begriff, 'Halt'); k.laufe(6); 
+  bis(k, () => k.z.zuege[0]!.spur.at(-1) === 'GF' && k.z.zuege[0]!.v === 0); assert.equal(k.belegt('NH1'), false); k.laufe(1); assert.equal(k.verschlossen('W3'), false);
+});
+
+test('Auffahren: Weiche verliert die Endlage, nur AWU stellt sie wieder', () => {
+  const k = neu(); k.setzeZug({ nr: 'R1', art: 'rangier', richtung: 'ost', laenge: 60, achsen: 8, vmax: 25, abschnitt: 'G3', mitte: true });
+  k.z.signale.N3!.begriff = 'Sh1'; bis(k, () => k.z.weichen.W3!.aufgefahren); assert.equal(k.z.weichen.W3!.lage, null);
+  bis(k, () => !k.belegt('W3')); ab(k, 'WU,W3', /aufgefahren/); ab(k, 'N2.NH', /aufgefahren|besetzt/); ok(k, 'AWU,W3', true); k.laufe(7); assert.ok(k.z.weichen.W3!.lage);
+});
+
+test('KF: Freigabe nur in der Reihenfolge Verarbeiten, KF 1, KF 2', () => {
+  const k = neu(), b = new Bedienplatz(k); ok(k, 'SS,A'); ab(k, 'SE,A', /Kommandofreigabe/); ab(k, 'A.N2', /gesperrt/);
+  b.setze('se,a'); assert.equal(b.kf2().ok, false); assert.equal(b.kf1().ok, false); b.verarbeiten(); assert.equal(k.z.signale.A!.gesperrt, true);
+  assert.equal(b.kf2().ok, false); assert.equal(b.kf1().ok, true); b.setze('se,f'); assert.equal(b.kf2().ok, false, 'Änderung verwirft die Freigabe');
+  b.setze('SE,A'); b.verarbeiten(); b.kf1(); assert.equal(b.kf2().ok, true); assert.equal(k.z.signale.A!.gesperrt, false); assert.equal(k.z.zaehlwerk, 1);
+});
+
+test('Rücknehmen löscht einen Schritt, Abbrechen alles', () => {
+  const b = new Bedienplatz(neu()); b.setze('A'); b.setze('A.N1'); b.ruecknehmen(); assert.equal(b.eingabe, 'A'); b.setze('A.N2'); b.abbrechen(); assert.equal(b.eingabe, '');
+});
+
+test('Jede Ablehnung hinterlässt eine Meldung, fehlende Befehle sind gekennzeichnet', () => {
+  const k = neu(); for (const x of ['', 'XY', 'A.F', 'WU,W9', 'WU', 'QQ,A', 'WU,W1,W2', '__PROTO__,A', 'CONSTRUCTOR,A']) { const n = k.z.meldungen.length; assert.equal(k.bediene(x, true).ok, false, x); assert.equal(k.z.meldungen.length, n + 1); }
+  ab(k, 'EE1,A', /noch nicht verfügbar/);
+});
+
+test('Signalhalt und Hilfsauflösung', () => {
+  const k = neu(); ok(k, 'A.N2'); k.laufe(3); ab(k, 'FHA,A', /Fahrt/, true); besetze(k, 'AF1'); ab(k, 'FA,A', /Annäherung/); ok(k, 'HAGT,A'); ok(k, 'FHA,A', true); assert.equal(k.z.fahrstrassen.length, 0); assert.equal(k.z.signale.LA!.begriff, 'Halt');
+});
+
+test('Fahrplanbetrieb: alle Züge fahren nur über Bedienbefehle durch, gespeichert und fortgesetzt', () => {
+  let k = neu(false); const p = paket(false); let geladen = false;
+  for (let i = 0; i < 90 * 600 && (k.z.zuege.length || k.z.offen.length); i++) {
+    k.takt();
+    if (i % 50 === 0) {
+      const offen = p.fahrplan.find(x => k.z.offen.includes(x.nr));
+      if (offen && k.z.strecken[offen.von]!.erlaubnis === 'eigen' && offen.einbruch - k.zeit < 120 && !k.z.zuege.some(z => p.fahrplan.find(q => q.nr === z.plan)!.nach === offen.von)) k.bediene('EA,' + offen.von);
+      for (const z of k.z.zuege) { const q = p.fahrplan.find(x => x.nr === z.plan)!, g = q.gleis.slice(1), ost = q.von === 'AF';
+        if (z.spur.length === 1 && z.spur[0] === (ost ? 'AF1' : 'NH1') && !k.z.fahrstrassen.length) k.bediene(ost ? `A.N${g}` : `F.P${g}`);
+        if (z.steht && k.zeit >= q.abfahrt - 20 && !k.z.fahrstrassen.some(f => f.id.startsWith(ost ? 'N' : 'P'))) k.bediene(ost ? `N${g}.NH` : `P${g}.AF`); }
+      if (!geladen && k.z.zuege[0]?.spur.includes('W1')) { k = new Kern(paket(false), profil, JSON.parse(JSON.stringify(k.z))); geladen = true; }
+    }
+    const spuren = k.z.zuege.flatMap(z => z.spur); assert.equal(new Set(spuren).size, spuren.length, 'zwei Züge im selben Abschnitt');
+    assert.equal(new Set(k.z.zuege.map(z => z.nr)).size, k.z.zuege.length);
+  }
+  assert.ok(geladen); assert.deepEqual([k.z.offen, k.z.zuege], [[], []], JSON.stringify(k.z.meldungen.slice(-6))); assert.ok(!k.z.meldungen.some(m => m.art === 'stoerung'));
+});
