@@ -37,9 +37,9 @@ const lupe: Ansicht = {
     W3: { spitze: [1090, 260], plus: [990, 260], minus: [990, 370] }, W4: { spitze: [1190, 260], plus: [1100, 260], minus: [1090, 150] },
   },
   signale: { A: [262, 260], LA: [392, 260], F: [1338, 260], LF: [1208, 260], ...Object.fromEntries(Object.entries(y).flatMap(([g, yy]) => [['N' + g, [g === '1' ? 1062 : 962, yy] as Punkt], ['P' + g, [g === '1' ? 538 : 638, yy] as Punkt]])) },
-  ziele: { AF: [150, 260], NH: [1450, 260], RA: [300, 260], RF: [1300, 260] },
+  ziele: { AF: [150, 260], NH: [1450, 260], RA: [345, 260], RF: [1255, 260] },
   zugnummern: { AF1: [90, 260], GA: [342, 260], G1: [800, 150], G2: [800, 260], G3: [800, 370], GF: [1258, 260], NH1: [1510, 260] },
-  texte: [{ text: 'Altfeld', ort: [40, 200] }, { text: 'Lindental', ort: [760, 60] }, { text: 'Neuhausen', ort: [1470, 200] }],
+  texte: [{ text: 'Altfeld', ort: [40, 175] }, { text: 'Lindental', ort: [760, 60] }, { text: 'Neuhausen', ort: [1430, 175] }],
 };
 const f = 0.5, m = ([a, b]: Punkt): Punkt => [a * f, b * f + 40];
 const abbild = <T,>(o: Record<string, T>, g: (t: T) => T) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, g(v)]));

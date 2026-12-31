@@ -1,0 +1,44 @@
+name: Windows-Programm
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  bauen:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run typen
+      - run: npm run bauen
+      - run: cargo build --release --features tauri/custom-protocol
+        working-directory: huelle
+      - run: node werkzeuge/programmpaket.ts
+      - name: Programm starten und bedienen
+        shell: pwsh
+        env: { STELLWERK_PORT: 47110 }
+        run: |
+          $p = Start-Process paket/Stellwerk/stellwerk.exe -PassThru
+          Start-Sleep 12
+          node werkzeuge/rauchtest.ts; if ($LASTEXITCODE) { exit 1 }
+          $p.Refresh(); "Fenster: $($p.MainWindowTitle)"
+          $n = @(Get-NetTCPConnection -LocalPort 47110 -State Established -ErrorAction SilentlyContinue).Count
+          "Verbundene Fenster: $n"; if ($n -lt 1) { exit 1 }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd/bild.png")
+          $null = $p.CloseMainWindow(); Start-Sleep 4
+          if (Get-Process stellwerk -ErrorAction SilentlyContinue) { "Programm laeuft nach dem Schliessen weiter"; exit 1 }
+          if (Get-NetTCPConnection -LocalPort 47110 -State Listen -ErrorAction SilentlyContinue) { "Server laeuft nach dem Schliessen weiter"; exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: Bildschirmfoto, path: bild.png, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: Stellwerk-Windows, path: paket/Stellwerk, retention-days: 30 }

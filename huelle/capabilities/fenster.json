@@ -1,0 +1,1 @@
+{ "identifier": "fenster", "windows": ["gesamt", "bedienung", "lupe", "bereichsuebersicht", "meldungen"], "permissions": ["core:default", "core:webview:allow-create-webview-window"] }
