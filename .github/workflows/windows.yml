@@ -17,6 +17,12 @@ jobs:
       - run: npm test
       - run: npm run typen
       - run: npm run bauen
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            huelle/target
+          key: windows-${{ hashFiles('huelle/Cargo.lock') }}
       - run: cargo build --release --features tauri/custom-protocol
         working-directory: huelle
       - run: node werkzeuge/programmpaket.ts
