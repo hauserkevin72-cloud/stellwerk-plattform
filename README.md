@@ -30,6 +30,10 @@ Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehle
 
 Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 
+## Geräusche
+
+`oberflaeche/klaenge.ts` berechnet alle Klänge, es gibt keine Aufnahmen. `oberflaeche/ton.ts` entscheidet aus der Lage, was zu hören ist, `kern/gehoer.ts` misst die Entfernung der Züge. Für den Funk: `klingeln(an)` und `daempfe(an)` aus `ton.ts`.
+
 Gleisdaten von Rottenburg (`stellwerke/rottenburg.json`): © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://www.openstreetmap.org/copyright). Annahmen stehen dort im Feld `annahmen`.
 
 Das Windows-Programm baut und prüft `.github/workflows/windows.yml`. Der Lasttest des Gleisbilds startet mit `?fenster=messung`.
