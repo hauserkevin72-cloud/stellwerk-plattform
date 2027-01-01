@@ -28,7 +28,7 @@ export class Klangwerk {
   lage(l: Lage, t: number) {
     const neu = this.nr < 0;
     this.dauer('stoerung', !l.pause && l.meldungen.some(m => m.art === 'stoerung' && !m.quittiert), t);
-    for (const m of l.meldungen) if (!neu && m.nr > this.nr) { if (m.art === 'abgelehnt') this.spiele('abgelehnt', t); else if (m.art === 'betrieb' && m.text.includes('bittet um die Erlaubnis')) this.spiele('erlaubnis', t); }
+    for (const m of l.meldungen) if (!neu && m.nr > this.nr) { if (m.art === 'abgelehnt') this.spiele('abgelehnt', t); else if (m.art === 'betrieb' && /bittet um die Erlaubnis|^Zug \S+ von .* angeboten$/.test(m.text)) this.spiele('erlaubnis', t); }
     this.nr = Math.max(0, l.meldungen.at(-1)?.nr ?? 0);
     const da = anruecker(this.auf.signale, l.zuege).map(x => ({ ...x, k: x.zug + '/' + x.signal }));
     // Jede Einfahrt hat ihre eigene Tonhöhe.

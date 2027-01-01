@@ -15,9 +15,9 @@ const ok = (k: Kern, w: Record<string, unknown>) => { const a = risEingabe(k, w)
 const fahrt = (k: Kern, nr: string) => risBild(k).fahrten.find(f => f.nr === nr)!;
 /** Stellt jede Fahrstraße rechtzeitig, damit Züge durchfahren. */
 function fahre(k: Kern, sekunden: number) {
-  const strecken = k.paket.strecken, stelle = (f: string) => { if (k.z.fahrstrassen.some(q => q.id === f)) return; const a = k.bediene(f); if (/Erlaubnis fehlt/.test(a.text)) { const g = strecken.find(s => s.id === f.split('.')[1]!)?.gegen; if (g) k.bediene('EA,' + g); } };
+  const strecken = k.paket.strecken, stelle = (f: string) => { if (k.z.fahrstrassen.some(q => q.id === f)) return; const a = k.bediene(f); if (/Erlaubnis fehlt/.test(a.text)) { const g = strecken.find(s => s.id === f.split('.')[1]!)?.gegen; if (g) k.bediene('EA,' + g); else { const z = k.z.zuege.find(x => plan(k, x.plan!).nach === f.split('.')[1]); if (z && !k.z.zn?.aus[z.nr]) k.bediene(`ANB,${z.spur.at(-1)},${f.split('.')[1]}`); } } };
   for (let i = 0; i < sekunden; i++) {
-    k.laufe(1);
+    k.laufe(1); if (i % 60 === 0) for (const s of strecken) if (!s.gegen) k.bediene('ANN,' + s.id);
     for (const x of k.z.zuege) {
       const p = plan(k, x.plan!), ort = x.spur.at(-1)!, west = x.richtung === 'west', s = strecken.find(q => q.abschnitt === ort && q.seite === (west ? 'ost' : 'west'));
       const gleis = (b: string) => (p.halte!.find(h => h.gleis[0] === b && !h.halt) ?? p.durchfahrten?.find(h => h.gleis[0] === b))?.gleis.at(-1) ?? '1';

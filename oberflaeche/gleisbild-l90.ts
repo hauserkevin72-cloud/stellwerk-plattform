@@ -83,15 +83,22 @@ export class GleisbildL90 {
     // Gleisnummern stehen im Gleis, eine Zugnummer verdrängt sie.
     for (const [k, g] of Object.entries(a.gleise)) {
       const id = g.id ?? k; if (!g.nummer) continue;
-      const z = l.zuege.find(q => q.ort === id && !(q.angeboten && l.abschnitte[id]!.belegt)), t = z ? z.nr : g.bezeichnung ?? id, b = this.breite(t, 7.8) + 3;
-      if (z?.angeboten && !blink) { this.feld(g.nummer[0] - b / 2, g.nummer[1] - 4, b, 8, f.grund!); continue; }
+      const z = l.zuege.find(q => q.ort === id && !q.angeboten && q.zn !== ''), t = z ? z.zn ?? z.nr : g.bezeichnung ?? id, b = this.breite(t, 7.8) + 3;
       this.feld(g.nummer[0] - b / 2, g.nummer[1] - 4, b, 8, f.grund!); this.text(t, g.nummer, z ? (z.halt ? f.besetzt! : f.frei!) : f.weiss!, 7.8);
       const m = l.abschnitte[id]!.merk; if (m.length) this.text(m.join(' '), [g.nummer[0] + b / 2 + 14, g.nummer[1] - 7], f.halt!, 7.6, 'center', true);
+    }
+    // Anbietefeld unter der Strecke zum Nachbarn: blinkt, solange der Zug angeboten ist, steht nach der Annahme.
+    for (const [id, [x, y]] of this.felder()) {
+      if (this.lupe) this.text(id, [x, y + 16], f.weiss!, 7, 'center', true);
+      (l.anbieten?.[id] ?? []).forEach((n, i) => { if (n.angenommen || blink) this.text(n.zn, [x, y + (this.lupe ? 25 : 11) + i * 9], f.frei!, 7.8, 'center', true); });
     }
     for (const t of a.texte) this.text(t.text, t.ort, f.weiss!, 5.6, t.rechtsbuendig ? 'right' : 'left');
     for (const b of a.fremde) { const [x, y] = b.ort; this.feld(x - 2.6, y - 5, 5.2, 10, f.grund!); this.c.strokeStyle = f.weiss!; this.c.lineWidth = 0.8; this.c.strokeRect(x - 2.2, y - 5, 4.4, 10); if (this.lupe) this.text(b.name, [x, y + (this.v('ost') < 0 && x > a.breite / 2 ? 8.5 : -8.5)], f.weiss!, 5); }
     for (const t of a.titel) { const g = this.lupe ? 10 : 7, tb = this.breite(t.text, g, this.lupe) + g * 1.4; this.c.strokeStyle = f.weiss!; this.c.lineWidth = 0.9; this.c.strokeRect(t.ort[0] - tb / 2, t.ort[1] - g * 0.75, tb, g * 1.5); this.text(t.text, t.ort, f.weiss!, g, 'center', this.lupe); }
   }
+
+  /** Strecken zu Nachbarstellwerken mit dem Ort ihrer Gleisnummer. */
+  private felder(): [string, Punkt][] { return this.auf.strecken.filter(s => !s.gegen).flatMap(s => { const g = Object.values(this.a.gleise).find(q => q.id === s.abschnitt && q.nummer) ?? this.a.gleise[s.abschnitt]; return g?.nummer ? [[s.id, g.nummer] as [string, Punkt]] : []; }); }
 
   /** Trennstellen tragen die Farbe der Fahrstraße, wenn beide Seiten beansprucht sind. */
   private grenzfarbe(o: Punkt, l: Lage) {
@@ -180,6 +187,9 @@ export class GleisbildL90 {
     const x = (px - this.dx) / this.m, y = (py - this.dy) / this.m; let best: Treffer | null = null, d = 11;
     const pruefe = (qx: number, qy: number, t: Treffer) => { const e = Math.hypot((qx - x) * 0.8, qy - y); if (e < d) { d = e; best = t; } };
     for (const s of this.auf.signale) { const g = this.a.signale[s.id]; if (!g) continue; const v = this.v(s.richtung), sy = this.lupe ? g.ort[1] + (v > 0 ? 9.5 : -11.5) : g.ort[1]; for (const q of this.lupe ? [4, 12, 20] : [2]) pruefe(g.ort[0] - q * v, sy, { art: 'signal', id: s.id, unten: g.form === 'sperr' || (g.form === 'lang' && y > sy + 0.6) }); }
+    for (const [id, z] of Object.entries(this.a.ziele)) if (z.erlaubnis) for (const q of [-4, 0, 4]) pruefe(z.erlaubnis[0] + q, z.erlaubnis[1], { art: 'erlaubnis', id, unten: false });
+    for (const [k, g] of Object.entries(this.a.gleise)) if (g.nummer) for (const q of [-8, 0, 8]) pruefe(g.nummer[0] + q, g.nummer[1], { art: 'abschnitt', id: g.id ?? k, unten: false });
+    for (const [id, p] of this.felder()) for (const q of this.lupe ? [16, 25] : [11]) for (const e of [-8, 0, 8]) pruefe(p[0] + e, p[1] + q, { art: 'anbieten', id, unten: false });
     for (const [id, z] of Object.entries(this.a.ziele)) { const v = this.v(z.richtung), zy = this.lupe ? z.ort[1] + (v > 0 ? 10 : -12) : z.ort[1]; for (const q of z.art === 'zug' ? (this.lupe ? [-14, -5, 2] : [5]) : [0, 14]) pruefe(z.ort[0] + q * v, zy, { art: 'ziel', id, unten: false }); }
     for (const [id, w] of Object.entries(this.a.weichen)) { pruefe(w.knoten[0], w.knoten[1], { art: 'weiche', id, unten: false }); pruefe(w.name[0], w.name[1], { art: 'weiche', id, unten: false }); }
     for (const [id, b] of Object.entries(this.a.bahnuebergaenge)) for (const q of [b.oben - 5, b.oben + 4, b.unten - 4]) pruefe(b.ort[0], q, { art: 'bue', id, unten: false });

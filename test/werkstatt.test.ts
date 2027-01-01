@@ -8,6 +8,7 @@ import { baue, beispielfahrplan, schlageSignaleVor } from '../kern/werkstatt.ts'
 import { benenne, gleisweg, loescheZug, radiere, rueckfahrt, verschiebe, wiederhole } from '../kern/zeichnen.ts';
 import { lenke, probefahrt } from '../kern/lenker.ts';
 import { Kern } from '../kern/kern.ts';
+import { flanke } from '../kern/flankenschutz.ts';
 import { leidisBild } from '../kern/leidis.ts';
 import { risBild } from '../kern/ris.ts';
 import { Werkstatt } from '../server/werkstatt.ts';
@@ -20,7 +21,7 @@ const fertig = (p: Bauplan) => { const e = baue(p); assert.ok(e.paket, e.befunde
 const fahre = (p: Bauplan) => { const g = probefahrt(fertig(p).paket, profil(p.bauart), 1e9); let r = g.next(); while (!r.done) r = g.next(); return r.value; };
 
 test('Creator: jede Vorlage ergibt einen spielbaren Bahnhof, alle Züge kommen pünktlich durch', () => {
-  for (const v of [{ gleise: 1 }, { gleise: 3 }, { gleise: 5, zweigleisig: true }, { gleise: 1, rechts: '' }, { gleise: 4, rechts: '', zweigleisig: true }]) for (const b of ['l90', 'siemens'] as const) { const p = bahnhof(v, b), r = fahre(p); assert.equal(r.zuege, 36); assert.ok(r.fertig && !r.probleme.length, JSON.stringify([v, r])); assert.deepEqual(liesPlan(JSON.parse(JSON.stringify(p))), p, 'der Plan bleibt beim Speichern gleich'); }
+  for (const v of [{ gleise: 1 }, { gleise: 3 }, { gleise: 5, zweigleisig: true }, { gleise: 1, rechts: '' }, { gleise: 4, rechts: '', zweigleisig: true }]) for (const b of ['l90', 'siemens'] as const) { const p = bahnhof(v, b), r = fahre(p); assert.equal(r.zuege, 36); const q = fertig(p).paket; for (const f of q.fahrstrassen) if (f.art === 'zug') assert.deepEqual(flanke(q, f, [...f.fahrweg, ...f.durchrutschweg]).offen, [], f.id); assert.ok(r.fertig && !r.probleme.length, JSON.stringify([v, r])); assert.deepEqual(liesPlan(JSON.parse(JSON.stringify(p))), p, 'der Plan bleibt beim Speichern gleich'); }
 });
 test('Creator: gleicher Plan gleiche Fassung, Namen bleiben bei späteren Änderungen', () => {
   const p = bahnhof(), a = fertig(p).paket.version; assert.equal(fertig(p).paket.version, a); const namen = Object.values(p.signale).map(s => s.name); p.text = 'x'; p.kanten.push('0,0,0', '1,0,0'); fertig(p); assert.deepEqual(Object.values(p.signale).map(s => s.name), namen);
