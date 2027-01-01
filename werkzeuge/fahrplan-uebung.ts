@@ -10,7 +10,7 @@ const ART = { RB: { linie: 'RB 17', laenge: 55, achsen: 16, vmax: 120 }, RE: { l
 /** `west`: von Altfeld nach Neuhausen. Ohne `nach` endet der Zug hier, ohne `von` beginnt er hier. */
 interface Fahrt { nr: string; art: keyof typeof ART; west: boolean; gleis: number; an: number; ab: number; von?: false; nach?: false; wird?: string }
 function eintrag(f: Fahrt): FahrplanEintrag {
-  const { linie, laenge, achsen, vmax } = ART[f.art], gleis = `10${f.gleis}`, g = f.art === 'G' || f.art === 'UE', langsam = !g ? 0 : f.art === 'G' && f.west ? 180 : f.west ? 120 : 60, hier = 'Stellhausen';
+  const { linie, laenge, achsen, vmax } = ART[f.art], gleis = `10${f.gleis}`, g = f.art === 'G' || f.art === 'UE', langsam = !g ? 0 : f.art === 'G' && f.west ? 180 : f.west ? 120 : 60, hier = 'Testhausen';
   const her = (f.west ? FAHRZEIT.altfeld : FAHRZEIT.neuhausen) + langsam, hin = (f.west ? FAHRZEIT.neuhausen : FAHRZEIT.altfeld) + langsam, hp = f.art === 'RB';
   const start = f.an - her, halte: NonNullable<FahrplanEintrag['halte']> = [];
   if (hp && !f.west && f.von !== false) halte.push({ gleis: '191', halt: 'Mühlgrund', abfahrt: f.an - 150 });

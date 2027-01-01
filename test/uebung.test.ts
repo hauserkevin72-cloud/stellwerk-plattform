@@ -42,12 +42,12 @@ test('Übungsstellwerk: der Fahrplan läuft an jedem Wochentag pünktlich durch,
 });
 
 test('Übungsstellwerk: LeiDis und RIS zeigen die Züge', () => {
-  const k = uebernimm(lies('../stellwerke/uebung.json'), profil, '2027-01-14', 9.5 * 3600), l = leidisBild(k); assert.equal(l.nummer, '9999'); assert.deepEqual(l.stellen.map(s => s.name), ['Altfeld', 'Stellhausen', 'Mühlgrund', 'Neuhausen']);
+  const k = uebernimm(lies('../stellwerke/uebung.json'), profil, '2027-01-14', 9.5 * 3600), l = leidisBild(k); assert.equal(l.nummer, '9999'); assert.deepEqual(l.stellen.map(s => s.name), ['Altfeld', 'Testhausen', 'Mühlgrund', 'Neuhausen']);
   assert.ok(k.z.zuege.length >= 2); assert.ok(l.zuege.every(z => z.meldungen.every((m, i, a) => !i || a[i - 1]!.soll <= m.soll))); assert.ok(risBild(k));
 });
 
 test('Übungsstellwerk: Lokführer melden sich vor dem Halt zeigenden Einfahrsignal', () => {
   const k = uebernimm(lies('../stellwerke/uebung.json'), profil, '2027-01-14', 9 * 3600 + 20 * 60), f = new Funk(k); let n = 0;
   while (!f.z.anrufe.some(a => a.anliegen.typ === 'halt') && n++ < 12000) { k.takt(); f.takt(); }
-  f.annehmen(f.z.anrufe.find(a => a.anliegen.typ === 'halt')!.nr); f.sage('Hier ist Fahrdienstleiter Stellhausen'); assert.match(f.z.gespraech!.worte.at(-1)!.text, /vor dem Halt zeigenden Signal 1[AF]/);
+  f.annehmen(f.z.anrufe.find(a => a.anliegen.typ === 'halt')!.nr); f.sage('Hier ist Fahrdienstleiter Testhausen'); assert.match(f.z.gespraech!.worte.at(-1)!.text, /vor dem Halt zeigenden Signal 1[AF]/);
 });

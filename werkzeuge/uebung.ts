@@ -5,7 +5,7 @@ import { fahrplanUebung, wocheUebung } from './fahrplan-uebung.ts';
 import type { AbschnittDaten, FahrstrassenDaten, Lage, Lupenbild, Punkt, SignalDaten, Stellwerkspaket, WeichenDaten } from '../kern/typen.ts';
 
 /** Anzeigename. Die Kennung `uebung` bleibt, wenn der Name sich ändert, damit Spielstände gültig bleiben. */
-const NAME = 'Stellhausen', KUERZEL = 'XSH';
+const NAME = 'Testhausen', KUERZEL = 'XTH';
 /** Gleis 2 ist das durchgehende Hauptgleis, Gleis 4 das Gütergleis mit Anschluss zum Sägewerk. */
 const GLEISE = [{ nr: 1, laenge: 420, v: 60, bahnsteig: true }, { nr: 2, laenge: 440, v: 100, bahnsteig: true }, { nr: 3, laenge: 400, v: 60, bahnsteig: true }, { nr: 4, laenge: 620, v: 40, bahnsteig: false }];
 /** Weichen eines Bahnhofskopfs von außen nach innen: Gleis 1 zweigt zuerst ab, dann 3 und 4 gemeinsam. */
