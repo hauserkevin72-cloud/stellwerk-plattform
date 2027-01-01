@@ -2,7 +2,9 @@ export type Richtung = 'ost' | 'west';
 export type Lage = 'plus' | 'minus';
 export type Punkt = [number, number];
 
-export interface AbschnittDaten { id: string; art: 'gleis' | 'strecke'; laenge: number; west: string | null; ost: string | null; bahnsteig?: boolean; bahnhof?: string }
+export interface AbschnittDaten { id: string; art: 'gleis' | 'strecke'; laenge: number; west: string | null; ost: string | null; bahnsteig?: boolean; bahnhof?: string; haltepunkt?: HaltepunktDaten }
+/** Haltepunkt auf freier Strecke. `meter` zählt vom westlichen Ende des Abschnitts. */
+export interface HaltepunktDaten { name: string; meter: number }
 /** Eine Weiche ist zugleich ihr eigener Freimeldeabschnitt. `spitze` nennt die Seite der Weichenspitze. */
 export interface WeichenDaten { id: string; laenge: number; spitze: Richtung; spitzeNach: string; plus: string; minus: string; laufzeit: number; bahnhof?: string }
 export interface SignalDaten { id: string; art: 'einfahr' | 'ausfahr' | 'sperr'; abschnitt: string; richtung: Richtung; sb?: string }
@@ -17,7 +19,18 @@ export interface FahrstrassenDaten {
 }
 /** Bahnübergang in Signalabhängigkeit (HP): das deckende Signal kommt erst bei geschlossenem Übergang in Fahrt. */
 export interface BahnuebergangDaten { id: string; name: string; abschnitt: string; schliesszeit: number; oeffnungszeit: number; hoechstzeit: number }
-export interface FahrplanEintrag { nr: string; gattung: string; von: string; nach: string; gleis: string; einbruch: number; abfahrt: number; laenge: number; achsen: number; vmax: number; halte?: { gleis: string; abfahrt: number }[] }
+/**
+ * `von` und `nach` nennen eine Strecke oder, wenn der Zug im Stellbereich beginnt oder endet, ein Gleis.
+ * Ein endender Zug fährt als Zug `wird` zurück. Bei einem Haltepunkt ist `gleis` der Streckenabschnitt und `halt` sein Name.
+ * `start`, `ziel`, `startzeit` und `zielzeit` gelten für den ganzen Zuglauf auf der Linie, alle Zeiten in Sekunden ab Mitternacht.
+ */
+export interface FahrplanEintrag {
+  nr: string; gattung: string; von: string; nach: string; gleis: string; einbruch: number; abfahrt: number; laenge: number; achsen: number; vmax: number;
+  halte?: { gleis: string; abfahrt: number; ankunft?: number; halt?: string }[]; durchfahrten?: { gleis: string; zeit: number }[];
+  linie?: string; start?: string; ziel?: string; startzeit?: number; zielzeit?: number; wird?: string;
+}
+/** Wahrer Lauf eines Zuges. `halte` folgt der Reihenfolge im Fahrplan. */
+export interface Zuglauf { halte: { an?: number; ab?: number; gleis?: string }[]; fertig?: boolean }
 export interface Ansicht {
   breite: number; hoehe: number;
   gleise: Record<string, Punkt[]>;
@@ -52,6 +65,8 @@ export interface Stellwerkspaket {
   abschnitte: AbschnittDaten[]; weichen: WeichenDaten[]; signale: SignalDaten[]; halttafeln: HalttafelDaten[];
   strecken: StreckenDaten[]; fahrstrassen: FahrstrassenDaten[]; dwegAufloesezeit: number;
   fahrplan: FahrplanEintrag[]; ansichten: { lupe: Ansicht; bereichsuebersicht: Ansicht } | { lupe: Lupenbild; lupen: Lupenbild[]; bereichsuebersicht: Lupenbild };
+  /** Uhrzeit, Datum und Züge folgen der echten Zeit in Deutschland. `fahrplan` ist dann ein gewöhnlicher Werktag, `fahrplanjahr` nennt die Züge je Datum. */
+  echtzeit?: boolean; fahrplanjahr?: { zuege: FahrplanEintrag[]; plaene: number[][]; kalender: Record<string, number> };
   bahnhoefe?: { id: string; name: string }[];
   bahnuebergaenge?: BahnuebergangDaten[]; quelle?: string; annahmen?: string[];
 }
@@ -66,7 +81,7 @@ export interface Bauartprofil {
 export interface AbschnittZustand { zaehler: number; letzteZaehlung: 'ein' | 'aus' | null; zaehlfehler: number }
 export interface WeichenZustand { lage: Lage | null; soll: Lage; rest: number; gesperrt: boolean; befahrsperre: boolean; aufgefahren: boolean; gestoert: boolean }
 export type Begriff = 'Halt' | 'Ks1' | 'Ks2' | 'Sh1' | 'Zs1' | 'Zs7';
-export interface SignalZustand { begriff: Begriff; vmax: number; gesperrt: boolean; sb: boolean; zsBis: number }
+export interface SignalZustand { begriff: Begriff; vmax: number; gesperrt: boolean; sb: boolean; zsBis: number; gestoert?: boolean }
 export interface FahrstrassenZustand {
   id: string; phase: 'lauf' | 'verschlossen' | 'festgelegt'; seit: number;
   befahren: boolean[]; aufgeloest: boolean[]; dweg: boolean; dwegSeit: number | null; streckeBefahren: boolean; signalVerbraucht: boolean;
@@ -76,14 +91,18 @@ export interface ZugZustand {
   nr: string; art: 'zug' | 'rangier'; richtung: Richtung; laenge: number; achsen: number; vmax: number; vzul: number; v: number;
   spur: string[]; pos: number; haltIn: string | null; haltBis: number; steht: boolean; plan: string | null; haltNr?: number;
 }
-export interface BahnuebergangZustand { zu: boolean; rest: number; hand: boolean; dauer: boolean; frei: boolean; autoAus: boolean; seit: number; zeit: boolean }
+export interface BahnuebergangZustand { zu: boolean; rest: number; hand: boolean; dauer: boolean; frei: boolean; autoAus: boolean; seit: number; zeit: boolean; gestoert?: boolean }
 export interface Meldung { nr: number; zeit: number; art: 'bedienung' | 'abgelehnt' | 'stoerung' | 'betrieb'; text: string; quittiert: boolean }
+/** Zufällige Störung oder Bauarbeit. `bis` und `rest` zählen in Takten. */
+export interface Ereignis { nr: number; art: 'weiche' | 'signal' | 'bue' | 'achszaehler' | 'bauarbeiten'; ort: 'weiche' | 'signal' | 'bue' | 'gleis' | 'strecke'; element: string; phase: 'offen' | 'anfahrt' | 'sperren' | 'arbeit' | 'fertig'; bis: number; rest: number; gefahr: boolean }
+export interface EreignisZustand { an: boolean; saat: number; naechstes: number; nr: number; liste: Ereignis[] }
 /** Reiner Datenzustand: kann jederzeit als JSON gespeichert und wieder geladen werden. */
 export interface Zustand {
   paket: string; version: string; takt: number;
   abschnitte: Record<string, AbschnittZustand>; weichen: Record<string, WeichenZustand>; signale: Record<string, SignalZustand>;
   strecken: Record<string, StreckenZustand>; fahrstrassen: FahrstrassenZustand[]; zuege: ZugZustand[]; offen: string[];
   meldungen: Meldung[]; meldungsNr: number; zaehlwerk: number;
-  lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>;
+  lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>; tag?: string;
+  ereignisse?: EreignisZustand;
 }
 export interface Antwort { ok: boolean; text: string }

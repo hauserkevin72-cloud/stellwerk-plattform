@@ -2,19 +2,43 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
+import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
+import { betriebstag, tagesplan, uebernimm } from '../kern/echtzeit.ts';
+import { zuglage } from '../kern/zuglage.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
-import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten } from '../kern/typen.ts';
+import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten, Zustand } from '../kern/typen.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 export const STELLWERKE = [{ id: 'rottenburg', name: 'Rottenburg (Neckar)', art: 'Bauart L90', text: 'Vier Bahnhöfe zwischen Tübingen und Horb: Kilchberg, Rottenburg, Bieringen und Eyach' }, { id: 'lindental', name: 'Lindental (Testbahnhof)', art: 'Bauart Siemens', text: 'Erfundener kleiner Bahnhof zum Üben' }];
 
+/** Bis zu so vielen Sekunden Rückstand holt das Spiel nach. Danach hat die Automatik den Dienst geführt. */
+const NACHHOLEN = 120;
+
 export class Spiel {
   wurzel: string; ordner: string; datei = ''; tempo = 1; pause = false; gefahren = 0; sekunden = 0; private rest = 0;
   paket!: Stellwerkspaket; profil!: Bauartprofil; kern!: Kern; platz!: Bedienplatz;
-  constructor(wurzel: string, ordner: string, id: string) { this.wurzel = wurzel; this.ordner = ordner; mkdirSync(ordner, { recursive: true }); this.oeffne(id); }
+  /** Nach einem Datumswechsel brauchen die Fenster den neuen Fahrplan. */
+  neuerTag = false; private jetzt: () => Date;
+  constructor(wurzel: string, ordner: string, id: string, jetzt = () => new Date()) { this.jetzt = jetzt; this.wurzel = wurzel; this.ordner = ordner; mkdirSync(ordner, { recursive: true }); this.oeffne(id); }
   oeffne(id: string) {
     this.paket = json(resolve(this.wurzel, `stellwerke/${id}.json`)); this.profil = json(resolve(this.wurzel, `profile/${this.paket.bauart}.json`)); this.datei = resolve(this.ordner, id + '.json');
-    this.kern = this.lade(); this.platz = new Bedienplatz(this.kern); this.tempo = 1; this.pause = false; this.rest = 0;
+    this.setze(this.paket.echtzeit ? this.ladeEchtzeit() : this.lade()); this.tempo = 1; this.pause = false; this.rest = 0;
+  }
+  private setze(k: Kern) { this.kern = k; this.paket = k.paket; this.platz = new Bedienplatz(k); }
+  private ladeEchtzeit(): Kern {
+    const { tag, zeit } = betriebstag(this.paket, this.jetzt()); let alt = null; try { if (existsSync(this.datei)) alt = json(this.datei); } catch (e) { console.error('Spielstand nicht geladen:', (e as Error).message); }
+    if (alt?.version === this.paket.version && alt.tag === tag) { const k = new Kern({ ...this.paket, fahrplan: tagesplan(this.paket, tag) }, this.profil, alt); if (Math.abs(zeit - k.zeit) <= NACHHOLEN) return k; }
+    return this.dienstbeginn(tag, zeit, alt);
+  }
+  /** Neuer Dienst: Der Schalter für Ereignisse bleibt, laufende Ereignisse enden. Solange die Automatik fährt, entstehen keine. */
+  private dienstbeginn(tag: string, zeit: number, alt: Zustand | null): Kern {
+    const k = uebernimm(this.paket, this.profil, tag, zeit); if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32)); return k;
+  }
+  /** Führt die Spieluhr der echten Uhr nach. */
+  private folgeUhr() {
+    const { tag, zeit } = betriebstag(this.paket, this.jetzt()), rest = zeit - this.kern.zeit;
+    if (tag !== this.kern.z.tag || Math.abs(rest) > NACHHOLEN) { this.neuerTag ||= tag !== this.kern.z.tag; const zw = this.kern.z.zaehlwerk; this.setze(this.dienstbeginn(tag, zeit, this.kern.z)); this.kern.z.zaehlwerk = zw; return 0; }
+    return Math.max(0, Math.round(rest * TAKTE_JE_SEKUNDE));
   }
   private lade(): Kern {
     if (!existsSync(this.datei)) return new Kern(this.paket, this.profil);
@@ -23,16 +47,18 @@ export class Spiel {
   }
   speichere() { writeFileSync(this.datei + '.neu', JSON.stringify(this.kern.z)); renameSync(this.datei + '.neu', this.datei); }
   laufe(sekunden: number) {
-    if (this.pause) return; this.sekunden += sekunden; this.rest += sekunden * this.tempo * TAKTE_JE_SEKUNDE;
+    if (this.paket.echtzeit) { this.sekunden += sekunden; this.rest = this.folgeUhr(); } else { if (this.pause) return; this.sekunden += sekunden; this.rest += sekunden * this.tempo * TAKTE_JE_SEKUNDE; }
     while (this.rest >= 1) { const vorher = this.kern.z.zuege; this.kern.takt(); this.rest--; if (this.kern.z.zuege !== vorher) this.gefahren += vorher.filter(z => !this.kern.z.zuege.includes(z)).length; }
   }
   handle(typ: string, w: unknown) {
-    const { platz, kern } = this;
+    const { platz, kern } = this; if (this.paket.echtzeit && (typ === 'tempo' || typ === 'pause')) return;
     switch (typ) {
       case 'eingabe': if (typeof w === 'string') platz.setze(w); break;
       case 'verarbeiten': platz.verarbeiten(); this.speichere(); break; case 'kf1': platz.kf1(); break; case 'kf2': platz.kf2(); this.speichere(); break;
       case 'ruecknehmen': platz.ruecknehmen(); break; case 'abbrechen': platz.abbrechen(); break; case 'quittieren': kern.quittieren(); break;
       case 'tempo': if (w === 1 || w === 2 || w === 4 || w === 8) this.tempo = w; break; case 'pause': this.pause = w === true; break;
+      case 'ereignisse': if (typeof w === 'boolean') { schalteEreignisse(kern, w, Math.floor(Math.random() * 2 ** 32)); this.speichere(); } break;
+      case 'entstoerer': if (typeof w === 'number') { rufeEntstoerer(kern, w); this.speichere(); } break;
     }
   }
   lage() {
@@ -42,17 +68,18 @@ export class Spiel {
       abschnitte: Object.fromEntries(Object.keys(kern.z.abschnitte).map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id), verschluss: kern.verschluss(id), befahrsperre: kern.befahrGesperrt(id), merk: kern.z.merkhinweise[id] ?? [] }])),
       weichen: kern.z.weichen, signale: kern.z.signale, strecken: kern.z.strecken,
       fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, strecke: kern.daten(f.id).strecke ?? null, art: kern.daten(f.id).art })),
-      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue,
+      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue, ereignisse: zeigeEreignisse(kern),
       zuege: [
         ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false, richtung: z.richtung })),
-        ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
+        ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && paket.strecken.some(t => t.id === x.von) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
       ],
       meldungen: kern.z.meldungen.slice(-60), zaehlwerk: kern.z.zaehlwerk,
+      zuglagen: Object.fromEntries(paket.fahrplan.map(p => [p.nr, zuglage(kern, p)] as const).filter(([, l]) => l[0] || l[1] > 0)),
       platz: { eingabe: platz.eingabe, kf: platz.kf, antwort: platz.antwort },
     });
   }
   aufbau() {
     const p = this.paket;
-    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: STELLWERKE });
+    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, echtzeit: p.echtzeit ?? false, tag: this.kern.z.tag ?? '', gleisorte: Object.fromEntries(p.abschnitte.filter(a => a.bahnhof).map(a => [a.id, p.bahnhoefe?.find(b => b.id === a.bahnhof)?.name ?? p.name])), bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: STELLWERKE });
   }
 }

@@ -7,6 +7,6 @@ w.on('open', () => sende('registrieren', { name: 'Pruefer', mail: 'pruefer@beisp
 w.on('message', m => {
   const l = JSON.parse(String(m)); if (l.typ === 'antwort' && !l.ok) ende(l.text, 1);
   if (l.nr === 1) sende('bestaetigen', { vorgang: l.vorgang, code: /\n(\d{6})\n/.exec(l.testmail.text)![1] }, 2);
-  if (l.nr === 2) { console.log('Konto bestätigt'); sende('spiel', 'rottenburg'); sende('eingabe', '2A.2N1'); sende('verarbeiten'); }
-  if (l.typ === 'lage' && l.signale['2A'].begriff === 'Ks2') ende('Fahrstraße 2A.2N1 festgelegt, Signal 2A zeigt Ks 2', 0);
+  if (l.nr === 2) { console.log('Konto bestätigt'); sende('spiel', 'lindental'); sende('eingabe', 'A.N1'); sende('verarbeiten'); }
+  if (l.typ === 'lage' && l.signale.A?.begriff === 'Ks2') ende('Fahrstraße A.N1 festgelegt, Signal A zeigt Ks 2', 0);
 });
