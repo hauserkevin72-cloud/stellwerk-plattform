@@ -38,6 +38,10 @@ Der Knopf „RIS“ öffnet die Reisendeninformation als eigenes Fenster, nachge
 
 Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 
+## Geräusche
+
+`oberflaeche/klaenge.ts` berechnet die Töne des Bedienplatzes. Echte Aufnahmen in `oberflaeche/toene/` haben Vorrang. `oberflaeche/ton.ts` entscheidet aus der Lage, wann ein Ton kommt. Für den Funk: `klingeln(an)` und `daempfe(an)` aus `ton.ts`.
+
 Gleisdaten von Rottenburg (`stellwerke/rottenburg.json`): © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://www.openstreetmap.org/copyright). Annahmen stehen dort im Feld `annahmen`.
 
 Fahrplan von Rottenburg (`werkzeuge/fahrplan-rottenburg.ts`): Kursbuch der Deutschen Bahn 2027, Tabelle 774, 13.12.2026 bis 11.12.2027, ohne kurzfristige Bauarbeiten. Rottenburg läuft in Echtzeit: Uhrzeit und Datum wie in Deutschland, ohne Zeitraffer und Pause. War niemand am Platz, hat die Automatik den Dienst geführt. Die Weiterverarbeitung braucht laut Kursbuch eine Genehmigung. Vor einer Veröffentlichung klären oder auf offene Daten umstellen.
