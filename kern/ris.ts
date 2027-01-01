@@ -47,15 +47,10 @@ export function risEingabe(k: Kern, w: Record<string, unknown>): Antwort {
   const f = r.fahrten[p.nr] ?? {}, halte = halteVon(p), ab = offenAb(k, p);
   const merke = (q: string, x: RisFahrt) => { for (const s of Object.keys(x) as (keyof RisFahrt)[]) if (x[s] === undefined) delete x[s]; if (x.halte && !Object.keys(x.halte).length) delete x.halte; if (Object.keys(x).length) r.fahrten[q] = x; else delete r.fahrten[q]; };
   const notiere = (q: string, was: string) => { r.protokoll = [...r.protokoll ?? [], { zug: q, zeit: k.zeit, text: was }].slice(-400); };
-  const sende = (an: string[], t: string) => {
-    const nr = ++r.nr, dienst = (p.startzeit ?? p.einbruch) - 600;
-    // Das Zugpersonal liest ab zehn Minuten vor der Abfahrt, die Transportleitung sofort.
-    const gelesen = an.map((e, i) => (e === 'tp' ? k.zeit : Math.max(k.zeit, dienst)) + 20 + (nr * 37 + i * 23) % 60);
-    r.nachrichten = [...r.nachrichten ?? [], { nr, zug: p.nr, zeit: k.zeit, an, text: t, gelesen }].slice(-200);
-  };
+  const sende = (an: string[], t: string) => { r.nachrichten = [...r.nachrichten ?? [], { nr: ++r.nr, zug: p.nr, zeit: k.zeit, an, text: t }].slice(-200); };
   const fertig = (was: string) => {
     merke(p.nr, f); notiere(p.nr, was); const intern = typeof w.intern === 'string' ? w.intern.replace(/\s+/g, ' ').trim().slice(0, INTERN_MAX) : '';
-    if (w.melden === true || intern) sende(Object.keys(EMPFAENGER), intern ? `${was}. ${intern}` : was); k.meldung('bedienung', `RIS: Zug ${p.nr}, ${was}`); return gut(`Zug ${p.nr}: ${was}`); };
+    if (intern) sende(Object.keys(EMPFAENGER), intern); k.meldung('bedienung', `RIS: Zug ${p.nr}, ${was}`); return gut(`Zug ${p.nr}: ${was}`); };
   const schluessel = (x: unknown, liste: Record<number, string>) => Array.isArray(x) ? [...new Set(x.map(Number))].filter(n => Object.hasOwn(liste, n)).slice(0, 8) : [];
   if (art === 'qualitaet') { const q = schluessel(w.schluessel, QUALITAET); f.qualitaet = q.length ? q : undefined; return fertig(q.length ? `Qualitätsabweichung: ${q.map(n => QUALITAET[n]).join(', ')}` : 'keine Qualitätsabweichung mehr'); }
   if (art === 'mitarbeiter') {
@@ -107,7 +102,7 @@ export interface RisZeile {
   nr: number; name: string; code: string; an?: number; ab?: number; istAn?: number; istAb?: number; spaetAn: number; spaetAb: number; von: 'ist' | 'auto' | 'hand' | '';
   gleis: string; gleisNeu?: string; gleise: string[]; grund?: number; ausfall: boolean; vorbei: boolean; fest: boolean; durch: boolean;
 }
-export interface RisFahrtbild { nr: string; linie: string; start: string; ziel: string; stand: '' | 'f' | 'x'; ausfall: boolean; spaet: number; grund?: number; qualitaet: number[]; halte: RisZeile[]; ist: RisIst[]; meldungen: RisMeldung[]; nachrichten: (Omit<RisNachricht, 'gelesen'> & { gelesen: (number | null)[] })[] }
+export interface RisFahrtbild { nr: string; linie: string; start: string; ziel: string; stand: '' | 'f' | 'x'; ausfall: boolean; spaet: number; grund?: number; qualitaet: number[]; halte: RisZeile[]; ist: RisIst[]; meldungen: RisMeldung[]; nachrichten: RisNachricht[] }
 export interface RisBild { fahrten: RisFahrtbild[]; stoerungen: RisStoerung[]; haltestellen: { name: string; code: string }[]; tag: string }
 
 /** Kürzester Aufenthalt und kürzeste Wende in Sekunden, mit denen die Prognose rechnet. So fahren die Züge auch in der Simulation. */
@@ -169,7 +164,7 @@ export function risBild(k: Kern): RisBild {
     for (const z of zeilen) { if (z.fest) { const i = zeilen.indexOf(z), g = zeilen.slice(0, i).findLast(x => x.nr >= 0)?.grund; if (g) z.grund = g; } if (!z.grund && allgemein && !z.vorbei && (z.ausfall || z.spaetAn > 0 || z.spaetAb > 0)) z.grund = allgemein; }
     const grund = (zeilen.find(z => !z.vorbei && z.grund) ?? zeilen.findLast(z => z.grund))?.grund, stand = ohne || (l?.fertig && (!sz || ende.istAn !== undefined)) || (aus && p.einbruch + 3600 < jetzt) ? 'x' : ist.length ? 'f' : '';
     const e = { ende: schluss, bild: { nr: p.nr, linie: p.linie ?? p.gattung, start: p.start ?? sa?.nachbar ?? ort(k, p.von), ziel: p.ziel ?? sz?.nachbar ?? ort(k, p.nach), stand, ausfall: aus, spaet, ...(grund ? { grund } : {}), qualitaet: f.qualitaet ?? [], halte: zeilen, ist: ist.map(({ sek, ...x }) => ({ ...x, zeit: Math.floor(x.zeit), spaet: minuten(sek) })).reverse(),
-      meldungen: (r?.protokoll ?? []).filter(m => m.zug === p.nr).reverse(), nachrichten: (r?.nachrichten ?? []).filter(m => m.zug === p.nr).map(m => ({ ...m, gelesen: m.gelesen.map(x => x <= jetzt ? x : null) })).reverse() } satisfies RisFahrtbild };
+      meldungen: (r?.protokoll ?? []).filter(m => m.zug === p.nr).reverse(), nachrichten: (r?.nachrichten ?? []).filter(m => m.zug === p.nr).reverse() } satisfies RisFahrtbild };
     fertig.set(p.nr, e); return e;
   };
   return { fahrten: k.paket.fahrplan.map(p => rechne(p).bild), stoerungen: r?.stoerungen ?? [], haltestellen: [...haltestellen].map(name => ({ name, code: kuerzel(k, name) })), tag: k.z.tag ?? '' };

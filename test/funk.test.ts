@@ -117,6 +117,21 @@ test('Wer den Zug annimmt, gibt die Erlaubnis: Tübingen und Horb', () => {
   }
 });
 
+test('Häufige Hörfehler der Erkennung: ja, Ende, angeklebter Ort, zwo am Ende der Zugnummer', () => {
+  assert.equal(hoere('Yeah.').text, 'ja'); assert.equal(hoere('And uh').text, 'ende'); assert.deepEqual(hoere('Zug 32503Each voraussichtlich ab 2.5.').zahlen, ['32503', '25']); for (const t of ['Zug 385 zu Jahr', 'Zug 385 Zoja.', 'Zug 3852a']) assert.deepEqual(hoere(t).zahlen, ['3852']); assert.match(hoere('Zug 3852a').text, / ja$/);
+});
+
+test('Nach der Antwort ruft ein wartender Zug erst nach einer Pause wieder an', () => {
+  const { k, f, bis, laufe } = neu([G('22801', { einbruch: 21610 })]); k.z.strecken['1TT']!.erlaubnis = 'nachbar';
+  for (let i = 0; i < 3; i++) { bis(() => f.z.anrufe.some(a => a.anliegen.typ === 'halt'), 700); f.annehmen(f.z.anrufe.find(a => a.anliegen.typ === 'halt')!.nr); f.sage('Hier ist Fahrdienstleiter Rottenburg'); f.sage('Ende'); f.auflegen(); laufe(280); assert.ok(!f.z.anrufe.some(a => a.anliegen.typ === 'halt'), `Anruf ${i + 1}`); }
+});
+
+test('Der ausfahrende Zug steht seiner Annahme nicht im Weg', () => {
+  const { k, f, ruf, letztes } = neu([G('2358', { von: '5TH', nach: '1TT', gleis: '102', halte: [] })]); steht(k, '102', { nr: '2358', laenge: 55 }); const ab = k.paket.strecken.find(s => s.id === '1TT')!.abschnitt;
+  ruf('1TT', 'stelle'); k.z.zuege[0]!.spur = [ab]; k.z.abschnitte[ab]!.zaehler = 8; f.sage('Wird Zug 2358 angenommen?'); assert.equal(letztes(), 'Zug 2358 ja.');
+  f.z.zugmeldungen = {}; k.z.zuege[0]!.nr = '9'; f.sage('Wird Zug 2358 angenommen?'); assert.match(letztes(), /noch besetzt/);
+});
+
 test('Nachbar bietet an: annehmen, Abmeldung wiederholen, ablehnen, jetzt ja', () => {
   const { k, f, letztes, bis, ruf } = neu([G('22801', { einbruch: 21720 })]); k.z.strecken['1TT']!.erlaubnis = 'eigen'; bis(() => f.z.anrufe.length, 30); f.annehmen(); f.sage('Hier ist Fahrdienstleiter Rottenburg'); assert.match(letztes(), /Zugmeldung\. Wird Zug 22801 angenommen\?$/);
   f.sage('Nein, warten'); assert.match(letztes(), /wiederhole: Nein warten/); f.auflegen(); assert.deepEqual(k.z.zurueck, ['22801']); ruf('1TT', 'stelle'); f.sage('Zugmeldung, jetzt Zug 22801 ja'); assert.equal(letztes(), 'Zug 22801 Tübingen voraussichtlich ab 02.');
