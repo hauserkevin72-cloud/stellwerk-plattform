@@ -11,7 +11,8 @@ Keine Verbindung zur Deutschen Bahn oder zu Stellwerksherstellern.
 | `werkzeuge/` | Erzeugt Rottenburg (Neckar) und den erfundenen Testbahnhof Lindental |
 | `server/` | Konten und Rollen, führt den Kern aus, prüft jeden Befehl, speichert den Spielstand |
 | `oberflaeche/` | Gleisbild und Bedienfenster |
-| `betrieb/` | Kontodienst auf einem Server einrichten |
+| `base44/` | Datentabellen und Regeln der Konten bei Base44 |
+| `betrieb/` | Eigenen Kontodienst auf einem Server einrichten |
 | `huelle/` | Programm für Windows, Mac und Linux (Tauri) |
 | `test/` | Automatische Regeltests |
 
@@ -30,11 +31,18 @@ In der oberen Leiste schaltbar, zu Beginn aus (`kern/ereignisse.ts`). Der Modus 
 Ohne Konto gibt es kein Spiel. Rollen, Freischaltungen und Preise vergibt der Administrator im Hauptmenü unter „Verwaltung“. Es gibt zwei Betriebsarten:
 
 - **Testbetrieb:** Die Konten liegen in `konten.sqlite` auf diesem Rechner, der 6-stellige Code wird angezeigt statt verschickt.
-- **Zentral:** Der Kontodienst (`server/kontodienst.ts`) läuft auf einem Server, ein Konto gilt auf jedem Rechner. Codes gehen per Mail hinaus, dazu kommt die Anmeldung über Google, Discord oder Microsoft im Browser. Wer angemeldet bleibt, kann 14 Tage ohne Internet spielen. Spielstände bleiben auf dem Rechner. Einrichtung: [betrieb/LIESMICH.md](betrieb/LIESMICH.md).
+- **Zentral:** Ein Konto gilt auf jedem Rechner, Codes kommen per Mail, dazu gibt es die Anmeldung über Google und andere im Browser. Wer angemeldet bleibt, kann 14 Tage ohne Internet spielen. Spielstände bleiben auf dem Rechner.
 
-Zentral läuft das Programm, sobald `dienst.json` mit der Adresse des Dienstes im Hauptordner liegt. Beide Arten benutzen dieselbe Kontoverwaltung (`server/konten.ts`, `server/quelle.ts`). Zugangsdaten gehören nur auf den Server, nie in das Programm oder in dieses Repository.
+Zentral läuft das Programm, sobald `dienst.json` im Hauptordner liegt. Sie enthält kein Geheimnis und wählt einen von zwei Wegen:
 
-Grenzen: Gekauft werden kann noch nichts. Beide Stellwerke liegen im Programm. Ein Stellwerk, das Geld kostet, darf später nicht mitgeliefert werden, sondern muss nach der Prüfung des Kontos vom Dienst geladen werden. Discord, Google und Microsoft sind nur mit nachgestellten Antworten geprüft, noch nicht mit echten Schlüsseln.
+| Weg | `dienst.json` | Einrichtung |
+| --- | --- | --- |
+| Base44, kostenlos zum Start (`server/base44.ts`) | `{ "base44": { "app": "KENNUNG", "adresse": "https://NAME.base44.app", "anbieter": ["Google"] } }` | [base44/EINRICHTEN.md](base44/EINRICHTEN.md) |
+| Eigener Server (`server/kontodienst.ts`, im Programm `server/fern.ts`) | `{ "adresse": "https://konto.DOMAIN" }` | [betrieb/LIESMICH.md](betrieb/LIESMICH.md) |
+
+Bei Base44 entscheiden allein die Regeln in `base44/entities`, was jemand lesen und ändern darf. Dort lässt sich nicht prüfen, ob ein Benutzername schon vergeben ist, Moderatoren haben noch keine eigenen Rechte, und weitere Administratoren ernennt man in Base44. Zugangsdaten gehören nur auf den Server, nie in das Programm oder in dieses Repository.
+
+Grenzen: Gekauft werden kann noch nichts. Beide Stellwerke liegen im Programm. Ein Stellwerk, das Geld kostet, darf später nicht mitgeliefert werden, sondern muss nach der Prüfung des Kontos vom Dienst geladen werden. Base44 und die fremden Anmeldungen sind nur gegen Nachbauten geprüft, noch nicht mit der echten App.
 
 ## Funk und Telefon
 

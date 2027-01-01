@@ -7,13 +7,16 @@ export type W = Record<string, unknown>;
 export type Antwort = W & { ok: boolean; text: string; sitzung?: string; konto?: Konto; abgemeldet?: boolean; geloescht?: boolean };
 export interface Nutzung { stellwerk: string; sekunden: number; zuege: number; zuletzt: number }
 export interface Ich { konto: Konto; nutzung: Nutzung[]; stellwerke: (Katalogeintrag & { frei: boolean; cent: number; meins: boolean })[]; offline?: boolean }
-export interface Stand { art: 'test' | 'mail' | 'zentral'; anbieter: string[] }
+export interface Stand { art: 'test' | 'mail' | 'zentral' | 'base44'; anbieter: string[] }
 export interface Quelle {
   stand: Stand;
   frage(typ: string, w: W, sitzung: string, ip: string): Promise<Antwort>;
   /** Aktueller Stand zur Sitzung, `null` wenn sie nicht mehr gilt, `undefined` wenn nichts Neues bekannt ist. */
   pruefe(sitzung: string): Promise<Ich | null | undefined>;
   zaehle(k: Konto, sitzung: string, stellwerk: string, sekunden: number, zuege: number): void;
+  /** Anmeldung im Browser über Google und andere. `zustand` und `port` führen auf diesen Rechner zurück. */
+  anbieterBeginn?(anbieter: string, zustand: string, port: number): Promise<Antwort & { url?: string; geheim?: string }>;
+  anbieterAbschluss?(rueck: URLSearchParams, geheim: string, w: W, sitzung: string): Promise<Antwort>;
   ende(): Promise<void>;
 }
 export const KONTOFRAGEN = new Set(['registrieren', 'bestaetigen', 'erneut', 'anmelden', 'vergessen', 'neuesPasswort', 'sitzung', 'benutzername', 'anbieterTrennen', 'ich', 'abmelden', 'ueberallAbmelden', 'passwortAendern', 'kontoLoeschen', 'meineDaten', 'nutzer', 'rolle', 'sperren', 'angebot', 'freischalten']);

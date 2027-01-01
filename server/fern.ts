@@ -54,6 +54,8 @@ export class Fern implements Quelle {
     return !a.ok ? a : url.startsWith('https://') || url.startsWith('http://127.0.0.1:') ? { ...a, url, geheim } : nein('Das hat nicht geklappt.');
   }
 
+  anbieterAbschluss(rueck: URLSearchParams, geheim: string, w: W, sitzung: string): Promise<Antwort> { const code = rueck.get('code'); return code ? this.frage('anbieterAbschluss', { ...w, code, geheim }, w.verbinden ? sitzung : '') : Promise.resolve(nein('Die Anmeldung wurde abgebrochen.')); }
+
   zaehle(k: Konto, sitzung: string, stellwerk: string, sekunden: number, zuege: number) {
     this.sitzungen.set(String(k.id), sitzung); const o = (this.offen[String(k.id)] ??= {}), n = (o[stellwerk] ??= { sekunden: 0, zuege: 0 }); n.sekunden += sekunden; n.zuege += zuege;
     writeFileSync(this.offenDatei, JSON.stringify(this.offen)); if (this.jetzt() - this.gebucht > MIN) { this.gebucht = this.jetzt(); void this.buche(); }

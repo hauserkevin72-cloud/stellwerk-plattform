@@ -5,7 +5,8 @@ import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from 'nod
 export type Rolle = 'administrator' | 'entwickler' | 'moderator' | 'benutzer';
 export const ROLLEN: Rolle[] = ['administrator', 'entwickler', 'moderator', 'benutzer'];
 export interface Mail { an: string; betreff: string; text: string }
-export type KontoId = number;
+/** Eigene Konten haben eine Nummer, Konten bei Base44 eine Kennung. */
+export type KontoId = number | string;
 export interface Angebot { stellwerk: string; frei: boolean; cent: number }
 export interface Konto { id: KontoId; name: string; mail: string; rolle: Rolle; haupt: boolean; gesperrt: boolean; seit: number; passwort: boolean; anbieter: string[] }
 /** Was ein fremder Anbieter über die Person sagt. `sicher`: Der Anbieter verwaltet das Postfach selbst, die Adresse gehört also wirklich ihr. */

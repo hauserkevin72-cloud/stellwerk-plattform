@@ -10,7 +10,7 @@ export const BEDINGUNGEN = [
 export const datenschutz = (art: Stand['art']) => [
   'Entwurf, noch nicht rechtlich geprüft.',
   'Gespeichert werden Benutzername, E-Mail-Adresse, ein Prüfwert deines Passworts, Rolle, freigeschaltete Stellwerke, Spielzeit und gefahrene Züge. Spielstände bleiben auf deinem Rechner.',
-  art === 'zentral' ? 'Das Konto liegt auf unserem Server. Deine Internetadresse wird nur als Prüfwert und höchstens einen Tag gespeichert, um Angriffe abzuwehren. Codes verschicken wir per E-Mail. Verbindest du Google, Discord oder Microsoft, speichern wir die Kennung, die uns der Anbieter dafür nennt.' : 'Im Testbetrieb bleibt alles auf diesem Rechner.',
+  art === 'base44' ? 'Das Konto liegt bei Base44, einem Unternehmen von Wix. Base44 speichert die Daten in den USA und verschickt die Codes. Meldest du dich über einen Anbieter wie Google an, übermittelt er deine E-Mail-Adresse und deinen Namen.' : art === 'zentral' ? 'Das Konto liegt auf unserem Server. Deine Internetadresse wird nur als Prüfwert und höchstens einen Tag gespeichert, um Angriffe abzuwehren. Codes verschicken wir per E-Mail. Verbindest du Google, Discord oder Microsoft, speichern wir die Kennung, die uns der Anbieter dafür nennt.' : 'Im Testbetrieb bleibt alles auf diesem Rechner.',
   'Was du ins Mikrofon sprichst, wird nur auf deinem Rechner verarbeitet und nicht gespeichert.',
   'Du kannst deine Daten in den Einstellungen ansehen und dein Konto dort löschen. In Sicherungen verschwinden sie nach 14 Tagen. Eine Beschwerde ist bei jeder Datenschutzaufsicht möglich.',
 ];
