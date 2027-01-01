@@ -10,6 +10,8 @@ export class GleisbildL90 {
   private c = this.canvas.getContext('2d')!; private m = 1; private dx = 0; private dy = 0;
   private a: Lupenbild; private auf: Aufbau; private f: Record<string, string>; private lupe: boolean; private trenner: string[];
   constructor(a: Lupenbild, auf: Aufbau, profil: Bauartprofil, lupe: boolean) { this.a = a; this.auf = auf; this.f = profil.farben; this.lupe = lupe; this.trenner = [profil.trennerZug, profil.trennerRangier]; }
+  /** Blickrichtung im Bild: 1 nach rechts, -1 nach links. */
+  private v(r: Richtung) { return r === (this.a.rechts ?? 'ost') ? 1 : -1; }
 
   private linie(p: Punkt[], farbe: string, breite: number, strich: number[] = []) { const c = this.c; c.strokeStyle = farbe; c.lineWidth = breite; c.setLineDash(strich); c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.setLineDash([]); }
   private flaeche(p: Punkt[], farbe: string) { const c = this.c; c.fillStyle = farbe; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill(); }
@@ -34,7 +36,7 @@ export class GleisbildL90 {
       const id = g.id ?? k, x = l.abschnitte[id]!, farbe = this.farbe(id, l), d = this.stark(id, l);
       if (x.befahrsperre) for (const v of [-1.4, 1.4]) this.linie(g.weg.map(([px, py]) => [px, py + v] as Punkt), farbe, 0.9); else this.linie(g.weg, farbe, d);
       // Verschlussmelder: kurzer Strich neben dem Achszähler, in Grundstellung weiß.
-      if (this.lupe && g.melder !== undefined) { const y = g.weg[0]![1], v = g.melder === g.weg[0]![0] ? 1 : -1, s = g.melder; this.feld(Math.min(s, s + 9 * v), y - 2, 9, 4, f.grund!); this.linie([[s, y], [s + 7 * v, y]], x.belegt ? f.besetzt! : x.verschluss.art ? f[x.verschluss.art]! : f.weiss!, d); }
+      if (this.lupe && g.melder !== undefined) { const y = g.weg[0]![1], s = g.melder, v = s - g.weg[0]![0] < g.weg.at(-1)![0] - s ? 1 : -1; this.feld(Math.min(s, s + 9 * v), y - 2, 9, 4, f.grund!); this.linie([[s, y], [s + 7 * v, y]], x.belegt ? f.besetzt! : x.verschluss.art ? f[x.verschluss.art]! : f.weiss!, d); }
     }
     for (const [id, p] of Object.entries(a.weichen)) {
       const z = l.weichen[id]!, x = l.abschnitte[id]!, farbe = this.farbe(id, l), d = this.stark(id, l), lang = Math.hypot(p.knoten[0] - p.spitze[0], p.knoten[1] - p.spitze[1]);
@@ -61,10 +63,15 @@ export class GleisbildL90 {
     for (const [id, z] of Object.entries(a.ziele)) this.ziel(id, z, l, blink);
     for (const s of this.auf.signale) if (a.signale[s.id]) this.signal(s.id, s.richtung, l, blink);
     if (this.lupe) for (const v of a.vorsignale) {
-      const s = v.richtung === 'ost' ? 1 : -1, x = v.ort[0], y = v.ort[1] + (s > 0 ? 10 : -12), farbe = l.signale[v.signal]!.begriff.startsWith('Ks') ? f.fahrt! : f.warnung!;
+      const s = this.v(v.richtung), x = v.ort[0], y = v.ort[1] + (s > 0 ? 10 : -12), farbe = l.signale[v.signal]!.begriff.startsWith('Ks') ? f.fahrt! : f.warnung!;
       this.fuss(x - 10 * s, y, farbe); this.linie([[x - 10 * s, y], [x - 4 * s, y]], farbe, 1.5); this.feld(Math.min(x - 5 * s, x), y - 3, 5, 6, farbe);
     }
 
+    if (a.oertlich) {
+      for (const p of a.oertlich.gleise) this.linie(p, f.weiss!, 0.9);
+      for (const [x, y] of a.oertlich.prellboecke) this.linie([[x, y - 2.6], [x, y + 2.6]], f.weiss!, 1.3);
+      if (this.lupe) for (const w of a.oertlich.weichen) this.text(w.name, w.ort, f.weiss!, 5.6);
+    }
     // Gleisnummern stehen im Gleis, eine Zugnummer verdrängt sie.
     for (const [k, g] of Object.entries(a.gleise)) {
       const id = g.id ?? k; if (!g.nummer) continue;
@@ -73,8 +80,8 @@ export class GleisbildL90 {
       this.feld(g.nummer[0] - b / 2, g.nummer[1] - 4, b, 8, f.grund!); this.text(t, g.nummer, z ? (z.halt ? f.besetzt! : f.frei!) : f.weiss!, 7.8);
       const m = l.abschnitte[id]!.merk; if (m.length) this.text(m.join(' '), [g.nummer[0] + b / 2 + 14, g.nummer[1] - 7], f.halt!, 7.6, 'center', true);
     }
-    for (const t of a.texte) this.text(t.text, t.ort, f.weiss!, 5.6, 'left');
-    for (const b of a.fremde) { const [x, y] = b.ort; this.feld(x - 2.6, y - 5, 5.2, 10, f.grund!); this.c.strokeStyle = f.weiss!; this.c.lineWidth = 0.8; this.c.strokeRect(x - 2.2, y - 5, 4.4, 10); if (this.lupe) this.text(b.name, [x, y - 8.5], f.weiss!, 5); }
+    for (const t of a.texte) this.text(t.text, t.ort, f.weiss!, 5.6, t.rechtsbuendig ? 'right' : 'left');
+    for (const b of a.fremde) { const [x, y] = b.ort; this.feld(x - 2.6, y - 5, 5.2, 10, f.grund!); this.c.strokeStyle = f.weiss!; this.c.lineWidth = 0.8; this.c.strokeRect(x - 2.2, y - 5, 4.4, 10); if (this.lupe) this.text(b.name, [x, y + (this.v('ost') < 0 && x > a.breite / 2 ? 8.5 : -8.5)], f.weiss!, 5); }
     for (const t of a.titel) { const g = this.lupe ? 10 : 7, tb = this.breite(t.text, g, this.lupe) + g * 1.4; this.c.strokeStyle = f.weiss!; this.c.lineWidth = 0.9; this.c.strokeRect(t.ort[0] - tb / 2, t.ort[1] - g * 0.75, tb, g * 1.5); this.text(t.text, t.ort, f.weiss!, g, 'center', this.lupe); }
   }
 
@@ -93,7 +100,7 @@ export class GleisbildL90 {
   private melder(p: Punkt | undefined, art: 'fuem' | 'zfm', an: boolean) { if (!p) return; this.feld(p[0] - 3.6, p[1] - 2, 7.2, 4, this.f.grund!); const farbe = an ? this.f.zug! : this.f.aus!; if (art === 'fuem') this.feld(p[0] - 2.3, p[1] - 2.3, 4.6, 4.6, farbe); else this.kreis(p, 2.3, farbe); }
 
   private signal(id: string, richtung: Richtung, l: Lage, blink: boolean) {
-    const f = this.f, s = this.a.signale[id]!, z = l.signale[id]!, v = richtung === 'ost' ? 1 : -1, x = s.ort[0], sh = z.begriff === 'Sh1';
+    const f = this.f, s = this.a.signale[id]!, z = l.signale[id]!, v = this.v(richtung), x = s.ort[0], sh = z.begriff === 'Sh1';
     const farbe = z.begriff === 'Ks1' ? f.fahrt! : z.begriff === 'Ks2' ? f.warnung! : f.halt!;
     const start = l.fahrstrassen.find(q => q.start === id && q.art === 'zug' && q.phase !== 'lauf' && !q.signalVerbraucht), ziel = l.fahrstrassen.find(q => q.ziel === id && q.art === 'zug' && q.phase === 'festgelegt');
     if (!this.lupe) {
@@ -117,7 +124,7 @@ export class GleisbildL90 {
   }
 
   private ziel(id: string, z: Lupenbild['ziele'][string], l: Lage, blink: boolean) {
-    const f = this.f, v = z.richtung === 'ost' ? 1 : -1, x = z.ort[0], y = z.ort[1] + (v > 0 ? 10 : -12), st = this.auf.strecken.find(s => s.id === id);
+    const f = this.f, v = this.v(z.richtung), x = z.ort[0], y = z.ort[1] + (v > 0 ? 10 : -12), st = this.auf.strecken.find(s => s.id === id);
     if (st && z.erlaubnis) {
       // Erlaubnismelder: Pfeil im Streckengleis, rot sobald der Block nicht in Grundstellung ist.
       const q = l.strecken[id]!, g = st.gegen, aus = q.erlaubnis === 'eigen' ? v : -v, [ex, ey] = z.erlaubnis, rot = q.vorgeblockt || l.abschnitte[st.abschnitt]!.belegt || l.fahrstrassen.some(k => k.strecke === id || (!!g && k.strecke === g));
@@ -154,7 +161,7 @@ export class GleisbildL90 {
       const wege: Punkt[][] = g ? [g.weg] : w ? [[w.spitze, w.knoten, ...w[this.schenkel(id, fs.fahrweg)]]] : [];
       for (const p of wege) { this.linie(p, gruen, 7); this.linie(p, this.f.grund!, 5.6); }
     }
-    for (const id of [start, ziel]) { const s = id ? this.a.signale[id] : undefined, z = id ? this.a.ziele[id] : undefined, o = s?.ort ?? z?.ort; if (!o) continue; const r = s ? this.auf.signale.find(q => q.id === id)!.richtung : z!.richtung, v = r === 'ost' ? 1 : -1, y = o[1] + (v > 0 ? 9.5 : -11.5); this.c.strokeStyle = gruen; this.c.lineWidth = 0.8; this.c.strokeRect(s ? Math.min(o[0] + 1.5 * v, o[0] - 18.6 * v) : z!.art === 'zug' ? o[0] - 7 : Math.min(o[0] + 10 * v, o[0] + 21 * v), y - 5.5, s ? 20.1 : z!.art === 'zug' ? 14 : 11, 11); }
+    for (const id of [start, ziel]) { const s = id ? this.a.signale[id] : undefined, z = id ? this.a.ziele[id] : undefined, o = s?.ort ?? z?.ort; if (!o) continue; const r = s ? this.auf.signale.find(q => q.id === id)!.richtung : z!.richtung, v = this.v(r), y = o[1] + (v > 0 ? 9.5 : -11.5); this.c.strokeStyle = gruen; this.c.lineWidth = 0.8; this.c.strokeRect(s ? Math.min(o[0] + 1.5 * v, o[0] - 18.6 * v) : z!.art === 'zug' ? o[0] - 7 : Math.min(o[0] + 10 * v, o[0] + 21 * v), y - 5.5, s ? 20.1 : z!.art === 'zug' ? 14 : 11, 11); }
   }
   private schenkel(id: string, weg: string[]): 'plus' | 'minus' {
     const w = this.a.weichen[id]!, ende = (p: Punkt) => weg.some(q => q !== id && (this.a.gleise[q]?.weg.some(k => k[0] === p[0] && k[1] === p[1]) || (this.a.weichen[q] && this.a.weichen[q]!.spitze[0] === p[0] && this.a.weichen[q]!.spitze[1] === p[1])));
@@ -164,8 +171,8 @@ export class GleisbildL90 {
   treffer(px: number, py: number): Treffer | null {
     const x = (px - this.dx) / this.m, y = (py - this.dy) / this.m; let best: Treffer | null = null, d = 11;
     const pruefe = (qx: number, qy: number, t: Treffer) => { const e = Math.hypot((qx - x) * 0.8, qy - y); if (e < d) { d = e; best = t; } };
-    for (const s of this.auf.signale) { const g = this.a.signale[s.id]; if (!g) continue; const v = s.richtung === 'ost' ? 1 : -1, sy = this.lupe ? g.ort[1] + (v > 0 ? 9.5 : -11.5) : g.ort[1]; for (const q of this.lupe ? [4, 12, 20] : [2]) pruefe(g.ort[0] - q * v, sy, { art: 'signal', id: s.id, unten: g.form === 'sperr' || (g.form === 'lang' && y > sy + 0.6) }); }
-    for (const [id, z] of Object.entries(this.a.ziele)) { const v = z.richtung === 'ost' ? 1 : -1, zy = this.lupe ? z.ort[1] + (v > 0 ? 10 : -12) : z.ort[1]; for (const q of z.art === 'zug' ? (this.lupe ? [-14, -5, 2] : [5]) : [0, 14]) pruefe(z.ort[0] + q * v, zy, { art: 'ziel', id, unten: false }); }
+    for (const s of this.auf.signale) { const g = this.a.signale[s.id]; if (!g) continue; const v = this.v(s.richtung), sy = this.lupe ? g.ort[1] + (v > 0 ? 9.5 : -11.5) : g.ort[1]; for (const q of this.lupe ? [4, 12, 20] : [2]) pruefe(g.ort[0] - q * v, sy, { art: 'signal', id: s.id, unten: g.form === 'sperr' || (g.form === 'lang' && y > sy + 0.6) }); }
+    for (const [id, z] of Object.entries(this.a.ziele)) { const v = this.v(z.richtung), zy = this.lupe ? z.ort[1] + (v > 0 ? 10 : -12) : z.ort[1]; for (const q of z.art === 'zug' ? (this.lupe ? [-14, -5, 2] : [5]) : [0, 14]) pruefe(z.ort[0] + q * v, zy, { art: 'ziel', id, unten: false }); }
     for (const [id, w] of Object.entries(this.a.weichen)) { pruefe(w.knoten[0], w.knoten[1], { art: 'weiche', id, unten: false }); pruefe(w.name[0], w.name[1], { art: 'weiche', id, unten: false }); }
     for (const [id, b] of Object.entries(this.a.bahnuebergaenge)) for (const q of [b.oben - 5, b.oben + 4, b.unten - 4]) pruefe(b.ort[0], q, { art: 'bue', id, unten: false });
     for (const q of this.a.titel) if (Math.abs(x - q.ort[0]) < (this.lupe ? 60 : 38) && Math.abs(y - q.ort[1]) < 8) return { art: 'bahnhof', id: q.bahnhof, unten: false };

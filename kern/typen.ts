@@ -30,7 +30,9 @@ export interface Ansicht {
 /** Lupenbild der Bauart L90. Einheiten entsprechen Bildpunkten einer 500 breiten Lupe. */
 export interface Lupenbild {
   zeichen: 'l90'; breite: number; hoehe: number;
-  titel: { bahnhof: string; text: string; ort: Punkt }[]; name: string; texte: { text: string; ort: Punkt }[]; bahnsteige: { ort: Punkt; breite: number }[];
+  /** Himmelsrichtung, die im Bild rechts liegt. Ohne Angabe Osten. */
+  rechts?: Richtung;
+  titel: { bahnhof: string; text: string; ort: Punkt }[]; name: string; texte: { text: string; ort: Punkt; rechtsbuendig?: boolean }[]; bahnsteige: { ort: Punkt; breite: number }[];
   /** `melder`: Ort des Verschlussmelders, `nummer`: Ort der Gleisnummer im Gleis. */
   gleise: Record<string, { id?: string; weg: Punkt[]; nummer?: Punkt; melder?: number; bezeichnung?: string }>;
   /** Weg von der Spitze bis zum Knoten, danach beide Schenkel. */
@@ -42,6 +44,8 @@ export interface Lupenbild {
   bahnuebergaenge: Record<string, { ort: Punkt; oben: number; unten: number }>;
   /** Übergänge ohne Überwachung im Stellwerk, nur zur Orientierung. */
   fremde: { ort: Punkt; name: string }[];
+  /** Ortsgestellte Gleise und Weichen: nicht überwacht, nur gezeichnet. */
+  oertlich?: { gleise: Punkt[][]; prellboecke: Punkt[]; weichen: { ort: Punkt; name: string }[] };
 }
 export interface Stellwerkspaket {
   format: 1; id: string; name: string; version: string; bauart: string; bezirk: string; beginn: number;

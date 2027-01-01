@@ -40,10 +40,10 @@ function formular(felder: Feld[], knopf: string, tu: (w: Record<string, string>)
 function strecke() {
   const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 640 150'); s.setAttribute('aria-hidden', 'true');
   const t = (n: string, a: Record<string, string | number>, text = '') => { const e = document.createElementNS(ns, n); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); e.textContent = text; s.append(e); };
-  t('path', { d: 'M0 60H640', class: 'gleis' }); t('path', { d: 'M300 60H452', class: 'weg' });
-  [['Eyach', 70], ['Bieringen', 220], ['Rottenburg', 375], ['Kilchberg', 545]].forEach(([n, x], i) => {
-    const m = Number(x); t('path', { d: `M${m - 48} 60l12 28h72l12 -28`, class: 'gleis' }); if (i === 2) t('path', { d: `M${m - 36} 88l12 28h48l12 -28`, class: 'gleis' });
-    t('path', { d: `M${m - 56} 60l-9 -6v12zM${m + 56} 60l9 -6v12z`, class: i === 2 ? 'fahrt' : 'halt' }); t('text', { x: m, y: 34 }, String(n));
+  t('path', { d: 'M0 60H640', class: 'gleis' }); t('path', { d: 'M190 60H342', class: 'weg' });
+  [['Kilchberg', 95], ['Rottenburg', 265], ['Bieringen', 420], ['Eyach', 570]].forEach(([n, x], i) => {
+    const m = Number(x); t('path', { d: `M${m - 48} 60l12 28h72l12 -28`, class: 'gleis' }); if (i === 1) t('path', { d: `M${m - 36} 88l12 28h48l12 -28`, class: 'gleis' });
+    t('path', { d: `M${m - 56} 60l-9 -6v12zM${m + 56} 60l9 -6v12z`, class: i === 1 ? 'fahrt' : 'halt' }); t('text', { x: m, y: 34 }, String(n));
   });
   return s as unknown as HTMLElement;
 }
