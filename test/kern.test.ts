@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Kern } from '../kern/kern.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
+import { fahreBis } from '../kern/automatik.ts';
 import { pruefePaket } from '../kern/pruefung.ts';
 import type { Stellwerkspaket, Bauartprofil } from '../kern/typen.ts';
 
@@ -244,22 +245,8 @@ test('Bahnübergang: Handeinschaltung, Dauereinschaltung, Automatik aus und Hilf
   ok(k, 'UHF,BU59.6', true); k.laufe(2); assert.equal(k.z.signale['2N1']!.begriff, 'Ks1');
 });
 
-/** Spielt den echten Fahrplan mit einem einfachen Fahrdienstleiter, der jede Fahrstraße rechtzeitig stellt. */
-function spiele(k: Kern, bis: number) {
-  const plan = new Map(k.paket.fahrplan.map(p => [p.nr, p])), strecken = k.paket.strecken;
-  const stelle = (f: string) => { if (k.z.fahrstrassen.some(q => q.id === f)) return; const a = k.bediene(f); if (/Erlaubnis fehlt/.test(a.text)) { const g = strecken.find(s => s.id === f.split('.')[1]!)?.gegen; if (g) k.bediene('EA,' + g); } };
-  while (k.zeit < bis) {
-    k.laufe(1);
-    for (const p of plan.values()) if (k.z.offen.includes(p.nr) && p.einbruch - k.zeit < 60 && k.z.strecken[p.von]?.erlaubnis === 'eigen') k.bediene('EA,' + p.von);
-    for (const x of k.z.zuege.toSorted((a, b) => Number(b.steht) - Number(a.steht))) { // erst ausfahren lassen, dann einfahren
-      const p = plan.get(x.plan!)!, west = x.richtung === 'west', ort = x.spur.at(-1)!, s = strecken.find(q => q.abschnitt === ort && q.seite === (west ? 'ost' : 'west')); // Ende der Strecke in Fahrtrichtung
-      if (s && k.paket.abschnitte.find(a => a.id === ort)!.laenge - x.pos < 2000) { const g = [...p.halte!, ...p.durchfahrten!].find(h => h.gleis.startsWith(s.bahnhof + '0'))!.gleis.at(-1); stelle(west ? `${s.bahnhof}A.${s.bahnhof}N${g}` : `${s.bahnhof}F.${s.bahnhof}P${g}`); }
-      if (/^.0.$/.test(ort) && p.nach !== ort) { const b = ort[0]!, h = p.halte!.find(q => q.gleis === ort); if (!h || k.zeit >= h.abfahrt - 60) stelle(`${b}${west ? 'N' : 'P'}${ort.at(-1)}.${strecken.find(q => q.bahnhof === b && q.seite === x.richtung)!.id}`); }
-    }
-  }
-}
 test('Rottenburg: der echte Fahrplan läuft den ganzen Tag pünktlich durch, mit Wenden und Haltepunkten', () => {
-  const k = rottenburg(false), plan = k.paket.fahrplan; spiele(k, 24.6 * 3600);
+  const k = rottenburg(false), plan = k.paket.fahrplan; fahreBis(k, 25.5 * 3600);
   assert.equal(plan.length, 79); assert.deepEqual(k.z.zuege, []); assert.deepEqual(k.z.offen, []);
   for (const p of plan) {
     const l = k.z.laeufe![p.nr]!; assert.ok(l.fertig, `Zug ${p.nr} ist nicht durchgefahren`); assert.deepEqual(l.halte.map(h => h.gleis), p.halte!.map(h => h.gleis), `Halte von ${p.nr}`);

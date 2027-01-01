@@ -122,7 +122,7 @@ wss.on('connection', (ws, q) => {
 
 let vorher = performance.now();
 setInterval(() => { const t = performance.now(), d = Math.min(1, (t - vorher) / 1000); vorher = t; for (const s of spiele.values()) s.laufe(d); }, 50);
-setInterval(() => { for (const s of spiele.values()) { const l = s.lage(); for (const p of plaetze) if (p.spiel === s && p.ws.bufferedAmount < 1e6) sende(p, l); } }, 250);
+setInterval(() => { for (const s of spiele.values()) { if (s.neuerTag) { s.neuerTag = false; for (const p of plaetze) if (p.spiel === s) sende(p, s.aufbau()); } const l = s.lage(); for (const p of plaetze) if (p.spiel === s && p.ws.bufferedAmount < 1e6) sende(p, l); } }, 250);
 const alles = () => { for (const [id, s] of spiele) sichere(id, s); };
 setInterval(() => { for (const s of spiele.values()) sendeRis(s); }, 1000);
 setInterval(() => { alles(); pruefeSitzungen(); }, 5000); setInterval(() => konten.aufraeumen(), 600_000);

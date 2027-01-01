@@ -1,7 +1,7 @@
 // Erzeugt das Datenpaket Rottenburg (Neckar) mit den ferngesteuerten Bahnhöfen Kilchberg, Bieringen und Eyach.
 // Gleise, Signale und Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0. Annahmen stehen in `annahmen`.
 import { writeFileSync } from 'node:fs';
-import { fahrplanRottenburg } from './fahrplan-rottenburg.ts';
+import { fahrplanRottenburg, fahrplanjahr } from './fahrplan-rottenburg.ts';
 import type { AbschnittDaten, BahnuebergangDaten, FahrstrassenDaten, HaltepunktDaten, Lage, Lupenbild, Punkt, SignalDaten, Stellwerkspaket, StreckenDaten, WeichenDaten } from '../kern/typen.ts';
 
 /** Kilometer nehmen nach Westen (Horb) zu. `ost` und `west` nennen Nachbar, Streckenabschnitt und Streckenkennzeichen. */
@@ -125,8 +125,8 @@ zeichne(bereich, KIL, 250, 115, 0.5); zeichne(bereich, ROT, 0, 115, 0.5); zeichn
 
 const T = (h: number, m: number) => (h * 60 + m) * 60;
 const paket: Stellwerkspaket = {
-  format: 1, id: 'rottenburg', name: 'Rottenburg (Neckar)', version: '4.0.0', bauart: 'l90', bezirk: '', beginn: T(4, 50), dwegAufloesezeit: 40, bahnhoefe: BF.map(b => ({ id: b.nr, name: b.name })),
-  abschnitte, weichen, signale, halttafeln, strecken, bahnuebergaenge: uebergaenge, fahrstrassen: fs, fahrplan: fahrplanRottenburg(), ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
+  format: 1, id: 'rottenburg', name: 'Rottenburg (Neckar)', version: '5.0.0', bauart: 'l90', bezirk: '', beginn: T(3, 30), dwegAufloesezeit: 40, bahnhoefe: BF.map(b => ({ id: b.nr, name: b.name })),
+  abschnitte, weichen, signale, halttafeln, strecken, bahnuebergaenge: uebergaenge, fahrstrassen: fs, fahrplan: fahrplanRottenburg(new Date('2027-01-14T00:00Z')), fahrplanjahr: fahrplanjahr(), echtzeit: true, ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
   quelle: 'Gleise, Signale, Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0, Stand 01.01.2027. Fahrplan: Kursbuch 2027, Tabelle 774',
   annahmen: ['Weichennummern, belegt sind nur 1 und 19 in Eyach', 'Signalnamen 1F, 2F, 2N1, 2P1, 2P2, 4P1, 4P2, 5P2', 'Freimeldeabschnitte und Gleisnummern', 'Durchrutschwege und Flankenschutz', 'Rangierfahrstraßen nach G221X', 'Geschwindigkeit in Gleis 1 in Rottenburg', 'Bahnsteige in Kilchberg', 'Länge der Strecken nach Tübingen und Horb', 'Ortsweichen 11 und 13 in Eyach sind nur gezeichnet, nicht überwacht und nicht bedienbar', 'Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5', 'Bahnübergänge der Strecke sind nicht überwacht dargestellt', 'Gleise einzelner Züge bei Kreuzungen, für die die Abfahrtstafeln zweimal dasselbe Gleis nennen', 'Gleise und Durchfahrzeiten in Kilchberg', 'Lage der Haltepunkte Kiebingen und Bad Niedernau, aus Kursbuchkilometern', 'Länge und Achszahl der Züge', 'Bauart L90 am Ort, belegt ist die Fernsteuerzentrale'],
 };

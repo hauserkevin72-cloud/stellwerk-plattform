@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Kern } from '../kern/kern.ts';
 import { risBild, risEingabe } from '../kern/ris.ts';
+import { uebernimm } from '../kern/echtzeit.ts';
 import { zuglage } from '../kern/zuglage.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
-const neu = () => new Kern(json('../stellwerke/rottenburg.json'), json('../profile/l90.json'));
+/** Betriebsbeginn um 4:50 Uhr, kurz vor dem ersten Zug. */
+const neu = () => { const k = new Kern(json('../stellwerke/rottenburg.json'), json('../profile/l90.json')); k.z.takt = (17400 - k.paket.beginn) * 10; return k; };
 const plan = (k: Kern, nr: string) => k.paket.fahrplan.find(p => p.nr === nr)!;
 const ok = (k: Kern, w: Record<string, unknown>) => { const a = risEingabe(k, w); assert.ok(a.ok, a.text); return a; }, nein = (k: Kern, w: Record<string, unknown>, m: RegExp) => { const a = risEingabe(k, w); assert.equal(a.ok, false); assert.match(a.text, m); };
 const fahrt = (k: Kern, nr: string) => risBild(k).fahrten.find(f => f.nr === nr)!;
@@ -51,4 +53,9 @@ test('RIS: Prognose wirkt auf folgende Halte, Störung begründet, Zustand über
 });
 test('RIS: Unsinnige Eingaben werden abgelehnt und ändern nichts', () => {
   const k = neu(); for (const w of [{}, { art: 'x', zug: '3851' }, { art: 'ausfall', zug: '__proto__', an: true }, { art: 'prognose', zug: '3851', halte: [0], minuten: 1.5 }, { art: 'prognose', zug: '3851', halte: [99], minuten: 5 }, { art: 'grund', zug: '3851', grund: 'constructor' }, { art: 'stoerung', grund: 1 }, { art: 'haltausfall', zug: '32551', halte: [0], an: true }]) assert.equal(risEingabe(k, w).ok, false, JSON.stringify(w)); assert.deepEqual(k.z.ris!.fahrten, {});
+});
+test('RIS: Eingaben gelten nach einer Pause am selben Tag weiter, auch für die Automatik', () => {
+  const p = json('../stellwerke/rottenburg.json'), profil = json('../profile/l90.json'), k = uebernimm(p, profil, '2027-01-14', 9 * 3600), halt = plan(k, '32516').halte!.findIndex(h => h.gleis === '402');
+  ok(k, { art: 'ausfall', zug: '32515', an: true }); ok(k, { art: 'haltausfall', zug: '32516', halte: [halt], an: true });
+  const spaeter = uebernimm(p, profil, '2027-01-14', 11 * 3600, k.z.ris); assert.equal(spaeter.z.laeufe!['32515'], undefined); assert.ok(spaeter.z.laeufe!['32516']!.fertig); assert.equal(spaeter.z.laeufe!['32516']!.halte[halt]?.an, undefined); assert.deepEqual(spaeter.z.meldungen.filter(m => m.art === 'stoerung'), []);
 });

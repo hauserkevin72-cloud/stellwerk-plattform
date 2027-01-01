@@ -2,10 +2,10 @@
  "format": 1,
  "id": "rottenburg",
  "name": "Rottenburg (Neckar)",
- "version": "4.0.0",
+ "version": "5.0.0",
  "bauart": "l90",
  "bezirk": "",
- "beginn": 17400,
+ "beginn": 12600,
  "dwegAufloesezeit": 40,
  "bahnhoefe": [
   {
@@ -4635,6 +4635,5290 @@
    ]
   }
  ],
+ "fahrplanjahr": {
+  "zuege": [
+   {
+    "nr": "32500",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "501",
+    "startzeit": 17640,
+    "zielzeit": 19620,
+    "einbruch": 17880,
+    "abfahrt": 18180,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "501",
+      "abfahrt": 18180
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 18540
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 18720
+     },
+     {
+      "gleis": "202",
+      "ankunft": 18960,
+      "abfahrt": 19020
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 19200
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 19320
+     }
+    ]
+   },
+   {
+    "nr": "32553",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 20940,
+    "zielzeit": 21480,
+    "einbruch": 21030,
+    "abfahrt": 21300,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 21300
+     },
+     {
+      "gleis": "201",
+      "ankunft": 21480,
+      "abfahrt": 21480
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 21180
+     }
+    ],
+    "wird": "32552"
+   },
+   {
+    "nr": "32552",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 21900,
+    "zielzeit": 22500,
+    "einbruch": 21900,
+    "abfahrt": 21900,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 21900
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 22080
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 22200
+     }
+    ]
+   },
+   {
+    "nr": "32505",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 22800,
+    "zielzeit": 24660,
+    "einbruch": 22890,
+    "abfahrt": 23160,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 23160
+     },
+     {
+      "gleis": "202",
+      "ankunft": 23340,
+      "abfahrt": 23400
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 23640
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 23820
+     },
+     {
+      "gleis": "501",
+      "abfahrt": 24180
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 23040
+     }
+    ]
+   },
+   {
+    "nr": "32549",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "202",
+    "gleis": "191",
+    "startzeit": 24480,
+    "zielzeit": 25020,
+    "einbruch": 24570,
+    "abfahrt": 24840,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 24840
+     },
+     {
+      "gleis": "202",
+      "ankunft": 25020,
+      "abfahrt": 25020
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 24720
+     }
+    ],
+    "wird": "32554"
+   },
+   {
+    "nr": "32554",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "202",
+    "nach": "1TT",
+    "gleis": "202",
+    "startzeit": 25380,
+    "zielzeit": 25980,
+    "einbruch": 25380,
+    "abfahrt": 25380,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "202",
+      "abfahrt": 25380
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 25560
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 25680
+     }
+    ]
+   },
+   {
+    "nr": "32508",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 25680,
+    "zielzeit": 27600,
+    "einbruch": 25920,
+    "abfahrt": 26220,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 26220
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 26520
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 26700
+     },
+     {
+      "gleis": "202",
+      "ankunft": 26940,
+      "abfahrt": 27000
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 27180
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 27300
+     }
+    ]
+   },
+   {
+    "nr": "32509",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 26400,
+    "zielzeit": 28320,
+    "einbruch": 26490,
+    "abfahrt": 26760,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 26760
+     },
+     {
+      "gleis": "201",
+      "ankunft": 26940,
+      "abfahrt": 27120
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 27300
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 27540
+     },
+     {
+      "gleis": "501",
+      "abfahrt": 27840
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 26640
+     }
+    ]
+   },
+   {
+    "nr": "32557",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 28080,
+    "zielzeit": 28620,
+    "einbruch": 28170,
+    "abfahrt": 28440,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 28440
+     },
+     {
+      "gleis": "201",
+      "ankunft": 28620,
+      "abfahrt": 28620
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 28320
+     }
+    ],
+    "wird": "32558"
+   },
+   {
+    "nr": "32558",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 28980,
+    "zielzeit": 29580,
+    "einbruch": 28980,
+    "abfahrt": 28980,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 28980
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 29160
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 29280
+     }
+    ]
+   },
+   {
+    "nr": "32512",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 29280,
+    "zielzeit": 31200,
+    "einbruch": 29520,
+    "abfahrt": 29820,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 29820
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 30120
+     },
+     {
+      "gleis": "202",
+      "ankunft": 30540,
+      "abfahrt": 30600
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 30780
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 30900
+     }
+    ]
+   },
+   {
+    "nr": "32513",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 29940,
+    "zielzeit": 31920,
+    "einbruch": 30030,
+    "abfahrt": 30300,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 30300
+     },
+     {
+      "gleis": "201",
+      "ankunft": 30480,
+      "abfahrt": 30720
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 30900
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 31140
+     },
+     {
+      "gleis": "501",
+      "abfahrt": 31440
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 30180
+     }
+    ]
+   },
+   {
+    "nr": "32559",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 31680,
+    "zielzeit": 32220,
+    "einbruch": 31770,
+    "abfahrt": 32040,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 32040
+     },
+     {
+      "gleis": "201",
+      "ankunft": 32220,
+      "abfahrt": 32220
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 31920
+     }
+    ],
+    "wird": "32560"
+   },
+   {
+    "nr": "32560",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 32580,
+    "zielzeit": 33180,
+    "einbruch": 32580,
+    "abfahrt": 32580,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 32580
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 32760
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 32880
+     }
+    ]
+   },
+   {
+    "nr": "32514",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "501",
+    "startzeit": 32880,
+    "zielzeit": 34800,
+    "einbruch": 33120,
+    "abfahrt": 33420,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "501",
+      "abfahrt": 33420
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 33720
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 33900
+     },
+     {
+      "gleis": "202",
+      "ankunft": 34140,
+      "abfahrt": 34200
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 34380
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 34500
+     }
+    ]
+   },
+   {
+    "nr": "32515",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 33540,
+    "zielzeit": 35580,
+    "einbruch": 33630,
+    "abfahrt": 33900,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 33900
+     },
+     {
+      "gleis": "201",
+      "ankunft": 34080,
+      "abfahrt": 34320
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 34800
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 35100
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 33780
+     }
+    ]
+   },
+   {
+    "nr": "32561",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 35280,
+    "zielzeit": 35820,
+    "einbruch": 35370,
+    "abfahrt": 35640,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 35640
+     },
+     {
+      "gleis": "201",
+      "ankunft": 35820,
+      "abfahrt": 35820
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 35520
+     }
+    ],
+    "wird": "32562"
+   },
+   {
+    "nr": "32562",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 36180,
+    "zielzeit": 36780,
+    "einbruch": 36180,
+    "abfahrt": 36180,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 36180
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 36360
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 36480
+     }
+    ]
+   },
+   {
+    "nr": "32516",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 36480,
+    "zielzeit": 38400,
+    "einbruch": 36720,
+    "abfahrt": 37020,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 37020
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 37320
+     },
+     {
+      "gleis": "202",
+      "ankunft": 37740,
+      "abfahrt": 37800
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 37980
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 38100
+     }
+    ]
+   },
+   {
+    "nr": "32517",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 37140,
+    "zielzeit": 39120,
+    "einbruch": 37230,
+    "abfahrt": 37500,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 37500
+     },
+     {
+      "gleis": "201",
+      "ankunft": 37680,
+      "abfahrt": 37920
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 38100
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 38340
+     },
+     {
+      "gleis": "501",
+      "abfahrt": 38640
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 37380
+     }
+    ]
+   },
+   {
+    "nr": "32563",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 38880,
+    "zielzeit": 39420,
+    "einbruch": 38970,
+    "abfahrt": 39240,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 39240
+     },
+     {
+      "gleis": "201",
+      "ankunft": 39420,
+      "abfahrt": 39420
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 39120
+     }
+    ],
+    "wird": "32564"
+   },
+   {
+    "nr": "32564",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 39780,
+    "zielzeit": 40380,
+    "einbruch": 39780,
+    "abfahrt": 39780,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 39780
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 39960
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 40080
+     }
+    ]
+   },
+   {
+    "nr": "32518",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "501",
+    "startzeit": 40080,
+    "zielzeit": 42000,
+    "einbruch": 40320,
+    "abfahrt": 40620,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "501",
+      "abfahrt": 40620
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 40920
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 41100
+     },
+     {
+      "gleis": "202",
+      "ankunft": 41340,
+      "abfahrt": 41400
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 41580
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 41700
+     }
+    ]
+   },
+   {
+    "nr": "32519",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 40740,
+    "zielzeit": 42720,
+    "einbruch": 40830,
+    "abfahrt": 41100,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 41100
+     },
+     {
+      "gleis": "201",
+      "ankunft": 41280,
+      "abfahrt": 41520
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 41940
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 42240
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 40980
+     }
+    ]
+   },
+   {
+    "nr": "32591",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 42480,
+    "zielzeit": 43020,
+    "einbruch": 42570,
+    "abfahrt": 42840,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 42840
+     },
+     {
+      "gleis": "201",
+      "ankunft": 43020,
+      "abfahrt": 43020
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 42720
+     }
+    ],
+    "wird": "32566"
+   },
+   {
+    "nr": "32566",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 43380,
+    "zielzeit": 43980,
+    "einbruch": 43380,
+    "abfahrt": 43380,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 43380
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 43560
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 43680
+     }
+    ]
+   },
+   {
+    "nr": "32520",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 43680,
+    "zielzeit": 45600,
+    "einbruch": 43920,
+    "abfahrt": 44220,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 44220
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 44520
+     },
+     {
+      "gleis": "202",
+      "ankunft": 44940,
+      "abfahrt": 45000
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 45180
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 45300
+     }
+    ]
+   },
+   {
+    "nr": "32521",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 44340,
+    "zielzeit": 46320,
+    "einbruch": 44430,
+    "abfahrt": 44700,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 44700
+     },
+     {
+      "gleis": "201",
+      "ankunft": 44880,
+      "abfahrt": 45120
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 45300
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 45540
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 45840
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 44580
+     }
+    ]
+   },
+   {
+    "nr": "32567",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 46080,
+    "zielzeit": 46620,
+    "einbruch": 46170,
+    "abfahrt": 46440,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 46440
+     },
+     {
+      "gleis": "201",
+      "ankunft": 46620,
+      "abfahrt": 46620
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 46320
+     }
+    ],
+    "wird": "32568"
+   },
+   {
+    "nr": "32568",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 46980,
+    "zielzeit": 47580,
+    "einbruch": 46980,
+    "abfahrt": 46980,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 46980
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 47160
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 47280
+     }
+    ]
+   },
+   {
+    "nr": "32522",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "501",
+    "startzeit": 47280,
+    "zielzeit": 49200,
+    "einbruch": 47520,
+    "abfahrt": 47820,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "501",
+      "abfahrt": 47820
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 48120
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 48300
+     },
+     {
+      "gleis": "202",
+      "ankunft": 48540,
+      "abfahrt": 48600
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 48780
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 48900
+     }
+    ]
+   },
+   {
+    "nr": "32523",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 47940,
+    "zielzeit": 49920,
+    "einbruch": 48030,
+    "abfahrt": 48300,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 48300
+     },
+     {
+      "gleis": "201",
+      "ankunft": 48480,
+      "abfahrt": 48720
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 49140
+     },
+     {
+      "gleis": "501",
+      "abfahrt": 49440
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 48180
+     }
+    ]
+   },
+   {
+    "nr": "32571",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 49680,
+    "zielzeit": 50220,
+    "einbruch": 49770,
+    "abfahrt": 50040,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 50040
+     },
+     {
+      "gleis": "201",
+      "ankunft": 50220,
+      "abfahrt": 50220
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 49920
+     }
+    ],
+    "wird": "32572"
+   },
+   {
+    "nr": "32572",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 50580,
+    "zielzeit": 51180,
+    "einbruch": 50580,
+    "abfahrt": 50580,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 50580
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 50760
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 50880
+     }
+    ]
+   },
+   {
+    "nr": "32526",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "501",
+    "startzeit": 50880,
+    "zielzeit": 52800,
+    "einbruch": 51120,
+    "abfahrt": 51420,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "501",
+      "abfahrt": 51420
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 51720
+     },
+     {
+      "gleis": "202",
+      "ankunft": 52140,
+      "abfahrt": 52200
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 52380
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 52500
+     }
+    ]
+   },
+   {
+    "nr": "32527",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 51540,
+    "zielzeit": 53520,
+    "einbruch": 51630,
+    "abfahrt": 51900,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 51900
+     },
+     {
+      "gleis": "201",
+      "ankunft": 52080,
+      "abfahrt": 52320
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 52500
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 52740
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 53040
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 51780
+     }
+    ]
+   },
+   {
+    "nr": "32573",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 53280,
+    "zielzeit": 53820,
+    "einbruch": 53370,
+    "abfahrt": 53640,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 53640
+     },
+     {
+      "gleis": "201",
+      "ankunft": 53820,
+      "abfahrt": 53820
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 53520
+     }
+    ],
+    "wird": "32574"
+   },
+   {
+    "nr": "32574",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 54180,
+    "zielzeit": 54780,
+    "einbruch": 54180,
+    "abfahrt": 54180,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 54180
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 54360
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 54480
+     }
+    ]
+   },
+   {
+    "nr": "32528",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 54480,
+    "zielzeit": 56400,
+    "einbruch": 54720,
+    "abfahrt": 55020,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 55020
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 55320
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 55500
+     },
+     {
+      "gleis": "202",
+      "ankunft": 55740,
+      "abfahrt": 55800
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 55980
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 56100
+     }
+    ]
+   },
+   {
+    "nr": "32529",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 55140,
+    "zielzeit": 57120,
+    "einbruch": 55230,
+    "abfahrt": 55500,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 55500
+     },
+     {
+      "gleis": "201",
+      "ankunft": 55680,
+      "abfahrt": 55920
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 56340
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 56640
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 55380
+     }
+    ]
+   },
+   {
+    "nr": "32575",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 56880,
+    "zielzeit": 57420,
+    "einbruch": 56970,
+    "abfahrt": 57240,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 57240
+     },
+     {
+      "gleis": "201",
+      "ankunft": 57420,
+      "abfahrt": 57420
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 57120
+     }
+    ],
+    "wird": "32576"
+   },
+   {
+    "nr": "32576",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 57780,
+    "zielzeit": 58380,
+    "einbruch": 57780,
+    "abfahrt": 57780,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 57780
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 57960
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 58080
+     }
+    ]
+   },
+   {
+    "nr": "32530",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "501",
+    "startzeit": 58080,
+    "zielzeit": 60000,
+    "einbruch": 58320,
+    "abfahrt": 58620,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "501",
+      "abfahrt": 58620
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 58920
+     },
+     {
+      "gleis": "202",
+      "ankunft": 59340,
+      "abfahrt": 59400
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 59580
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 59700
+     }
+    ]
+   },
+   {
+    "nr": "32531",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 58740,
+    "zielzeit": 60720,
+    "einbruch": 58830,
+    "abfahrt": 59100,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 59100
+     },
+     {
+      "gleis": "201",
+      "ankunft": 59280,
+      "abfahrt": 59520
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 59700
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 59940
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 60240
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 58980
+     }
+    ]
+   },
+   {
+    "nr": "32577",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 60480,
+    "zielzeit": 61020,
+    "einbruch": 60570,
+    "abfahrt": 60840,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 60840
+     },
+     {
+      "gleis": "201",
+      "ankunft": 61020,
+      "abfahrt": 61020
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 60720
+     }
+    ],
+    "wird": "32578"
+   },
+   {
+    "nr": "32578",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 61380,
+    "zielzeit": 61980,
+    "einbruch": 61380,
+    "abfahrt": 61380,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 61380
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 61560
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 61680
+     }
+    ]
+   },
+   {
+    "nr": "32532",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 61680,
+    "zielzeit": 63600,
+    "einbruch": 61920,
+    "abfahrt": 62220,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 62220
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 62520
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 62700
+     },
+     {
+      "gleis": "202",
+      "ankunft": 62940,
+      "abfahrt": 63000
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 63180
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 63300
+     }
+    ]
+   },
+   {
+    "nr": "32565",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 62340,
+    "zielzeit": 64320,
+    "einbruch": 62430,
+    "abfahrt": 62700,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 62700
+     },
+     {
+      "gleis": "201",
+      "ankunft": 62880,
+      "abfahrt": 63120
+     },
+     {
+      "gleis": "401",
+      "abfahrt": 63540
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 63840
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 62580
+     }
+    ]
+   },
+   {
+    "nr": "32581",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 64080,
+    "zielzeit": 64620,
+    "einbruch": 64170,
+    "abfahrt": 64440,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 64440
+     },
+     {
+      "gleis": "201",
+      "ankunft": 64620,
+      "abfahrt": 64620
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 64320
+     }
+    ],
+    "wird": "32582"
+   },
+   {
+    "nr": "32582",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 64980,
+    "zielzeit": 65580,
+    "einbruch": 64980,
+    "abfahrt": 64980,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 64980
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 65160
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 65280
+     }
+    ]
+   },
+   {
+    "nr": "32536",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 65280,
+    "zielzeit": 67200,
+    "einbruch": 65520,
+    "abfahrt": 65820,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 65820
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 66120
+     },
+     {
+      "gleis": "202",
+      "ankunft": 66540,
+      "abfahrt": 66600
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 66780
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 66900
+     }
+    ]
+   },
+   {
+    "nr": "32537",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 65940,
+    "zielzeit": 67920,
+    "einbruch": 66030,
+    "abfahrt": 66300,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 66300
+     },
+     {
+      "gleis": "201",
+      "ankunft": 66480,
+      "abfahrt": 66720
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 66900
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 67140
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 67440
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 66180
+     }
+    ]
+   },
+   {
+    "nr": "32583",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 67680,
+    "zielzeit": 68220,
+    "einbruch": 67770,
+    "abfahrt": 68040,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 68040
+     },
+     {
+      "gleis": "201",
+      "ankunft": 68220,
+      "abfahrt": 68220
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 67920
+     }
+    ],
+    "wird": "32584"
+   },
+   {
+    "nr": "32584",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 68580,
+    "zielzeit": 69180,
+    "einbruch": 68580,
+    "abfahrt": 68580,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 68580
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 68760
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 68880
+     }
+    ]
+   },
+   {
+    "nr": "32538",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 68880,
+    "zielzeit": 70800,
+    "einbruch": 69120,
+    "abfahrt": 69420,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 69420
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 69720
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 69900
+     },
+     {
+      "gleis": "202",
+      "ankunft": 70140,
+      "abfahrt": 70200
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 70380
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 70500
+     }
+    ]
+   },
+   {
+    "nr": "3865",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 69540,
+    "zielzeit": 71520,
+    "einbruch": 69630,
+    "abfahrt": 69900,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 69900
+     },
+     {
+      "gleis": "201",
+      "ankunft": 70080,
+      "abfahrt": 70320
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 70740
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 71040
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 69780
+     }
+    ]
+   },
+   {
+    "nr": "32585",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 71280,
+    "zielzeit": 71820,
+    "einbruch": 71370,
+    "abfahrt": 71640,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 71640
+     },
+     {
+      "gleis": "201",
+      "ankunft": 71820,
+      "abfahrt": 71820
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 71520
+     }
+    ],
+    "wird": "32586"
+   },
+   {
+    "nr": "32586",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 72180,
+    "zielzeit": 72780,
+    "einbruch": 72180,
+    "abfahrt": 72180,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 72180
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 72360
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 72480
+     }
+    ]
+   },
+   {
+    "nr": "3866",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 72480,
+    "zielzeit": 74460,
+    "einbruch": 72720,
+    "abfahrt": 73020,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 73020
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 73320
+     },
+     {
+      "gleis": "202",
+      "ankunft": 73740,
+      "abfahrt": 73800
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 73980
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 74100
+     }
+    ]
+   },
+   {
+    "nr": "32541",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 73140,
+    "zielzeit": 75120,
+    "einbruch": 73230,
+    "abfahrt": 73500,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 73500
+     },
+     {
+      "gleis": "201",
+      "ankunft": 73680,
+      "abfahrt": 73920
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 74100
+     },
+     {
+      "gleis": "401",
+      "abfahrt": 74340
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 74640
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 73380
+     }
+    ]
+   },
+   {
+    "nr": "32587",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 74880,
+    "zielzeit": 75420,
+    "einbruch": 74970,
+    "abfahrt": 75240,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 75240
+     },
+     {
+      "gleis": "201",
+      "ankunft": 75420,
+      "abfahrt": 75420
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 75120
+     }
+    ],
+    "wird": "32588"
+   },
+   {
+    "nr": "32588",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 75780,
+    "zielzeit": 76380,
+    "einbruch": 75780,
+    "abfahrt": 75780,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 75780
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 75960
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 76080
+     }
+    ]
+   },
+   {
+    "nr": "32542",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 76080,
+    "zielzeit": 78000,
+    "einbruch": 76320,
+    "abfahrt": 76620,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 76620
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 76920
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 77100
+     },
+     {
+      "gleis": "202",
+      "ankunft": 77340,
+      "abfahrt": 77400
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 77580
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 77700
+     }
+    ]
+   },
+   {
+    "nr": "32543",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 76740,
+    "zielzeit": 78720,
+    "einbruch": 76830,
+    "abfahrt": 77100,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 77100
+     },
+     {
+      "gleis": "201",
+      "ankunft": 77280,
+      "abfahrt": 77520
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 77940
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 78240
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 76980
+     }
+    ]
+   },
+   {
+    "nr": "32544",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 79680,
+    "zielzeit": 81600,
+    "einbruch": 79920,
+    "abfahrt": 80220,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 80220
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 80520
+     },
+     {
+      "gleis": "202",
+      "ankunft": 80940,
+      "abfahrt": 81000
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 81180
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 81300
+     }
+    ]
+   },
+   {
+    "nr": "32545",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 80340,
+    "zielzeit": 82320,
+    "einbruch": 80430,
+    "abfahrt": 80700,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 80700
+     },
+     {
+      "gleis": "201",
+      "ankunft": 80880,
+      "abfahrt": 81120
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 81300
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 81540
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 81840
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 80580
+     }
+    ]
+   },
+   {
+    "nr": "32546",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 83280,
+    "zielzeit": 85200,
+    "einbruch": 83520,
+    "abfahrt": 83820,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 83820
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 84120
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 84300
+     },
+     {
+      "gleis": "201",
+      "ankunft": 84540,
+      "abfahrt": 84600
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 84780
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 84900
+     }
+    ]
+   },
+   {
+    "nr": "32547",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 85680,
+    "zielzeit": 86220,
+    "einbruch": 85770,
+    "abfahrt": 86040,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 86040
+     },
+     {
+      "gleis": "201",
+      "ankunft": 86220,
+      "abfahrt": 86220
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 85920
+     }
+    ],
+    "wird": "32590"
+   },
+   {
+    "nr": "32590",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 86580,
+    "zielzeit": 87180,
+    "einbruch": 86580,
+    "abfahrt": 86580,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 86580
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 86760
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 86880
+     }
+    ]
+   },
+   {
+    "nr": "3851",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 18300,
+    "zielzeit": 20460,
+    "einbruch": 18390,
+    "abfahrt": 18720,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 18720
+     },
+     {
+      "gleis": "201",
+      "ankunft": 18960,
+      "abfahrt": 19200
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 19440
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 19620
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 19920
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 18600
+     }
+    ]
+   },
+   {
+    "nr": "32551",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "201",
+    "startzeit": 18960,
+    "zielzeit": 19740,
+    "einbruch": 19050,
+    "abfahrt": 19740,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "ankunft": 19740,
+      "abfahrt": 19740
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "101",
+      "zeit": 19440
+     }
+    ],
+    "wird": "32550"
+   },
+   {
+    "nr": "32550",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 20040,
+    "zielzeit": 20640,
+    "einbruch": 20040,
+    "abfahrt": 20040,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 20040
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 20220
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 20340
+     }
+    ]
+   },
+   {
+    "nr": "32503",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "202",
+    "startzeit": 21360,
+    "zielzeit": 23640,
+    "einbruch": 21450,
+    "abfahrt": 22020,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "202",
+      "ankunft": 21840,
+      "abfahrt": 22020
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 22260
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 22440
+     },
+     {
+      "gleis": "501",
+      "abfahrt": 23100
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 21540
+     }
+    ]
+   },
+   {
+    "nr": "3852",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 22440,
+    "zielzeit": 24540,
+    "einbruch": 22680,
+    "abfahrt": 23040,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 23040
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 23340
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 23580
+     },
+     {
+      "gleis": "202",
+      "ankunft": 23820,
+      "abfahrt": 24000
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 24240
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 24360
+     }
+    ]
+   },
+   {
+    "nr": "32507",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 23340,
+    "zielzeit": 25260,
+    "einbruch": 23430,
+    "abfahrt": 23700,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 23700
+     },
+     {
+      "gleis": "201",
+      "ankunft": 23880,
+      "abfahrt": 24000
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 24240
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 24420
+     },
+     {
+      "gleis": "501",
+      "abfahrt": 24720
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 23580
+     }
+    ]
+   },
+   {
+    "nr": "32506",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 24060,
+    "zielzeit": 26460,
+    "einbruch": 24300,
+    "abfahrt": 25080,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 25080
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 25380
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 25620
+     },
+     {
+      "gleis": "202",
+      "ankunft": 25860,
+      "abfahrt": 25980
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 26280
+     }
+    ]
+   },
+   {
+    "nr": "3853",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 24720,
+    "zielzeit": 25320,
+    "einbruch": 24810,
+    "abfahrt": 25080,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 25080
+     },
+     {
+      "gleis": "201",
+      "ankunft": 25320,
+      "abfahrt": 25320
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 24960
+     }
+    ],
+    "wird": "3854"
+   },
+   {
+    "nr": "3854",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 25560,
+    "zielzeit": 26220,
+    "einbruch": 25560,
+    "abfahrt": 25560,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 25560
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 25800
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 25920
+     }
+    ]
+   },
+   {
+    "nr": "32510",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "501",
+    "startzeit": 26160,
+    "zielzeit": 28020,
+    "einbruch": 26400,
+    "abfahrt": 26700,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "501",
+      "abfahrt": 26700
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 27000
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 27180
+     },
+     {
+      "gleis": "202",
+      "ankunft": 27420,
+      "abfahrt": 27480
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 27660
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 27780
+     }
+    ]
+   },
+   {
+    "nr": "32511",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 26820,
+    "zielzeit": 28740,
+    "einbruch": 26910,
+    "abfahrt": 27180,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 27180
+     },
+     {
+      "gleis": "201",
+      "ankunft": 27360,
+      "abfahrt": 27540
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 27720
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 27960
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 28260
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 27060
+     }
+    ]
+   },
+   {
+    "nr": "3855",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 28080,
+    "zielzeit": 28680,
+    "einbruch": 28170,
+    "abfahrt": 28440,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 28440
+     },
+     {
+      "gleis": "201",
+      "ankunft": 28680,
+      "abfahrt": 28680
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 28320
+     }
+    ],
+    "wird": "3856"
+   },
+   {
+    "nr": "3856",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 28980,
+    "zielzeit": 29640,
+    "einbruch": 28980,
+    "abfahrt": 28980,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 28980
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 29160
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 29280
+     }
+    ]
+   },
+   {
+    "nr": "3857",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 40740,
+    "zielzeit": 42780,
+    "einbruch": 40830,
+    "abfahrt": 41100,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 41100
+     },
+     {
+      "gleis": "201",
+      "ankunft": 41280,
+      "abfahrt": 41520
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 41940
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 42240
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 40980
+     }
+    ]
+   },
+   {
+    "nr": "3858",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 43740,
+    "zielzeit": 45600,
+    "einbruch": 43920,
+    "abfahrt": 44220,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 44220
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 44520
+     },
+     {
+      "gleis": "201",
+      "ankunft": 44940,
+      "abfahrt": 45000
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 45180
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 45300
+     }
+    ]
+   },
+   {
+    "nr": "32521",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 44340,
+    "zielzeit": 46320,
+    "einbruch": 44430,
+    "abfahrt": 44700,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 44700
+     },
+     {
+      "gleis": "202",
+      "ankunft": 44880,
+      "abfahrt": 45120
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 45300
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 45540
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 45840
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 44580
+     }
+    ]
+   },
+   {
+    "nr": "3859",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "201",
+    "startzeit": 46920,
+    "zielzeit": 47640,
+    "einbruch": 47010,
+    "abfahrt": 47640,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "ankunft": 47640,
+      "abfahrt": 47640
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "101",
+      "zeit": 47340
+     }
+    ],
+    "wird": "3860"
+   },
+   {
+    "nr": "32522",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "501",
+    "startzeit": 47280,
+    "zielzeit": 49380,
+    "einbruch": 47520,
+    "abfahrt": 47820,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "501",
+      "abfahrt": 47820
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 48120
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 48300
+     },
+     {
+      "gleis": "202",
+      "ankunft": 48540,
+      "abfahrt": 48780
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 48960
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 49080
+     }
+    ]
+   },
+   {
+    "nr": "3860",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 48000,
+    "zielzeit": 48480,
+    "einbruch": 48000,
+    "abfahrt": 48000,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 48000
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 48300
+     }
+    ]
+   },
+   {
+    "nr": "32525",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 47940,
+    "zielzeit": 49920,
+    "einbruch": 48030,
+    "abfahrt": 48480,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 48480
+     },
+     {
+      "gleis": "201",
+      "ankunft": 48660,
+      "abfahrt": 48720
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 49140
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 49440
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "101",
+      "zeit": 48360
+     }
+    ]
+   },
+   {
+    "nr": "3861",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "201",
+    "startzeit": 61320,
+    "zielzeit": 62040,
+    "einbruch": 61410,
+    "abfahrt": 62040,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "ankunft": 62040,
+      "abfahrt": 62040
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "101",
+      "zeit": 61740
+     }
+    ],
+    "wird": "3862"
+   },
+   {
+    "nr": "32532",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 61680,
+    "zielzeit": 63780,
+    "einbruch": 61920,
+    "abfahrt": 62220,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 62220
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 62520
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 62700
+     },
+     {
+      "gleis": "202",
+      "ankunft": 62940,
+      "abfahrt": 63180
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 63360
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 63480
+     }
+    ]
+   },
+   {
+    "nr": "32535",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 62280,
+    "zielzeit": 64440,
+    "einbruch": 62370,
+    "abfahrt": 62940,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 62940
+     },
+     {
+      "gleis": "201",
+      "ankunft": 63120,
+      "abfahrt": 63240
+     },
+     {
+      "gleis": "401",
+      "abfahrt": 63660
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 63960
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "101",
+      "zeit": 62820
+     }
+    ]
+   },
+   {
+    "nr": "3862",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 62400,
+    "zielzeit": 62880,
+    "einbruch": 62400,
+    "abfahrt": 62400,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 62400
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 62700
+     }
+    ]
+   },
+   {
+    "nr": "3863",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "202",
+    "gleis": "191",
+    "startzeit": 64080,
+    "zielzeit": 64620,
+    "einbruch": 64170,
+    "abfahrt": 64440,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 64440
+     },
+     {
+      "gleis": "202",
+      "ankunft": 64620,
+      "abfahrt": 64620
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 64320
+     }
+    ],
+    "wird": "3864"
+   },
+   {
+    "nr": "3864",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "202",
+    "nach": "1TT",
+    "gleis": "202",
+    "startzeit": 64860,
+    "zielzeit": 65640,
+    "einbruch": 64860,
+    "abfahrt": 64860,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "202",
+      "abfahrt": 64860
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 65100
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 65220
+     }
+    ]
+   },
+   {
+    "nr": "32539",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 69540,
+    "zielzeit": 71520,
+    "einbruch": 69630,
+    "abfahrt": 69900,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 69900
+     },
+     {
+      "gleis": "201",
+      "ankunft": 70080,
+      "abfahrt": 70320
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 70500
+     },
+     {
+      "gleis": "401",
+      "abfahrt": 70740
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 71040
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 69780
+     }
+    ]
+   },
+   {
+    "nr": "32540",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 72480,
+    "zielzeit": 74400,
+    "einbruch": 72720,
+    "abfahrt": 73020,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 73020
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 73320
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 73500
+     },
+     {
+      "gleis": "202",
+      "ankunft": 73740,
+      "abfahrt": 73800
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 73980
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 74100
+     }
+    ]
+   },
+   {
+    "nr": "3867",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 73140,
+    "zielzeit": 75120,
+    "einbruch": 73230,
+    "abfahrt": 73500,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 73500
+     },
+     {
+      "gleis": "201",
+      "ankunft": 73680,
+      "abfahrt": 73920
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 74100
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 74340
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 74640
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 73380
+     }
+    ]
+   },
+   {
+    "nr": "3868",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 76080,
+    "zielzeit": 78060,
+    "einbruch": 76320,
+    "abfahrt": 76620,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 76620
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 76920
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 77100
+     },
+     {
+      "gleis": "202",
+      "ankunft": 77340,
+      "abfahrt": 77400
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 77580
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 77700
+     }
+    ]
+   },
+   {
+    "nr": "32547",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Horb",
+    "von": "1TT",
+    "nach": "5TH",
+    "gleis": "191",
+    "startzeit": 85680,
+    "zielzeit": 87780,
+    "einbruch": 85770,
+    "abfahrt": 86040,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 86040
+     },
+     {
+      "gleis": "201",
+      "ankunft": 86220,
+      "abfahrt": 86280
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 86460
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 87000
+     },
+     {
+      "gleis": "502",
+      "abfahrt": 87300
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 85920
+     }
+    ]
+   },
+   {
+    "nr": "32548",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 86100,
+    "zielzeit": 88020,
+    "einbruch": 86340,
+    "abfahrt": 86640,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 86640
+     },
+     {
+      "gleis": "401",
+      "abfahrt": 86940
+     },
+     {
+      "gleis": "291",
+      "halt": "Bad Niedernau",
+      "abfahrt": 87120
+     },
+     {
+      "gleis": "201",
+      "ankunft": 87360,
+      "abfahrt": 87420
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 87600
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 87720
+     }
+    ]
+   },
+   {
+    "nr": "32589",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Tübingen Hbf",
+    "ziel": "Rottenburg (Neckar)",
+    "von": "1TT",
+    "nach": "201",
+    "gleis": "191",
+    "startzeit": 89280,
+    "zielzeit": 89820,
+    "einbruch": 89370,
+    "abfahrt": 89640,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 89640
+     },
+     {
+      "gleis": "201",
+      "ankunft": 89820,
+      "abfahrt": 89820
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 89520
+     }
+    ],
+    "wird": "32592"
+   },
+   {
+    "nr": "32592",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Rottenburg (Neckar)",
+    "ziel": "Tübingen Hbf",
+    "von": "201",
+    "nach": "1TT",
+    "gleis": "201",
+    "startzeit": 90180,
+    "zielzeit": 90840,
+    "einbruch": 90180,
+    "abfahrt": 90180,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "201",
+      "abfahrt": 90180
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 90360
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 90480
+     }
+    ]
+   },
+   {
+    "nr": "32540",
+    "gattung": "RB",
+    "linie": "RB 74",
+    "start": "Horb",
+    "ziel": "Tübingen Hbf",
+    "von": "5TH",
+    "nach": "1TT",
+    "gleis": "502",
+    "startzeit": 72480,
+    "zielzeit": 74400,
+    "einbruch": 72720,
+    "abfahrt": 73020,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "502",
+      "abfahrt": 73020
+     },
+     {
+      "gleis": "402",
+      "abfahrt": 73320
+     },
+     {
+      "gleis": "202",
+      "ankunft": 73740,
+      "abfahrt": 73800
+     },
+     {
+      "gleis": "191",
+      "halt": "Kiebingen",
+      "abfahrt": 73980
+     }
+    ],
+    "durchfahrten": [
+     {
+      "gleis": "102",
+      "zeit": 74100
+     }
+    ]
+   }
+  ],
+  "plaene": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68
+   ],
+   [
+    0,
+    69,
+    70,
+    71,
+    1,
+    72,
+    2,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    82,
+    24,
+    25,
+    83,
+    84,
+    28,
+    29,
+    85,
+    86,
+    87,
+    88,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    50,
+    51,
+    52,
+    53,
+    54,
+    95,
+    56,
+    57,
+    96,
+    97,
+    60,
+    61,
+    98,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68
+   ],
+   [
+    0,
+    69,
+    70,
+    71,
+    1,
+    72,
+    2,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    82,
+    24,
+    25,
+    83,
+    84,
+    28,
+    29,
+    85,
+    86,
+    87,
+    88,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    50,
+    51,
+    52,
+    53,
+    54,
+    95,
+    56,
+    57,
+    96,
+    97,
+    60,
+    61,
+    98,
+    63,
+    64,
+    65,
+    66,
+    99,
+    100,
+    101,
+    102
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    95,
+    56,
+    57,
+    96,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    99,
+    100,
+    101,
+    102
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    95,
+    56,
+    57,
+    103,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    99,
+    100,
+    101,
+    102
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    99,
+    100,
+    101,
+    102
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    99,
+    101,
+    102
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    86,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    90,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68
+   ],
+   [
+    0,
+    69,
+    70,
+    71,
+    1,
+    72,
+    2,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    82,
+    24,
+    25,
+    83,
+    84,
+    28,
+    29,
+    85,
+    86,
+    87,
+    88,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    50,
+    51,
+    52,
+    53,
+    54,
+    95,
+    56,
+    57,
+    103,
+    97,
+    60,
+    61,
+    98,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68
+   ]
+  ],
+  "kalender": {
+   "2026-12-13": 0,
+   "2026-12-14": 1,
+   "2026-12-15": 1,
+   "2026-12-16": 1,
+   "2026-12-17": 1,
+   "2026-12-18": 2,
+   "2026-12-19": 3,
+   "2026-12-20": 0,
+   "2026-12-21": 1,
+   "2026-12-22": 1,
+   "2026-12-23": 2,
+   "2026-12-24": 4,
+   "2026-12-25": 5,
+   "2026-12-26": 5,
+   "2026-12-27": 0,
+   "2026-12-28": 1,
+   "2026-12-29": 1,
+   "2026-12-30": 2,
+   "2026-12-31": 4,
+   "2027-01-01": 6,
+   "2027-01-02": 4,
+   "2027-01-03": 0,
+   "2027-01-04": 1,
+   "2027-01-05": 2,
+   "2027-01-06": 7,
+   "2027-01-07": 1,
+   "2027-01-08": 2,
+   "2027-01-09": 3,
+   "2027-01-10": 0,
+   "2027-01-11": 1,
+   "2027-01-12": 1,
+   "2027-01-13": 1,
+   "2027-01-14": 1,
+   "2027-01-15": 2,
+   "2027-01-16": 3,
+   "2027-01-17": 0,
+   "2027-01-18": 1,
+   "2027-01-19": 1,
+   "2027-01-20": 1,
+   "2027-01-21": 1,
+   "2027-01-22": 2,
+   "2027-01-23": 3,
+   "2027-01-24": 0,
+   "2027-01-25": 1,
+   "2027-01-26": 1,
+   "2027-01-27": 1,
+   "2027-01-28": 1,
+   "2027-01-29": 2,
+   "2027-01-30": 3,
+   "2027-01-31": 0,
+   "2027-02-01": 1,
+   "2027-02-02": 1,
+   "2027-02-03": 1,
+   "2027-02-04": 1,
+   "2027-02-05": 2,
+   "2027-02-06": 3,
+   "2027-02-07": 0,
+   "2027-02-08": 1,
+   "2027-02-09": 1,
+   "2027-02-10": 1,
+   "2027-02-11": 1,
+   "2027-02-12": 2,
+   "2027-02-13": 3,
+   "2027-02-14": 0,
+   "2027-02-15": 1,
+   "2027-02-16": 1,
+   "2027-02-17": 1,
+   "2027-02-18": 1,
+   "2027-02-19": 2,
+   "2027-02-20": 3,
+   "2027-02-21": 0,
+   "2027-02-22": 1,
+   "2027-02-23": 1,
+   "2027-02-24": 1,
+   "2027-02-25": 1,
+   "2027-02-26": 2,
+   "2027-02-27": 3,
+   "2027-02-28": 0,
+   "2027-03-01": 1,
+   "2027-03-02": 1,
+   "2027-03-03": 1,
+   "2027-03-04": 1,
+   "2027-03-05": 2,
+   "2027-03-06": 3,
+   "2027-03-07": 0,
+   "2027-03-08": 1,
+   "2027-03-09": 1,
+   "2027-03-10": 1,
+   "2027-03-11": 1,
+   "2027-03-12": 2,
+   "2027-03-13": 3,
+   "2027-03-14": 0,
+   "2027-03-15": 1,
+   "2027-03-16": 1,
+   "2027-03-17": 1,
+   "2027-03-18": 1,
+   "2027-03-19": 2,
+   "2027-03-20": 3,
+   "2027-03-21": 0,
+   "2027-03-22": 1,
+   "2027-03-23": 1,
+   "2027-03-24": 1,
+   "2027-03-25": 2,
+   "2027-03-26": 5,
+   "2027-03-27": 3,
+   "2027-03-28": 5,
+   "2027-03-29": 0,
+   "2027-03-30": 1,
+   "2027-03-31": 1,
+   "2027-04-01": 1,
+   "2027-04-02": 2,
+   "2027-04-03": 3,
+   "2027-04-04": 0,
+   "2027-04-05": 1,
+   "2027-04-06": 1,
+   "2027-04-07": 1,
+   "2027-04-08": 1,
+   "2027-04-09": 2,
+   "2027-04-10": 3,
+   "2027-04-11": 0,
+   "2027-04-12": 1,
+   "2027-04-13": 1,
+   "2027-04-14": 1,
+   "2027-04-15": 1,
+   "2027-04-16": 2,
+   "2027-04-17": 3,
+   "2027-04-18": 0,
+   "2027-04-19": 1,
+   "2027-04-20": 1,
+   "2027-04-21": 1,
+   "2027-04-22": 1,
+   "2027-04-23": 2,
+   "2027-04-24": 3,
+   "2027-04-25": 0,
+   "2027-04-26": 1,
+   "2027-04-27": 1,
+   "2027-04-28": 1,
+   "2027-04-29": 1,
+   "2027-04-30": 2,
+   "2027-05-01": 6,
+   "2027-05-02": 0,
+   "2027-05-03": 1,
+   "2027-05-04": 1,
+   "2027-05-05": 2,
+   "2027-05-06": 0,
+   "2027-05-07": 2,
+   "2027-05-08": 3,
+   "2027-05-09": 0,
+   "2027-05-10": 1,
+   "2027-05-11": 1,
+   "2027-05-12": 1,
+   "2027-05-13": 1,
+   "2027-05-14": 2,
+   "2027-05-15": 3,
+   "2027-05-16": 5,
+   "2027-05-17": 0,
+   "2027-05-18": 1,
+   "2027-05-19": 1,
+   "2027-05-20": 1,
+   "2027-05-21": 2,
+   "2027-05-22": 3,
+   "2027-05-23": 0,
+   "2027-05-24": 1,
+   "2027-05-25": 1,
+   "2027-05-26": 2,
+   "2027-05-27": 7,
+   "2027-05-28": 2,
+   "2027-05-29": 3,
+   "2027-05-30": 0,
+   "2027-05-31": 1,
+   "2027-06-01": 1,
+   "2027-06-02": 1,
+   "2027-06-03": 1,
+   "2027-06-04": 2,
+   "2027-06-05": 3,
+   "2027-06-06": 0,
+   "2027-06-07": 1,
+   "2027-06-08": 1,
+   "2027-06-09": 1,
+   "2027-06-10": 1,
+   "2027-06-11": 2,
+   "2027-06-12": 3,
+   "2027-06-13": 0,
+   "2027-06-14": 1,
+   "2027-06-15": 1,
+   "2027-06-16": 1,
+   "2027-06-17": 1,
+   "2027-06-18": 2,
+   "2027-06-19": 3,
+   "2027-06-20": 0,
+   "2027-06-21": 1,
+   "2027-06-22": 1,
+   "2027-06-23": 1,
+   "2027-06-24": 1,
+   "2027-06-25": 2,
+   "2027-06-26": 3,
+   "2027-06-27": 0,
+   "2027-06-28": 1,
+   "2027-06-29": 1,
+   "2027-06-30": 1,
+   "2027-07-01": 1,
+   "2027-07-02": 2,
+   "2027-07-03": 3,
+   "2027-07-04": 0,
+   "2027-07-05": 1,
+   "2027-07-06": 1,
+   "2027-07-07": 1,
+   "2027-07-08": 1,
+   "2027-07-09": 2,
+   "2027-07-10": 3,
+   "2027-07-11": 0,
+   "2027-07-12": 1,
+   "2027-07-13": 1,
+   "2027-07-14": 1,
+   "2027-07-15": 1,
+   "2027-07-16": 2,
+   "2027-07-17": 3,
+   "2027-07-18": 0,
+   "2027-07-19": 1,
+   "2027-07-20": 1,
+   "2027-07-21": 1,
+   "2027-07-22": 1,
+   "2027-07-23": 2,
+   "2027-07-24": 3,
+   "2027-07-25": 0,
+   "2027-07-26": 1,
+   "2027-07-27": 1,
+   "2027-07-28": 1,
+   "2027-07-29": 1,
+   "2027-07-30": 2,
+   "2027-07-31": 3,
+   "2027-08-01": 0,
+   "2027-08-02": 1,
+   "2027-08-03": 1,
+   "2027-08-04": 1,
+   "2027-08-05": 1,
+   "2027-08-06": 2,
+   "2027-08-07": 3,
+   "2027-08-08": 0,
+   "2027-08-09": 1,
+   "2027-08-10": 1,
+   "2027-08-11": 1,
+   "2027-08-12": 1,
+   "2027-08-13": 2,
+   "2027-08-14": 3,
+   "2027-08-15": 0,
+   "2027-08-16": 1,
+   "2027-08-17": 1,
+   "2027-08-18": 1,
+   "2027-08-19": 1,
+   "2027-08-20": 2,
+   "2027-08-21": 3,
+   "2027-08-22": 0,
+   "2027-08-23": 1,
+   "2027-08-24": 1,
+   "2027-08-25": 1,
+   "2027-08-26": 1,
+   "2027-08-27": 2,
+   "2027-08-28": 3,
+   "2027-08-29": 0,
+   "2027-08-30": 1,
+   "2027-08-31": 1,
+   "2027-09-01": 1,
+   "2027-09-02": 1,
+   "2027-09-03": 2,
+   "2027-09-04": 3,
+   "2027-09-05": 0,
+   "2027-09-06": 1,
+   "2027-09-07": 1,
+   "2027-09-08": 1,
+   "2027-09-09": 1,
+   "2027-09-10": 2,
+   "2027-09-11": 3,
+   "2027-09-12": 0,
+   "2027-09-13": 1,
+   "2027-09-14": 1,
+   "2027-09-15": 1,
+   "2027-09-16": 1,
+   "2027-09-17": 2,
+   "2027-09-18": 3,
+   "2027-09-19": 0,
+   "2027-09-20": 1,
+   "2027-09-21": 1,
+   "2027-09-22": 1,
+   "2027-09-23": 1,
+   "2027-09-24": 2,
+   "2027-09-25": 3,
+   "2027-09-26": 0,
+   "2027-09-27": 1,
+   "2027-09-28": 1,
+   "2027-09-29": 1,
+   "2027-09-30": 1,
+   "2027-10-01": 2,
+   "2027-10-02": 3,
+   "2027-10-03": 0,
+   "2027-10-04": 1,
+   "2027-10-05": 1,
+   "2027-10-06": 1,
+   "2027-10-07": 1,
+   "2027-10-08": 2,
+   "2027-10-09": 3,
+   "2027-10-10": 0,
+   "2027-10-11": 1,
+   "2027-10-12": 1,
+   "2027-10-13": 1,
+   "2027-10-14": 1,
+   "2027-10-15": 2,
+   "2027-10-16": 3,
+   "2027-10-17": 0,
+   "2027-10-18": 1,
+   "2027-10-19": 1,
+   "2027-10-20": 1,
+   "2027-10-21": 1,
+   "2027-10-22": 2,
+   "2027-10-23": 3,
+   "2027-10-24": 0,
+   "2027-10-25": 1,
+   "2027-10-26": 1,
+   "2027-10-27": 1,
+   "2027-10-28": 1,
+   "2027-10-29": 2,
+   "2027-10-30": 3,
+   "2027-10-31": 5,
+   "2027-11-01": 7,
+   "2027-11-02": 1,
+   "2027-11-03": 1,
+   "2027-11-04": 1,
+   "2027-11-05": 2,
+   "2027-11-06": 3,
+   "2027-11-07": 0,
+   "2027-11-08": 1,
+   "2027-11-09": 1,
+   "2027-11-10": 1,
+   "2027-11-11": 1,
+   "2027-11-12": 2,
+   "2027-11-13": 3,
+   "2027-11-14": 0,
+   "2027-11-15": 1,
+   "2027-11-16": 1,
+   "2027-11-17": 1,
+   "2027-11-18": 1,
+   "2027-11-19": 2,
+   "2027-11-20": 3,
+   "2027-11-21": 0,
+   "2027-11-22": 1,
+   "2027-11-23": 1,
+   "2027-11-24": 1,
+   "2027-11-25": 1,
+   "2027-11-26": 2,
+   "2027-11-27": 3,
+   "2027-11-28": 0,
+   "2027-11-29": 1,
+   "2027-11-30": 1,
+   "2027-12-01": 1,
+   "2027-12-02": 1,
+   "2027-12-03": 2,
+   "2027-12-04": 3,
+   "2027-12-05": 0,
+   "2027-12-06": 1,
+   "2027-12-07": 1,
+   "2027-12-08": 1,
+   "2027-12-09": 8,
+   "2027-12-10": 2,
+   "2027-12-11": 3
+  }
+ },
+ "echtzeit": true,
  "ansichten": {
   "lupe": {
    "zeichen": "l90",
