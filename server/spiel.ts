@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
+import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
 import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten } from '../kern/typen.ts';
 
@@ -33,6 +34,8 @@ export class Spiel {
       case 'verarbeiten': platz.verarbeiten(); this.speichere(); break; case 'kf1': platz.kf1(); break; case 'kf2': platz.kf2(); this.speichere(); break;
       case 'ruecknehmen': platz.ruecknehmen(); break; case 'abbrechen': platz.abbrechen(); break; case 'quittieren': kern.quittieren(); break;
       case 'tempo': if (w === 1 || w === 2 || w === 4 || w === 8) this.tempo = w; break; case 'pause': this.pause = w === true; break;
+      case 'ereignisse': if (typeof w === 'boolean') { schalteEreignisse(kern, w, Math.floor(Math.random() * 2 ** 32)); this.speichere(); } break;
+      case 'entstoerer': if (typeof w === 'number') { rufeEntstoerer(kern, w); this.speichere(); } break;
     }
   }
   lage() {
@@ -42,7 +45,7 @@ export class Spiel {
       abschnitte: Object.fromEntries(Object.keys(kern.z.abschnitte).map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id), verschluss: kern.verschluss(id), befahrsperre: kern.befahrGesperrt(id), merk: kern.z.merkhinweise[id] ?? [] }])),
       weichen: kern.z.weichen, signale: kern.z.signale, strecken: kern.z.strecken,
       fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, strecke: kern.daten(f.id).strecke ?? null, art: kern.daten(f.id).art })),
-      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue,
+      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue, ereignisse: zeigeEreignisse(kern),
       zuege: [
         ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false })),
         ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),

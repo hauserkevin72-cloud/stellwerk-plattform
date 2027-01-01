@@ -1,4 +1,5 @@
 import type { Ansicht, BahnuebergangDaten, BahnuebergangZustand, Punkt, Richtung, SignalZustand, WeichenZustand } from '../kern/typen.ts';
+import type { EreignisAnzeige } from '../kern/ereignisse.ts';
 
 export interface Lage {
   zeit: number; tempo: number; pause: boolean; zaehlwerk: number;
@@ -8,6 +9,7 @@ export interface Lage {
   zuege: { nr: string; ort: string; halt: boolean; angeboten: boolean }[];
   meldungen: { nr: number; zeit: number; art: string; text: string; quittiert: boolean }[];
   bue: Record<string, BahnuebergangZustand>;
+  ereignisse?: { an: boolean; liste: EreignisAnzeige[] };
   platz: { eingabe: string; kf: number; antwort: { ok: boolean; text: string } | null };
 }
 export interface Aufbau { signale: { id: string; art: string; richtung: Richtung; sb?: string }[]; strecken: { id: string; seite: Richtung; abschnitt: string; gegen?: string }[]; halttafeln: { id: string }[]; bahnuebergaenge?: BahnuebergangDaten[]; fahrstrassen?: { id: string; fahrweg: string[]; durchrutschweg: string[] }[] }
