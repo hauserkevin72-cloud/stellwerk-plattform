@@ -224,7 +224,7 @@ async function begruesse() {
 }
 function angemeldet(r: Antwort) {
   if (gebaut || fenster !== 'gesamt' || sessionStorage.getItem('imSpiel')) sende('spiel');
-  else if (!app.querySelector('.menueseite')) hauptmenue(app, frage, stand, r as unknown as Ich, starteSpiel, t => sessionStorage.setItem('hinweis', t));
+  else if (!app.querySelector('.menueseite')) vomAnbieter = hauptmenue(app, frage, stand, r as unknown as Ich, starteSpiel, t => sessionStorage.setItem('hinweis', t));
 }
 // Zusatzfenster folgen der Anmeldung im Hauptfenster.
 addEventListener('storage', e => { if (e.key === 'sitzung' && e.newValue && !gebaut && fenster !== 'gesamt') neuLaden(); });

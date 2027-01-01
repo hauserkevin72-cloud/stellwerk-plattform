@@ -5,13 +5,14 @@ import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from 'nod
 export type Rolle = 'administrator' | 'entwickler' | 'moderator' | 'benutzer';
 export const ROLLEN: Rolle[] = ['administrator', 'entwickler', 'moderator', 'benutzer'];
 export interface Mail { an: string; betreff: string; text: string }
-/** Lokale Konten haben eine Nummer, zentrale eine Kennung. */
-export type KontoId = number | string;
+export type KontoId = number;
 export interface Angebot { stellwerk: string; frei: boolean; cent: number }
-export interface Konto { id: KontoId; name: string; mail: string; rolle: Rolle; haupt: boolean; gesperrt: boolean; seit: number }
-export interface Ergebnis { ok: boolean; text: string; vorgang?: string; sitzung?: string; feld?: string; mail?: Mail; konto?: Konto }
-interface Zeile { id: number; name: string; mail: string; hash: string; rolle: Rolle; gesperrt: number; seit: number; bestaetigt: 'mail' | 'test' }
-interface Vorgang { art: 'neu' | 'passwort' | 'bestaetigen'; mail: string; name: string; hash: string; code: string | null; ablauf: number; versuche: number; gesendet: number }
+export interface Konto { id: KontoId; name: string; mail: string; rolle: Rolle; haupt: boolean; gesperrt: boolean; seit: number; passwort: boolean; anbieter: string[] }
+/** Was ein fremder Anbieter über die Person sagt. `sicher`: Der Anbieter verwaltet das Postfach selbst, die Adresse gehört also wirklich ihr. */
+export interface Ausweis { anbieter: string; kennung: string; mail: string; sicher: boolean; name: string }
+export interface Ergebnis { ok: boolean; text: string; vorgang?: string; sitzung?: string; feld?: string; mail?: Mail; konto?: Konto; neu?: boolean; name?: string }
+interface Zeile { id: number; name: string; mail: string; hash: string; rolle: Rolle; gesperrt: number; seit: number; bestaetigt: 'mail' | 'anbieter' | 'test' }
+interface Vorgang { art: 'neu' | 'passwort' | 'bestaetigen' | 'anbieter'; mail: string; name: string; hash: string; code: string | null; ablauf: number; versuche: number; gesendet: number }
 
 const NAME = /^[\p{L}\d][\p{L}\d _.-]{1,18}[\p{L}\d]$/u;
 const MIN = 60_000, STUNDE = 60 * MIN, TAG = 24 * STUNDE;
@@ -46,6 +47,7 @@ const ableiten = (pw: string, salz: Buffer) => new Promise<Buffer>((gut, schlech
 const verschluesseln = async (pw: string) => { const salz = randomBytes(16); return `${salz.toString('hex')}:${(await ableiten(pw, salz)).toString('hex')}`; };
 const stimmt = async (pw: string, hash: string) => { const [s, k] = hash.split(':'); return timingSafeEqual(await ableiten(pw, Buffer.from(s!, 'hex')), Buffer.from(k!, 'hex')); };
 // Unbekannte Adressen rechnen genauso lange wie bekannte.
+const OHNE = '@ohne-adresse.invalid';
 const LEER = `${'00'.repeat(16)}:${'00'.repeat(32)}`;
 
 export class Konten {
@@ -62,19 +64,22 @@ export class Konten {
       create table if not exists nutzung (konto integer not null references konto(id) on delete cascade, stellwerk text not null, sekunden integer not null default 0, zuege integer not null default 0, zuletzt integer not null, primary key (konto, stellwerk));
       create table if not exists protokoll (zeit integer not null, wer integer not null, was text not null, ziel integer not null);
       create table if not exists besitz (konto integer not null references konto(id) on delete cascade, stellwerk text not null, seit integer not null, herkunft text not null, primary key (konto, stellwerk));
-      create table if not exists angebot (stellwerk text primary key, frei integer not null, cent integer not null);`);
+      create table if not exists angebot (stellwerk text primary key, frei integer not null, cent integer not null);
+      create table if not exists verknuepfung (anbieter text not null, kennung text not null, konto integer not null references konto(id) on delete cascade, primary key (anbieter, kennung));`);
     this.db.exec('delete from sitzung where bleiben = 0'); this.aufraeumen();
   }
   aufraeumen() { const t = this.jetzt(); this.db.prepare('delete from sitzung where ablauf < ?').run(t); this.db.prepare('delete from vorgang where ablauf < ?').run(t); this.db.prepare('delete from ereignis where zeit < ?').run(t - TAG); }
 
   private zuviel(schluessel: string, max: number, zeitraum: number) { return (this.db.prepare('select count(*) n from ereignis where schluessel = ? and zeit > ?').get(streu(schluessel), this.jetzt() - zeitraum) as { n: number }).n >= max; }
   private merke(schluessel: string) { this.db.prepare('insert into ereignis values (?, ?)').run(streu(schluessel), this.jetzt()); }
-  private zeileMail(mail: string) { return this.db.prepare('select * from konto where mail = ?').get(mail) as unknown as Zeile | undefined; }
+  private zeileMail(mail: string) { return mail.endsWith(OHNE) ? undefined : this.db.prepare('select * from konto where mail = ?').get(mail) as unknown as Zeile | undefined; }
   private zeile(id: KontoId) { return this.db.prepare('select * from konto where id = ?').get(id) as unknown as Zeile | undefined; }
   private frei(name: string) { return !this.db.prepare('select 1 from konto where name_klein = ?').get(name.toLowerCase()); }
   /** Hauptadministrator ist, wer die festgelegte Adresse bestätigt hat. Es steht in keinem änderbaren Feld. */
   private haupt(z: Zeile) { return streu(z.mail) === this.hauptadmin && (z.bestaetigt === 'mail' || this.test); }
-  private offen(z: Zeile): Konto { const haupt = this.haupt(z); return { id: z.id, name: z.name, mail: z.mail, rolle: haupt ? 'administrator' : z.rolle, haupt, gesperrt: !haupt && !!z.gesperrt, seit: z.seit }; }
+  private offen(z: Zeile): Konto { const haupt = this.haupt(z); return { id: z.id, name: z.name, mail: z.mail.endsWith(OHNE) ? '' : z.mail, rolle: haupt ? 'administrator' : z.rolle, haupt, gesperrt: !haupt && !!z.gesperrt, seit: z.seit, passwort: !!z.hash, anbieter: this.anbieterVon(z.id) }; }
+  private anbieterVon(id: KontoId) { return (this.db.prepare('select anbieter from verknuepfung where konto = ? order by anbieter').all(id) as { anbieter: string }[]).map(x => x.anbieter); }
+  private verknuepft(a: Ausweis) { return (this.db.prepare('select konto from verknuepfung where anbieter = ? and kennung = ?').get(a.anbieter, a.kennung) as { konto: number } | undefined)?.konto; }
 
   private codeMail(v: { art: Vorgang['art']; mail: string }, code: string): Mail {
     const zweck = v.art === 'passwort' ? 'Mit diesem Code legst du ein neues Passwort fest' : 'Mit diesem Code bestätigst du deine E-Mail-Adresse';
@@ -141,11 +146,38 @@ export class Konten {
     if (this.zuviel(s[0]!, 8, 15 * MIN) || this.zuviel(s[1]!, 40, 15 * MIN) || this.zuviel(s[2]!, 100, STUNDE)) return nein('Zu viele Versuche. Bitte warte 15 Minuten.');
     // Vor dem Rechnen zählen, damit gleichzeitige Versuche die Grenze nicht umgehen.
     s.forEach(x => this.merke(x));
-    const z = this.zeileMail(mail), gut = await stimmt(passwort.slice(0, 128), z?.hash ?? LEER);
+    const z = this.zeileMail(mail), gut = await stimmt(passwort.slice(0, 128), z?.hash || LEER);
     if (!z || !gut) return nein('E-Mail-Adresse oder Passwort stimmt nicht.');
     this.db.prepare('delete from ereignis where schluessel = ?').run(streu(s[0]!));
     if (z.bestaetigt === 'test' && !this.test) { const viele = this.zuVieleCodes(mail); return viele ?? { ...this.beginne('bestaetigen', mail, z.name, '', true), text: 'Bitte bestätige zuerst deine E-Mail-Adresse.' }; }
     return this.melde(this.zeile(z.id)!, bleiben);
+  }
+
+  /** Anmeldung über einen Anbieter. Eine gleiche Adresse verbindet Konten nie von selbst, sonst könnte ein fremdes Anbieterkonto ein Konto übernehmen. */
+  anmeldeMit(a: Ausweis, bleiben: boolean): Ergebnis {
+    const da = this.verknuepft(a); if (da !== undefined) return this.melde(this.zeile(da)!, bleiben);
+    const mail = mailForm(a.mail); if (mail && this.zeileMail(mail)) return nein(`Zu deiner Adresse gibt es schon ein Konto. Melde dich damit an und verbinde ${a.anbieter} in den Einstellungen.`);
+    const vorgang = randomBytes(32).toString('base64url'), t = this.jetzt(), wunsch = a.name.normalize('NFKC').replace(/[^\p{L}\d _.-]/gu, '').slice(0, 20).replace(/^[ _.-]+|[ _.-]+$/g, '');
+    this.db.prepare('insert into vorgang values (?, ?, ?, ?, ?, null, ?, 0, ?)').run(streu(vorgang), 'anbieter', mail, '', JSON.stringify(a), t + CODE_GUELTIG, t);
+    return { ok: true, text: '', neu: true, vorgang, name: NAME.test(wunsch) && this.frei(wunsch) ? wunsch : '' };
+  }
+  /** Neues Konto nach der ersten Anmeldung über einen Anbieter: Name und Zustimmung fehlen dann noch. */
+  neuMit(vorgang: string, nameRoh: string, zustimmung: boolean, bleiben: boolean): Ergebnis {
+    const id = streu(vorgang), v = this.db.prepare("select * from vorgang where id = ? and art = 'anbieter' and ablauf > ?").get(id, this.jetzt()) as unknown as Vorgang | undefined, name = nameRoh.trim().normalize('NFKC');
+    if (!v) return nein('Der Vorgang ist abgelaufen. Bitte beginne von vorn.'); const schlecht = pruefeName(name, zustimmung); if (schlecht) return schlecht; if (!this.frei(name)) return nein('Dieser Benutzername ist schon vergeben.', 'name');
+    const a = JSON.parse(v.hash) as Ausweis; if (this.verknuepft(a) !== undefined || (v.mail && this.zeileMail(v.mail))) return nein('Dazu gibt es inzwischen ein Konto. Bitte melde dich neu an.');
+    this.db.prepare('delete from vorgang where id = ?').run(id);
+    const neu = Number(this.db.prepare('insert into konto (name, name_klein, mail, hash, seit, bestaetigt) values (?, ?, ?, ?, ?, ?)').run(name, name.toLowerCase(), v.mail || streu(a.anbieter + a.kennung).slice(0, 32) + OHNE, '', this.jetzt(), a.sicher ? 'mail' : 'anbieter').lastInsertRowid);
+    this.db.prepare('insert into verknuepfung values (?, ?, ?)').run(a.anbieter, a.kennung, neu); return this.melde(this.zeile(neu)!, bleiben);
+  }
+  verbinde(id: KontoId, a: Ausweis): Ergebnis {
+    const da = this.verknuepft(a); if (da !== undefined) return da === id ? { ok: true, text: `${a.anbieter} ist verbunden.` } : nein(`Dieses ${a.anbieter}-Konto gehört schon zu einem anderen Spieler.`);
+    if (this.anbieterVon(id).includes(a.anbieter)) return nein(`Mit deinem Konto ist schon ein anderes ${a.anbieter}-Konto verbunden.`);
+    this.db.prepare('insert into verknuepfung values (?, ?, ?)').run(a.anbieter, a.kennung, id); return { ok: true, text: `${a.anbieter} ist verbunden.` };
+  }
+  trenne(id: KontoId, anbieter: string): Ergebnis {
+    const l = this.anbieterVon(id); if (!l.includes(anbieter)) return nein('Dieser Weg ist nicht verbunden.'); if (!this.zeile(id)!.hash && l.length < 2) return nein('Das ist deine einzige Anmeldung. Lege zuerst über „Passwort vergessen“ ein Passwort fest.');
+    this.db.prepare('delete from verknuepfung where konto = ? and anbieter = ?').run(id, anbieter); return { ok: true, text: `${anbieter} ist getrennt.` };
   }
 
   vergessen(mailRoh: string, ip: string): Ergebnis {
@@ -173,7 +205,7 @@ export class Konten {
 
   private async eigenes(id: KontoId, passwort: string): Promise<Ergebnis | null> {
     const s = 'eigen:' + id; if (this.zuviel(s, 8, 15 * MIN)) return nein('Zu viele Versuche. Bitte warte 15 Minuten.'); this.merke(s);
-    return await stimmt(passwort.slice(0, 128), this.zeile(id)?.hash ?? LEER) ? null : nein('Das aktuelle Passwort stimmt nicht.', 'alt');
+    return await stimmt(passwort.slice(0, 128), this.zeile(id)?.hash || LEER) ? null : nein('Das aktuelle Passwort stimmt nicht.', 'alt');
   }
   async aenderePasswort(id: KontoId, alt: string, passwort: string, wiederholung: string): Promise<Ergebnis> {
     const z = this.zeile(id); if (!z) return nein('Das Konto gibt es nicht mehr.');
@@ -186,7 +218,7 @@ export class Konten {
   async loesche(id: KontoId, passwort: string): Promise<Ergebnis> {
     const z = this.zeile(id); if (!z) return nein('Das Konto gibt es nicht mehr.');
     if (this.haupt(z)) return nein('Das Konto des Hauptadministrators kann hier nicht gelöscht werden.');
-    const falsch = await this.eigenes(id, passwort); if (falsch) return falsch;
+    const falsch = z.hash ? await this.eigenes(id, passwort) : passwort.trim().toLowerCase() === z.name.toLowerCase() ? null : nein('Bitte gib zur Bestätigung deinen Benutzernamen ein.', 'alt'); if (falsch) return falsch;
     this.db.prepare('delete from protokoll where wer = ? or ziel = ?').run(id, id); this.db.prepare('delete from konto where id = ?').run(id); return { ok: true, text: 'Dein Konto und deine Spielstände wurden gelöscht.' };
   }
 

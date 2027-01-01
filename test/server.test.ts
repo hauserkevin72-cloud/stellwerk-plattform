@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WebSocket } from 'ws';
-import { base44Nachbau } from './base44-nachbau.ts';
+import { dienst } from './dienst.ts';
 
 type M = Record<string, any>;
 const PW = 'Weiche-19-Eyach', freierPort = () => new Promise<number>(g => { const s = createServer().listen(0, '127.0.0.1', () => { const p = (s.address() as AddressInfo).port; s.close(() => g(p)); }); });
@@ -45,10 +45,12 @@ test('Mit Mailversand kommt der Code nur per Mail', async t => {
 });
 
 test('Zentrale Konten: gesperrtes Stellwerk bleibt zu, Google-Anmeldung kommt im richtigen Fenster an', async t => {
-  const b = await base44Nachbau(); t.after(b.zu); const s = await starte(t, { BASE44_APP: 'app1', BASE44_ADRESSE: b.adresse, BASE44_SCHNITTSTELLE: b.adresse, OHNE_BROWSER: '1' }), c = await s.verbinde(), fremd = await s.verbinde(); assert.deepEqual((await c.warte(m => m.typ === 'hallo')).stand, { art: 'base44', anbieter: ['Google'] });
-  const g = await c.frage('anbieterBeginn', { anbieter: 'Google' }), rueck = new URL(new URL(g.url).searchParams.get('from_url')!); await fetch(`http://127.0.0.1:${s.port}/angemeldet?zustand=falsch&access_token=x`, { redirect: 'manual' });
-  rueck.searchParams.set('access_token', 'token-' + b.anlegen('g@beispiel.test').id); const a = await fetch(rueck, { redirect: 'manual' }); assert.equal(a.status, 303); assert.equal(a.headers.get('location'), '/fertig.html'); const neu = await c.warte(m => m.typ === 'anbieter'); assert.ok(neu.neu); assert.ok(!fremd.post.some(m => m.typ === 'anbieter'));
-  const r = await c.frage('benutzername', { vorgang: neu.vorgang, name: 'Gerd', zustimmung: true }); assert.ok(r.sitzung); assert.equal(r.server.version, '0.4.0');
-  b.daten.Angebot!.push({ id: 'x', stellwerk: 'lindental', frei: false, cent: 499 }); assert.equal((await c.frage('ich')).stellwerke[1].meins, false); c.sende('spiel', 'lindental'); await c.warte(m => m.typ === 'gesperrt'); assert.ok(!c.post.some(m => m.typ === 'aufbau'));
+  const d = await dienst(t), s = await starte(t, { KONTODIENST: d.adresse, OHNE_BROWSER: '1' }), c = await s.verbinde(), fremd = await s.verbinde(); assert.deepEqual((await c.warte(m => m.typ === 'hallo')).stand, { art: 'zentral', anbieter: ['Google'] });
+  const g = await c.frage('anbieterBeginn', { anbieter: 'Google' }); assert.equal(g.geheim, undefined); await fetch(`http://127.0.0.1:${s.port}/angemeldet?zustand=falsch&code=x`, { redirect: 'manual' });
+  const heim = await d.imBrowser(g.url, { sub: 'g1', email: 'gerd@gmail.com', email_verified: true, given_name: 'Gerd' }); assert.ok(heim.startsWith(`http://127.0.0.1:${s.port}/angemeldet?`)); const a = await fetch(heim, { redirect: 'manual' }); assert.equal(a.headers.get('location'), '/fertig.html');
+  const neu = await c.warte(m => m.typ === 'anbieter'); assert.ok(neu.neu); assert.equal(neu.name, 'Gerd'); assert.ok(!fremd.post.some(m => m.typ === 'anbieter'));
+  const r = await c.frage('benutzername', { vorgang: neu.vorgang, name: 'Gerd', zustimmung: true }); assert.ok(r.sitzung, r.text); assert.equal(r.server.version, '0.4.0');
+  const chef = await d.konto('Chef', 'chef@beispiel.test'); assert.ok((await d.frage('angebot', { stellwerk: 'lindental', frei: false, cent: 499 }, chef)).ok);
+  assert.equal((await c.frage('ich')).stellwerke[1].meins, false); c.sende('spiel', 'lindental'); await c.warte(m => m.typ === 'gesperrt'); assert.ok(!c.post.some(m => m.typ === 'aufbau'));
   c.sende('spiel'); await c.warte(m => m.typ === 'aufbau' && m.paket.stellwerk === 'rottenburg'); assert.equal(readdirSync(join(s.ordner, 'spieler')).length, 1); await c.frage('abmelden'); await c.warte(m => m.typ === 'abgemeldet');
 });

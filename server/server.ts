@@ -7,7 +7,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { randomBytes } from 'node:crypto';
 import { Konten, type KontoId } from './konten.ts';
 import { versand } from './post.ts';
-import { Base44, type Base44Zugang } from './base44.ts';
+import { Fern } from './fern.ts';
 import { KATALOG, VERSION } from './katalog.ts';
 import { KONTOFRAGEN, LokaleQuelle, nein, txt, type Antwort, type Ich, type Quelle, type W } from './quelle.ts';
 import { oeffneBrowser } from './browser.ts';
@@ -19,13 +19,10 @@ const ordner = process.env.SPIELSTAND ?? resolve(wurzel, 'spielstand'); mkdirSyn
 /** Prüfsumme der Adresse des Hauptadministrators. Die Adresse selbst steht nicht im Programm. */
 const HAUPTADMIN = process.env.HAUPTADMIN_SHA256 ?? '4115a679497415f6adac8d3a9984236f4bba311cfe1f7d95ba2638b958d8671b';
 const start = Date.now();
-/** Mit `dienst.json` neben dem Programm liegen die Konten zentral bei Base44, sonst im Testbetrieb auf diesem Rechner. */
-function zentral(): Base44Zugang | null {
-  const e = process.env, f = resolve(wurzel, 'dienst.json'); if (e.BASE44_APP) return { app: e.BASE44_APP, adresse: e.BASE44_ADRESSE ?? '', anbieter: (e.BASE44_ANBIETER ?? 'Google').split(',').filter(Boolean), schnittstelle: e.BASE44_SCHNITTSTELLE };
-  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) as Base44Zugang : null;
-}
+/** Mit `dienst.json` neben dem Programm liegen die Konten zentral beim Kontodienst, sonst im Testbetrieb auf diesem Rechner. */
+const dienstDatei = resolve(wurzel, 'dienst.json'), dienst: string | undefined = process.env.KONTODIENST || (existsSync(dienstDatei) ? (JSON.parse(readFileSync(dienstDatei, 'utf8')) as { adresse: string }).adresse : undefined);
 function lokal(): Quelle { const post = versand(), datei = resolve(ordner, 'konten.sqlite'), k = new Konten(datei, { test: !post, hauptadmin: HAUPTADMIN }); try { chmodSync(datei, 0o600); } catch { /* Windows schützt über den Benutzerordner */ } setInterval(() => k.aufraeumen(), 600_000); return new LokaleQuelle(k, post); }
-const dienst = zentral(), quelle: Quelle = dienst ? new Base44(dienst, ordner) : lokal();
+const fern = dienst ? new Fern(dienst, ordner) : null, quelle: Quelle = fern ?? lokal(); await fern?.holeStand();
 
 const sprache = new Sprachpaket(process.env.SPRACHPAKET ?? resolve(ordner, 'sprachpaket'));
 const dist = resolve(wurzel, 'dist'), arten: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
@@ -83,28 +80,28 @@ const verteile = (s: Spiel) => { const l = s.lage(sprache.lage); for (const x of
 const amServer = (i: Ich) => ({ ...i, server: { seit: start, version: VERSION, spieler: spiele.size } });
 function willkommen(p: Platz, r: Antwort): W { if (!r.ok || !r.sitzung || !r.konto) return r; p.sitzung = r.sitzung; p.ich = { konto: r.konto, nutzung: r.nutzung, stellwerke: r.stellwerke } as Ich; return { ...r, ...amServer(p.ich) }; }
 
-/** Anmeldung über einen Anbieter: Der Browser kommt mit dem Zugang auf diesen Rechner zurück. Nur wer hier begonnen hat, kennt den Zustand. */
-const unterwegs = new Map<string, { p: Platz; bleiben: boolean; bis: number }>();
-function anbieterBeginn(p: Platz, name: string, bleiben: boolean): W {
-  const zustand = randomBytes(24).toString('base64url'), url = quelle.anbieterAdresse?.(name, `http://127.0.0.1:${port}/angemeldet?zustand=${zustand}`); if (!url) return nein('Dieser Weg ist nicht eingerichtet.');
-  for (const [z, u] of unterwegs) if (u.p === p || u.bis < Date.now()) unterwegs.delete(z); unterwegs.set(zustand, { p, bleiben, bis: Date.now() + 600_000 }); oeffneBrowser(url); return { ok: true, text: '', url };
+/** Anmeldung über einen Anbieter: Der Browser kommt mit einem Einmalcode auf diesen Rechner zurück. Nur wer hier begonnen hat, kennt Zustand und Geheimnis. */
+const unterwegs = new Map<string, { p: Platz; geheim: string; w: W; bis: number }>();
+async function anbieterBeginn(p: Platz, w: W): Promise<W> {
+  if (!fern) return nein('Dieser Weg ist nicht eingerichtet.'); const zustand = randomBytes(32).toString('base64url'), { geheim, ...a } = await fern.anbieterBeginn(txt(w, 'anbieter'), zustand, port); if (!a.ok || !a.url || !geheim) return a;
+  for (const [z, u] of unterwegs) if (u.p === p || u.bis < Date.now()) unterwegs.delete(z); unterwegs.set(zustand, { p, geheim, w: { bleiben: w.bleiben === true, verbinden: w.verbinden === true }, bis: Date.now() + 600_000 }); oeffneBrowser(a.url); return a;
 }
-function rueckkehr(w: URLSearchParams) {
-  const zustand = w.get('zustand') ?? '', u = unterwegs.get(zustand), token = w.get('access_token'); if (!u || u.bis < Date.now()) return; unterwegs.delete(zustand); const { p } = u;
-  if (!token || !quelle.mitToken) { sende(p, { typ: 'anbieter', ...nein('Die Anmeldung wurde abgebrochen.') }); return; }
-  quelle.mitToken(token, u.bleiben).then(r => sende(p, { typ: 'anbieter', ...willkommen(p, r) })).catch(() => sende(p, { typ: 'anbieter', ...nein('Das hat nicht geklappt. Bitte versuche es noch einmal.') }));
+function rueckkehr(x: URLSearchParams) {
+  const zustand = x.get('zustand') ?? '', u = unterwegs.get(zustand), code = x.get('code'); if (!fern || !u || u.bis < Date.now()) return; unterwegs.delete(zustand); const { p } = u;
+  if (!code) { sende(p, { typ: 'anbieter', ...nein('Die Anmeldung wurde abgebrochen.') }); return; }
+  void fern.frage('anbieterAbschluss', { ...u.w, code, geheim: u.geheim }, u.w.verbinden ? p.sitzung : '').then(r => sende(p, { typ: 'anbieter', ...willkommen(p, r) }));
 }
 
 async function kontoAnfrage(p: Platz, typ: string, w: W, nr: unknown) {
   let r: W; const id = p.ich?.konto.id;
   try {
-    if (typ === 'anbieterBeginn') r = anbieterBeginn(p, txt(w, 'anbieter'), w.bleiben === true);
+    if (typ === 'anbieterBeginn') r = await anbieterBeginn(p, w);
     else {
       const a = await quelle.frage(typ, w, p.sitzung, p.ip); r = willkommen(p, a);
       if (typ === 'ich' && a.ok && a.konto) { p.ich = { konto: a.konto, nutzung: a.nutzung, stellwerke: a.stellwerke } as Ich; r = { ...a, ...amServer(p.ich) }; }
       // Nach dem Löschen darf der laufende Spielstand nicht noch einmal geschrieben werden.
       if (a.geloescht && id !== undefined) { spiele.delete(id); for (const q of plaetze) if (q.ich?.konto.id === id) q.spiel = null; rmSync(eigenerOrdner(id), { recursive: true, force: true }); }
-      if (a.abgemeldet && id !== undefined) { sende(p, { typ: 'antwort', nr, ...r }); for (const q of plaetze) if (q.ich?.konto.id === id) wirfRaus(q); return; }
+      if (a.abgemeldet && id !== undefined) { const sitzung = p.sitzung; sende(p, { typ: 'antwort', nr, ...r }); for (const q of plaetze) if (q.ich?.konto.id === id && (typ !== 'abmelden' || q.sitzung === sitzung)) wirfRaus(q); return; }
     }
   } catch (e) { console.error(typ, (e as Error).message); r = nein('Das hat nicht geklappt. Bitte versuche es noch einmal.'); }
   sende(p, { typ: 'antwort', nr, ...r }); await pruefeSitzungen();
@@ -144,7 +141,7 @@ setInterval(() => { for (const s of spiele.values()) sendeLeidis(s); }, 1000);
 const alles = () => { for (const s of spiele.values()) { const p = [...plaetze].find(q => q.spiel === s); if (p) sichere(p, s); else s.speichere(); } };
 const schluss = async () => { alles(); sprache.ende(); await quelle.ende(); process.exit(0); };
 setInterval(() => { for (const s of spiele.values()) sendeRis(s); }, 1000);
-setInterval(() => { alles(); void pruefeSitzungen(); }, 5000);
+setInterval(() => { alles(); void pruefeSitzungen(); }, 5000); if (fern) setInterval(() => void fern.holeStand(), 600_000);
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => void schluss());
 // Vom Programm gestartet: mit dem Programm enden.
 if (process.argv.includes('--mit-programm')) process.stdin.on('end', () => void schluss()).resume();
