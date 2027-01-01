@@ -62,10 +62,10 @@ test('RIS: Eingaben gelten nach einer Pause am selben Tag weiter, auch für die 
 });
 test('RIS: IST-Meldungen an jeder Betriebsstelle, auch bei Durchfahrt, und danach gilt wieder die automatische Prognose', () => {
   const k = neu(), nr = '32500'; assert.deepEqual([fahrt(k, nr).ist, fahrt(k, nr).halte.every(h => h.von === '')], [[], true]);
-  fahreBis(k, 17700); assert.deepEqual(fahrt(k, nr).ist, [{ zeit: 17640, ort: 'Horb', art: 'Abfahrt', spaet: 0 }]); assert.equal(fahrt(k, nr).halte[2]!.von, 'auto');
+  fahreBis(k, 17700); assert.deepEqual(fahrt(k, nr).ist, [{ zeit: 17640, ort: 'Horb', code: 'TH', art: 'Abfahrt', spaet: 0 }]); assert.equal(fahrt(k, nr).halte[2]!.von, 'auto');
   ok(k, { art: 'prognose', zug: nr, halte: [2], minuten: 20 }); const bier = () => fahrt(k, nr).halte.find(h => h.name === 'Bieringen')!; assert.deepEqual([bier().von, bier().spaetAb], ['hand', 20]);
   fahreBis(k, 18400); assert.equal(fahrt(k, nr).ist[0]!.ort, 'Eyach'); assert.deepEqual([bier().von, bier().spaetAb], ['auto', 0]); nein(k, { art: 'gleis', zug: nr, halte: [0], gleis: '502' }, /hinter sich/);
-  fahreBis(k, 20400); const f = fahrt(k, nr); assert.equal(f.stand, 'x'); assert.deepEqual(f.ist.map(i => `${i.ort} ${i.art}`).reverse().filter(x => !/Ankunft/.test(x)), ['Horb Abfahrt', 'Mühlen Abfahrt', 'Eyach Abfahrt', 'Bieringen Abfahrt', 'Bad Niedernau Abfahrt', 'Rottenburg Abfahrt', 'Kiebingen Abfahrt', 'Kilchberg Durchfahrt']); assert.equal(f.ist[0]!.ort, 'Tübingen Hbf');
+  fahreBis(k, 20400); const f = fahrt(k, nr); assert.equal(f.stand, 'x'); assert.deepEqual(f.ist.map(i => `${i.ort} ${i.art}`).reverse().filter(x => !/Ankunft/.test(x)), ['Horb Abfahrt', 'Mühlen Abfahrt', 'Eyach Abfahrt', 'Bieringen Abfahrt', 'Bad Niedernau Abfahrt', 'Rottenburg Abfahrt', 'Kiebingen Abfahrt', 'Kilchberg Durchfahrt']); assert.equal(f.ist[0]!.ort, 'Tübingen Hbf'); assert.equal(f.ist.find(i => i.art === 'Durchfahrt')!.code, 'TKC');
 });
 test('RIS: Gestellte Fahrstraße meldet den Gleiswechsel, Nachrichten an Mitarbeiter werden gelesen', () => {
   const k = neu(), nr = '32500'; k.laufe(490); assert.ok(k.z.zuege.some(z => z.plan === nr)); const eyach = () => fahrt(k, nr).halte.find(h => h.name === 'Eyach')!.gleisNeu;
