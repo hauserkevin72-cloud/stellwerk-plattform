@@ -26,7 +26,7 @@ function lokal(): Quelle { const post = versand(), datei = resolve(ordner, 'kont
 const quelle: Quelle = !dienst ? lokal() : 'base44' in dienst ? new Base44(dienst.base44, ordner) : new Fern(dienst.adresse, ordner); if (quelle instanceof Fern) { await quelle.holeStand(); setInterval(() => void quelle.holeStand(), 600_000); }
 
 const sprache = new Sprachpaket(process.env.SPRACHPAKET ?? resolve(ordner, 'sprachpaket'));
-const dist = resolve(wurzel, 'dist'), arten: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
+const dist = resolve(wurzel, 'dist'), arten: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const erlaubt = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
 const http = createServer((q, a) => {
   if (!erlaubt.has(q.headers.host ?? '')) { a.writeHead(403).end(); return; }
