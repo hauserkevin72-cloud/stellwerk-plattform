@@ -23,7 +23,7 @@ export class Klangwerk {
     const ende = (x: number) => { v.gain.setTargetAtTime(0, x, 0.01); q.stop(x + 0.1); }; if (dauer) ende(t + dauer); return ende;
   }
   /** Dauerton, solange `an` gilt. */
-  dauer(k: Klang, an: boolean, t: number) { const ende = this.laeufe.get(k); if (an && !ende && this.speicher.has(k)) this.laeufe.set(k, this.spiele(k, t)); else if (!an && ende) { ende(t); this.laeufe.delete(k); } }
+  dauer(k: Klang, an: boolean, t: number, hoehe = 1) { const ende = this.laeufe.get(k); if (an && !ende && this.speicher.has(k)) this.laeufe.set(k, this.spiele(k, t, undefined, hoehe)); else if (!an && ende) { ende(t); this.laeufe.delete(k); } }
 
   lage(l: Lage, t: number) {
     const neu = this.nr < 0;
@@ -40,7 +40,7 @@ export class Klangwerk {
 // ---------- Anschluss an das Programm ----------
 const KEY = 'ton', kanal = new BroadcastChannel('stellbezirk-ton');
 const lies = (): TonWerte => { let w: Partial<TonWerte> = {}; try { w = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<TonWerte>; } catch { /* Grundwerte */ } return { an: w.an ?? true, gesamt: w.gesamt ?? 0.7 }; };
-let werte = lies(), werk: Klangwerk | null = null, ctx: AudioContext | null = null, klingelt = false, gedaempft = false;
+let werte = lies(), werk: Klangwerk | null = null, ctx: AudioContext | null = null, klingelt = false, eilig = false, gedaempft = false;
 const uebernimm = () => { werte = lies(); werk?.stelle(werte, ctx!.currentTime); };
 function setze(w: Partial<TonWerte>) { localStorage.setItem(KEY, JSON.stringify({ ...werte, ...w })); uebernimm(); }
 addEventListener('storage', e => { if (e.key === KEY) uebernimm(); });
@@ -53,9 +53,11 @@ export function tonStart(auf: TonAufbau) {
   const bereit = () => { if (c.state !== 'running' || gefragt) return; gefragt = true; if (navigator.locks) void navigator.locks.request('stellbezirk-ton', () => { spiele(); return new Promise<void>(() => {}); }); else spiele(); };
   c.onstatechange = bereit; bereit(); for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (c.state !== 'running') void c.resume(); }, true);
 }
-export function tonLage(l: Lage) { if (!werk || ctx!.state !== 'running') return; werk.lage(l, ctx!.currentTime); werk.dauer('telefon', klingelt, ctx!.currentTime); }
-/** Klingelton für ankommende Anrufe. In jedem Fenster aus der Lage aufrufen, hörbar ist er nur einmal. */
-export function klingeln(an: boolean) { klingelt = an; }
+export function tonLage(l: Lage) { if (!werk || ctx!.state !== 'running') return; werk.lage(l, ctx!.currentTime); werk.dauer('telefon', klingelt, ctx!.currentTime, eilig ? 1.35 : 1); }
+/** Klingelton für ankommende Anrufe, bei dringenden schneller und höher. In jedem Fenster aus der Lage aufrufen, hörbar ist er nur einmal. */
+export function klingeln(an: boolean, dringend = false) { if (an !== klingelt) eilig = dringend; klingelt = an; }
+/** Eingestellte Lautstärke von 0 bis 1, auch für die Töne des Funkgeräts. */
+export const lautstaerke = () => werte.an ? werte.gesamt ** 2 : 0;
 /** Alle Töne leise stellen, solange gesprochen wird. Wirkt in allen Fenstern. */
 export function daempfe(an: boolean) { if (an === gedaempft) return; gedaempft = an; kanal.postMessage(an); werk?.daempfe(an, ctx!.currentTime); }
 

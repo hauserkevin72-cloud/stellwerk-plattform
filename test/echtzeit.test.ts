@@ -43,6 +43,7 @@ test('Echtzeit: das Spiel folgt der Uhr, holt kurze Lücken nach und übernimmt 
   let jetzt = new Date('2027-01-14T08:25:00Z'); const wurzel = fileURLToPath(new URL('..', import.meta.url)), s = new Spiel(wurzel, ordner, 'rottenburg', () => jetzt), uhr = () => Math.round(s.kern.zeit);
   assert.equal(uhr(), (9 * 60 + 25) * 60); s.handle('tempo', 8); s.handle('pause', true); jetzt = new Date(+jetzt + 30_000); const erster = s.kern; s.laufe(1); assert.equal(uhr(), (9 * 60 + 25.5) * 60); assert.equal(s.kern, erster);
   s.speichere(); assert.equal(Math.round(new Spiel(wurzel, ordner, 'rottenburg', () => jetzt).kern.zeit), uhr());
-  jetzt = new Date(+jetzt + 3600_000); s.laufe(1); assert.notEqual(s.kern, erster); assert.equal(uhr(), (10 * 60 + 25.5) * 60); assert.equal(s.neuerTag, false);
+  s.handle('ereignisse', true); const nr = s.kern.z.funk!.nr = 40;
+  jetzt = new Date(+jetzt + 3600_000); s.laufe(1); assert.notEqual(s.kern, erster); assert.equal(s.funk.z, s.kern.z.funk); assert.ok(s.funk.z.nr >= nr); assert.ok(s.kern.z.ereignisse?.an); assert.equal(uhr(), (10 * 60 + 25.5) * 60); assert.equal(s.neuerTag, false);
   jetzt = new Date('2027-01-16T08:25:00Z'); s.laufe(1); assert.ok(s.neuerTag); assert.ok(s.paket.fahrplan.some(x => x.nr === '32549'));
 });
