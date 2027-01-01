@@ -38,7 +38,7 @@ export class Funk {
   private gleisIn(nr: string, bahnhof?: string) { return this.k.paket.abschnitte.find(a => this.gleis(a.id) && a.bahnhof === bahnhof && (this.nummer(a.id) === nr || a.id === nr)); }
   private halte(p: FahrplanEintrag) { return p.halte ?? [{ gleis: p.gleis, abfahrt: p.abfahrt }]; }
   /** Züge, die im Stellbereich fahren oder in den nächsten zehn Minuten kommen. */
-  private erreichbar() { return [...this.k.z.zuege.map(x => x.nr), ...this.k.paket.fahrplan.filter(p => this.k.z.offen.includes(p.nr) && this.k.paket.strecken.some(s => s.id === p.von) && p.einbruch - this.k.zeit < 600).map(p => p.nr)]; }
+  private erreichbar() { return [...this.k.z.zuege.map(x => x.nr), ...this.k.paket.fahrplan.filter(p => this.k.kommt(p.nr) && this.k.paket.strecken.some(s => s.id === p.von) && p.einbruch - this.k.zeit < 600).map(p => p.nr)]; }
   private signal(x: ZugZustand) { return this.k.paket.signale.find(s => s.abschnitt === x.spur.at(-1) && s.richtung === x.richtung); }
   private signalName(id: string) { return this.k.paket.bezirk + id; }
   private uhr(s: number) { const m = Math.max(0, Math.ceil(s / 60)); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
@@ -241,7 +241,7 @@ export class Funk {
   // ---------- Nachbarstellwerke ----------
   private anStelle(h: Gehoert) {
     const g = this.z.gespraech!, s = this.k.paket.strecken.find(q => q.id === g.partner.id)!, t = h.text, a = g.anliegen, zs = this.k.z.strecken[s.id]!, name = s.nachbar;
-    const kommend = this.k.paket.fahrplan.filter(p => p.von === s.id && this.k.z.offen.includes(p.nr)), alle = this.k.paket.fahrplan.filter(p => p.von === s.id || p.nach === s.id).map(p => p.nr), nr = findeZug(h.zahlen, alle) ?? (a?.typ === 'erlaubnis' ? a.zug : null);
+    const kommend = this.k.paket.fahrplan.filter(p => p.von === s.id && this.k.kommt(p.nr)), alle = this.k.paket.fahrplan.filter(p => p.von === s.id || p.nach === s.id).map(p => p.nr), nr = findeZug(h.zahlen, alle) ?? (a?.typ === 'erlaubnis' ? a.zug : null);
     if (nothalt(t)) { (this.k.z.zurueck ??= []).push(...kommend.map(p => p.nr).filter(q => !this.k.z.zurueck!.includes(q))); this.ende(`Verstanden, ich lasse keinen Zug mehr nach ${this.ort} ab. Ende.`); return; }
     if (/zurück ?halten|halten sie|nicht ablassen|nicht schicken|behalten/.test(t) || (a?.typ === 'erlaubnis' && NEIN.test(t))) {
       const z = nr ?? kommend[0]?.nr; if (!z || !kommend.some(p => p.nr === z)) { this.sagt('Welchen Zug soll ich zurückhalten?'); return; }
@@ -308,7 +308,7 @@ export class Funk {
     this.beobachteArbeiten();
     for (const x of this.k.z.zuege) { const alt = z.nummern[x.tf ?? x.nr]; z.nummern[x.tf ?? x.nr] = x.nr; if (alt && alt !== x.nr) this.umbenannt(alt, x.nr); }
     for (const x of this.k.z.zuege) this.beobachte(x, jetzt);
-    for (const s of this.nachbarn()) if (this.k.z.strecken[s.id]!.erlaubnis === 'eigen') for (const p of this.k.paket.fahrplan) if (p.von === s.id && this.k.z.offen.includes(p.nr) && !this.k.z.zurueck?.includes(p.nr) && p.einbruch - this.k.zeit <= 60 && this.einmal(`e${p.nr}`)) this.rufe(this.partnerStelle(s), { typ: 'erlaubnis', zug: p.nr });
+    for (const s of this.nachbarn()) if (this.k.z.strecken[s.id]!.erlaubnis === 'eigen') for (const p of this.k.paket.fahrplan) if (p.von === s.id && this.k.kommt(p.nr) && !this.k.z.zurueck?.includes(p.nr) && p.einbruch - this.k.zeit <= 60 && this.einmal(`e${p.nr}`)) this.rufe(this.partnerStelle(s), { typ: 'erlaubnis', zug: p.nr });
     const da = new Set(this.k.z.zuege.map(x => x.nr)); z.anrufe = z.anrufe.filter(a => a.partner.art !== 'zug' || da.has(a.partner.id));
     const tf = new Set(this.k.z.zuege.map(x => x.tf ?? x.nr)); for (const k of Object.keys(z.nummern)) if (!tf.has(k)) delete z.nummern[k];
     for (const m of [z.steht, z.naechster, z.rang]) for (const nr of Object.keys(m)) if (!da.has(nr) && /^\d/.test(nr) && !this.nachbarn().some(s => s.id === nr)) delete m[nr];
@@ -342,7 +342,7 @@ export class Funk {
     if (g.frage) return ['Ja, das ist richtig.', 'Nein, das ist falsch.'];
     if (g.richtung === 'an' && !g.worte.length) return [`Fahrdienstleiter ${this.ort}.`];
     if (g.partner.art === 'extern') return g.anliegen ? ['Verstanden, danke.'] : [...this.stoerungen().map(s => `Störung an ${s.ort}, bitte einen Entstörer schicken.`), 'Danke, Ende.'];
-    if (g.partner.art === 'stelle') { const s = this.nachbarn().find(q => q.id === nr)!, kommt = this.k.paket.fahrplan.find(p => p.von === nr && this.k.z.offen.includes(p.nr)), geht = this.k.z.zuege.find(q => this.plan(q.nr)?.nach === s.id); return [...(a?.typ === 'erlaubnis' ? ['Ja, Sie bekommen die Erlaubnis.'] : []), ...(geht ? [`Wird Zug ${geht.nr} angenommen?`] : []), ...(kommt ? [`Wann kommt Zug ${kommt.nr}?`, this.k.z.zurueck?.includes(kommt.nr) ? `Zug ${kommt.nr} kann kommen.` : `Bitte Zug ${kommt.nr} zurückhalten.`] : []), 'Danke, Ende.']; }
+    if (g.partner.art === 'stelle') { const s = this.nachbarn().find(q => q.id === nr)!, kommt = this.k.paket.fahrplan.find(p => p.von === nr && this.k.kommt(p.nr)), geht = this.k.z.zuege.find(q => this.plan(q.nr)?.nach === s.id); return [...(a?.typ === 'erlaubnis' ? ['Ja, Sie bekommen die Erlaubnis.'] : []), ...(geht ? [`Wird Zug ${geht.nr} angenommen?`] : []), ...(kommt ? [`Wann kommt Zug ${kommt.nr}?`, this.k.z.zurueck?.includes(kommt.nr) ? `Zug ${kommt.nr} kann kommen.` : `Bitte Zug ${kommt.nr} zurückhalten.`] : []), 'Danke, Ende.']; }
     const r = this.z.rang[nr]; if (x?.wartet === 'nothalt') return ['Sie dürfen die Fahrt fortsetzen.'];
     if (r) return r.phase === 'kehrt' ? [`Fahrweg nach Gleis ${this.nummer(r.ziel)} ist eingestellt, Zustimmung zur Fahrt.`, 'Bitte noch warten.'] : ['Verstanden, Ende.'];
     const l: string[] = [], steht = this.gleis(x?.spur.at(-1)), p = this.plan(nr);

@@ -97,6 +97,11 @@ test('Anrufliste nennt Rufnummer und Dauer, Notruf heißt wie im Zugfunk', () =>
   f.waehleNummer('299'); assert.equal(f.lage().gespraech!.name, 'Notruf Zugfunk');
 });
 
+test('Im RIS ausgefallener Zug ruft nicht und wird nicht angekündigt', () => {
+  const { k, f, bis } = neu([G('22801', { einbruch: 21900 })]); assert.ok(f.lage().zuege.some(z => z.nr === '22801')); k.z.ris = { fahrten: { 22801: { ausfall: true } }, stoerungen: [], nr: 0 };
+  assert.ok(!f.lage().zuege.length); assert.throws(() => bis(() => f.z.anrufe.length, 500));
+});
+
 test('Wendet der Zug, bleiben Lokführer, Stimme und Gespräch', () => {
   const a = G('22801', { nach: '201', wird: '22802', abfahrt: 0, halte: [{ gleis: '201', abfahrt: 0 }] }), b = G('22802', { von: '201', nach: '1TT' }), { k, f, ruf, bis, letztes } = neu([a, b]); steht(k, '201', { nr: '22801', richtung: 'west', laenge: 55, haltIn: '201' });
   ruf('22801'); const vorher = f.z.gespraech!.partner; bis(() => k.z.zuege[0]!.nr === '22802', 400); bis(() => f.z.gespraech!.partner.id === '22802', 2); assert.equal(f.z.gespraech!.partner.person, vorher.person); assert.deepEqual(f.z.gespraech!.partner.stimme, vorher.stimme);

@@ -1,1 +1,1 @@
-{ "identifier": "fenster", "windows": ["gesamt", "lupe", "lupe2", "bereichsuebersicht", "kommunikation", "funk", "fahrplan"], "permissions": ["core:default", "core:webview:allow-create-webview-window", "core:window:allow-set-focus"] }
+{ "identifier": "fenster", "windows": ["gesamt", "lupe", "lupe2", "bereichsuebersicht", "kommunikation", "funk", "fahrplan", "ris"], "permissions": ["core:default", "core:webview:allow-create-webview-window", "core:window:allow-set-focus"] }

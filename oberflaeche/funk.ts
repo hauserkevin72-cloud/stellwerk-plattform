@@ -28,7 +28,7 @@ function zeichen(d: string, drehung = 0, strich = false) {
   if (drehung) w.setAttribute('transform', `rotate(${drehung} 12 12)`); if (strich) { w.setAttribute('fill', 'none'); w.setAttribute('stroke', 'currentColor'); w.setAttribute('stroke-width', '2'); w.setAttribute('stroke-linecap', 'round'); w.setAttribute('stroke-linejoin', 'round'); } else w.setAttribute('fill', 'currentColor'); v.append(w); return v as unknown as Node;
 }
 
-export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fenster?: () => void) {
+export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void) {
   let l: FunkLage | null = null, hier = false, ansicht: Ansicht = 'zug', vorher: Ansicht = 'zug', wahl: Wahl | null = null, anruf = 0, nummer = '', fehler = '', gewaehlt = 0, hinweis = '', mikAn = localStorage.getItem('funkMikrofon') !== 'aus', taste = localStorage.getItem('funkTaste') === '1', gehalten = false, wartet = 0, oeffnet = false, gesprochen = 0, geklingelt = 0, geklickt = -1e6;
   const mik = new Mikrofon(), ton = new Funkton(nr => sende('ton', nr), () => l?.sprache.zustand !== 'bereit');
   const nimm = (typ: string, wert?: unknown) => { hier = true; geklickt = performance.now(); hinweis = fehler = ''; sende(typ, wert); };
@@ -63,7 +63,7 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
   const reiter = (a: Ansicht, t: string) => { const k = el('button', { textContent: t, onclick: () => geh(a) }); k.dataset.a = a; return k; };
   const seite = el('nav', { className: 'f-seite', ariaLabel: 'Anrufe' }, reiter('schlange', 'Warteschlange'), reiter('journal', 'Anrufliste'));
   const sammel = el('button', { textContent: 'Sammelruf', title: 'Alle Triebfahrzeugführer im Bereich', onclick: () => nimm('waehle', { art: 'gruppe', id: 'alle' }) });
-  const reihe = el('nav', { className: 'f-reihe', ariaLabel: 'Verzeichnisse' }, reiter('zug', 'Zugfunk'), reiter('rangier', 'Rangierfunk'), reiter('fdl', 'Fdl'), reiter('dienste', 'Fachdienste'), sammel, reiter('buch', 'Telefonbuch'), reiter('sprache', 'Sprache'), ...(fenster ? [el('button', { className: 'f-fenster', textContent: 'Fenster', title: 'Als eigenes Fenster öffnen, zum Beispiel auf einem anderen Monitor', onclick: fenster })] : []));
+  const reihe = el('nav', { className: 'f-reihe', ariaLabel: 'Verzeichnisse' }, reiter('zug', 'Zugfunk'), reiter('rangier', 'Rangierfunk'), reiter('fdl', 'Fdl'), reiter('dienste', 'Fachdienste'), sammel, reiter('buch', 'Telefonbuch'), reiter('sprache', 'Sprache'));
 
   // Untere Tastenreihe
   const knopf = (kl: string, titel: string, z: Node, onclick: () => void) => el('button', { className: kl, title: titel, ariaLabel: titel, onclick }, z);

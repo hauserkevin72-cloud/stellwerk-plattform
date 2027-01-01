@@ -6,6 +6,8 @@ import { hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.
 import { tonKnopf, tonLage, tonStart, type TonAufbau } from './ton.ts';
 import { funkgeraet, type FunkLage } from './funk.ts';
 import { fahrplan, type FahrplanLage, type FahrplanPaket } from './fahrplan.ts';
+import { ris } from './ris.ts';
+import type { RisBild } from '../kern/ris.ts';
 import type { Ansicht, Bauartprofil, Lupenbild } from '../kern/typen.ts';
 
 type Paket = Aufbau & { name: string; bezirk: string; stellwerk: string; echtzeit: boolean; tag: string; quelle: string; bahnhoefe: { id: string; name: string }[]; ansichten: { lupen?: Lupenbild[]; lupe: Ansicht | Lupenbild; bereichsuebersicht: Ansicht | Lupenbild } };
@@ -14,8 +16,7 @@ const app = document.getElementById('app')!, adresse = new URLSearchParams(locat
 const server = location.protocol === 'http:' && location.port ? `ws://${location.host}/spiel` : `ws://127.0.0.1:${port}/spiel`;
 let ws: WebSocket, lage: Lage | null = null;
 const sende = (typ: string, wert?: unknown) => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ typ, wert })); };
-let funkFenster = () => {};
-const funk = funkgeraet((t, w) => sende(t, w), x => { if (ws.readyState === WebSocket.OPEN) ws.send(x as unknown as ArrayBuffer); }, fenster === 'gesamt' ? () => funkFenster() : undefined);
+const funk = funkgeraet((t, w) => sende(t, w), x => { if (ws.readyState === WebSocket.OPEN) ws.send(x as unknown as ArrayBuffer); });
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...kinder: Node[]): HTMLElementTagNameMap[K] => { const e = document.createElement(t); Object.assign(e, o); e.append(...kinder); return e; };
 const uhr = (s: number) => [s / 3600 % 24, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
 const zeigen: ((l: Lage) => void)[] = [];
@@ -127,27 +128,26 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const zurueck = el('button', { textContent: 'Hauptmenü', title: 'Speichert und beendet die Simulation in diesem Fenster', onclick: () => { sessionStorage.removeItem('imSpiel'); neuLaden(); } });
   const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]), tonKnopf(), funkKnopf(name), ereignisschalter(sende, zeigen));
   const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
-  for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation'], ['Funkgerät', 'funk']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
-  d.append(el('button', { textContent: 'Fahrplan', title: 'Fahrplan ein- und ausblenden', onclick: () => { tafel.hidden = !tafel.hidden; } }));
+  for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
+  d.append(el('button', { textContent: 'Fahrplan', title: 'Fahrplan als eigenes Fenster', onclick: () => void oeffne('fahrplan', `Fahrplan ${name}`) }));
+  d.append(el('button', { textContent: 'RIS', title: 'Reisendeninformation: Züge verwalten', onclick: () => void oeffne('ris', `RIS-Eingabe ${name}`) }));
   if (bauart!.id === 'l90') d.append(neu); else d.append(z, u); return d;
 }
-/** Blinkt bei einem ankommenden Anruf und klappt das Funkgerät neben dem Gleisbild auf. */
+/** Blinkt bei einem ankommenden Anruf und öffnet das Funkgerät als eigenes Fenster. */
 function funkKnopf(name: string) {
-  const zeige = (an: boolean) => { document.body.classList.toggle('funkoffen', an); k.setAttribute('aria-pressed', String(an)); localStorage.setItem('funkOffen', an ? '1' : '0'); };
-  const k = el('button', { className: 'funkknopf', textContent: 'Funk', onclick: () => zeige(!document.body.classList.contains('funkoffen')) }); funkFenster = () => { zeige(false); void oeffne('funk', `Funkgerät ${name}`); }; document.body.append(funk.d); zeige(localStorage.getItem('funkOffen') === '1');
+  const k = el('button', { className: 'funkknopf', textContent: 'Funk', title: 'Funkgerät als eigenes Fenster', onclick: () => void oeffne('funk', `Funkgerät ${name}`) });
   zeigen.push(l => { const f = (l as Lage & { funk: FunkLage }).funk, a = f.anrufe[0]; k.textContent = a && !f.gespraech ? `Funk: ${a.name} ruft` : f.gespraech ? `Funk: ${f.gespraech.name}` : 'Funk'; k.classList.toggle('ruft', !!a && !f.gespraech); }); return k;
 }
 const zeigeFahrplan = zeigen as unknown as ((l: FahrplanLage) => void)[];
-let tafel: HTMLElement;
-/** Fahrplan unter dem Gleisbild, zu Beginn ausgeblendet. */
-function fahrplanTafel(p: Paket) { tafel = fahrplan(p as unknown as FahrplanPaket, zeigeFahrplan, () => { tafel.hidden = true; void oeffne('fahrplan', `Fahrplan ${p.name}`); }, () => { tafel.hidden = true; }); tafel.hidden = true; return tafel; }
+const offene = new Map<string, Window>();
 /** Im Programm als eigenes Fenster, im Browser als Aufklappfenster. */
 async function oeffne(f: string, titel: string) {
   const ziel = f === 'lupe2' ? 'lupe&bild=1' : f;
   const tauri = (window as unknown as { __TAURI__?: { webviewWindow: { WebviewWindow: { new (label: string, o: object): unknown; getByLabel(label: string): Promise<{ setFocus(): Promise<void> } | null> } } } }).__TAURI__;
   const offen = await tauri?.webviewWindow.WebviewWindow.getByLabel(f); if (offen) { await offen.setFocus(); return; }
-  if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: f === 'funk' ? 960 : 1200, height: f === 'funk' ? 720 : 600 });
-  else window.open(`?fenster=${ziel}`, f, f === 'funk' ? 'popup,width=960,height=720' : 'popup,width=1200,height=600');
+  const [breit, hoch] = f === 'funk' ? [960, 720] : f === 'ris' ? [1400, 820] : [1200, 600];
+  if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: breit, height: hoch });
+  else { const da = offene.get(f); if (da && !da.closed) da.focus(); else { const w = window.open(`?fenster=${ziel}`, f, `popup,width=${breit},height=${hoch}`); if (w) offene.set(f, w); } }
 }
 function meldungen() {
   const d = el('div', { className: 'meldungen' }); let stand = '';
@@ -182,6 +182,7 @@ function angemeldet(r: Antwort) {
 // Zusatzfenster folgen der Anmeldung im Hauptfenster.
 addEventListener('storage', e => { if (e.key === 'sitzung' && e.newValue && !gebaut && fenster !== 'gesamt') neuLaden(); });
 
+let zeigeRis: ((b: RisBild) => void) | null = null;
 let gebaut = false, paket: Paket | null = null, bauart: Bauartprofil | null = null;
 function verbinde() {
   ws = new WebSocket(server);
@@ -192,10 +193,12 @@ function verbinde() {
     else if (m.typ === 'ton') funk.ton(m); else if (m.typ === 'nichtGehoert') funk.nichtGehoert();
     else if (m.typ === 'abgemeldet') { localStorage.removeItem('sitzung'); sessionStorage.removeItem('imSpiel'); setTimeout(neuLaden, 0); }
     else if (m.typ === 'aufbau') {
+      if (fenster === 'ris') sende('ris');
       document.querySelector('.getrennt')?.remove(); if (gebaut) { if ((m.paket as Paket).stellwerk !== paket!.stellwerk || (m.paket as Paket).tag !== paket!.tag) neuLaden(); return; } gebaut = true;
-      const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; if (fenster !== 'messung') tonStart(m.paket as TonAufbau); document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.replaceChildren(); app.className = 'fenster-' + fenster;
+      const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; if (fenster !== 'messung' && fenster !== 'ris') tonStart(m.paket as TonAufbau); document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.replaceChildren(); app.className = 'fenster-' + fenster;
+      if (fenster === 'ris') { document.title = `RIS-Eingabe – ${p.name}`; const r = ris(frage, p.name); zeigeRis = r.zeige; zeigen.push(l => r.uhr(l.zeit)); app.append(r.feld); return; }
       if (fenster === 'fahrplan') { app.append(fahrplan(p as unknown as FahrplanPaket, zeigeFahrplan)); return; }
-      if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), ereignisleiste(sende, zeigen), fahrplanTafel(p));
+      if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), ereignisleiste(sende, zeigen));
       if (profil.id === 'l90' && fenster !== 'kommunikation' && fenster !== 'funk' && fenster !== 'messung') {
         document.body.classList.add('l90'); const lupen = p.ansichten.lupen ?? [p.ansichten.lupe as Lupenbild], alle = [...lupen, p.ansichten.bereichsuebersicht as Lupenbild], letztes = alle.length - 1;
         let akt = fenster === 'bereichsuebersicht' ? letztes : Math.min(Number(adresse.get('bild')) || 0, letztes - 1), vorher = Math.min(akt, letztes - 1);
@@ -209,7 +212,8 @@ function verbinde() {
       if (fenster === 'bereichsuebersicht') app.append(bild(p.ansichten.bereichsuebersicht, p, profil, false), tasten());
       if (fenster === 'funk') app.append(funk.d);
       if (fenster === 'kommunikation' || fenster === 'gesamt') app.append(kommunikation());
-    } else if (m.typ === 'lage' && gebaut) {
+    } else if (m.typ === 'ris') zeigeRis?.(m as RisBild);
+    else if (m.typ === 'lage' && gebaut) {
       if (fenster === 'messung' && !lage) messung(app, paket!.ansichten.lupe as Ansicht, paket!, bauart!, m as Lage);
       lage = m as Lage; for (const f of zeigen) f(lage); if (fenster !== 'messung') { funk.zeige((m as { funk: FunkLage }).funk); funk.zeit(lage.zeit); } tonLage(lage); }
   };
