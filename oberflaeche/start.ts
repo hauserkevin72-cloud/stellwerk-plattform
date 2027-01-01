@@ -2,7 +2,8 @@ import { Gleisbild, type Aufbau, type Lage, type Treffer } from './gleisbild.ts'
 import { GleisbildL90 } from './gleisbild-l90.ts';
 import { ereignisleiste, ereignisschalter } from './ereignisse.ts';
 import { messung } from './messung.ts';
-import { hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.ts';
+import { dialog, hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.ts';
+import type { Stand } from '../server/quelle.ts';
 import { tonKnopf, tonLage, tonStart, type TonAufbau } from './ton.ts';
 import { befehlsfenster } from './befehl.ts';
 import { funkgeraet, type FunkLage } from './funk.ts';
@@ -220,17 +221,20 @@ const neuLaden = () => { ws.onclose = ws.onmessage = null; ws.close(); location.
 const hinweis = () => { const h = sessionStorage.getItem('hinweis') ?? ''; sessionStorage.removeItem('hinweis'); return h; };
 function starteSpiel(id?: string) { sessionStorage.setItem('imSpiel', '1'); app.replaceChildren(); sende('spiel', id); }
 /** Nach jedem Verbindungsaufbau: gemerkte Sitzung vorlegen, sonst Anmeldung zeigen. */
-async function begruesse(test: boolean) {
+let stand: Stand = { art: 'test', anbieter: [] }, vomAnbieter: ((r: Antwort) => void) | null = null;
+async function begruesse() {
   const s = localStorage.getItem('sitzung'), r = s ? await frage('sitzung', { sitzung: s }) : null;
   if (s && !r!.ok && ws.readyState !== WebSocket.OPEN) return;
   document.querySelector('.getrennt')?.remove();
-  if (r?.ok) { angemeldet(r); return; } if (s) localStorage.removeItem('sitzung'); if (gebaut) { neuLaden(); return; }
+  if (r?.ok) { angemeldet(r); return; } // Nur wenn die Anmeldung wirklich nicht mehr gilt (Antwort ohne Text), wird sie vergessen. Nach einer Störung folgt ein neuer Versuch.
+  // Nur das Hauptfenster darf sie vergessen, sonst reißt ein Nebenfenster alle anderen mit.
+  if (s && !r?.text) { if (fenster === 'gesamt') localStorage.removeItem('sitzung'); } else if (s) setTimeout(() => { if (localStorage.getItem('sitzung') === s && ![...app.querySelectorAll('input')].some(i => i.type !== 'checkbox' && i.value)) neuLaden(); }, 15_000); if (gebaut) { neuLaden(); return; }
   if (fenster !== 'gesamt') { app.replaceChildren(el('div', { className: 'sperrhinweis', textContent: 'Bitte melde dich im Hauptfenster an.' })); return; }
-  sessionStorage.removeItem('imSpiel'); if (!app.querySelector('.zugang')) zugang(app, frage, test, hinweis(), a => { localStorage.setItem('sitzung', a.sitzung!); angemeldet(a); });
+  sessionStorage.removeItem('imSpiel'); if (!app.querySelector('.zugang')) vomAnbieter = zugang(app, frage, stand, hinweis() || r?.text || '', a => { localStorage.setItem('sitzung', a.sitzung!); angemeldet(a); });
 }
 function angemeldet(r: Antwort) {
   if (gebaut || fenster !== 'gesamt' || sessionStorage.getItem('imSpiel')) sende('spiel');
-  else if (!app.querySelector('.menueseite')) hauptmenue(app, frage, r as unknown as Ich, starteSpiel, t => sessionStorage.setItem('hinweis', t));
+  else if (!app.querySelector('.menueseite')) vomAnbieter = hauptmenue(app, frage, stand, r as unknown as Ich, starteSpiel, t => sessionStorage.setItem('hinweis', t));
 }
 // Zusatzfenster folgen der Anmeldung im Hauptfenster.
 addEventListener('storage', e => { if (e.key === 'sitzung' && e.newValue && !gebaut && fenster !== 'gesamt') neuLaden(); });
@@ -241,7 +245,9 @@ function verbinde() {
   ws = new WebSocket(server);
   ws.onmessage = e => {
     const m = JSON.parse(e.data as string);
-    if (m.typ === 'hallo') void begruesse(m.test === true);
+    if (m.typ === 'hallo') { stand = m.stand as Stand; void begruesse(); }
+    else if (m.typ === 'anbieter') vomAnbieter?.(m as Antwort);
+    else if (m.typ === 'gesperrt') { if (!gebaut) sessionStorage.removeItem('imSpiel'); dialog('Nicht freigeschaltet', el('p', { textContent: m.text as string })).addEventListener('close', neuLaden); }
     else if (m.typ === 'antwort') { wartend.get(m.nr)?.(m as Antwort); wartend.delete(m.nr); }
     else if (m.typ === 'ton') funk.ton(m); else if (m.typ === 'nichtGehoert') funk.nichtGehoert();
     else if (m.typ === 'abgemeldet') { localStorage.removeItem('sitzung'); sessionStorage.removeItem('imSpiel'); setTimeout(neuLaden, 0); }

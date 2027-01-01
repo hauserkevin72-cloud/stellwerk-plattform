@@ -10,10 +10,10 @@ import { zuglage } from '../kern/zuglage.ts';
 import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
 import { Funk, leererFunk } from '../kern/funk.ts';
+import { KATALOG } from './katalog.ts';
 import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten, Zustand } from '../kern/typen.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
-export const STELLWERKE = [{ id: 'rottenburg', name: 'Rottenburg (Neckar)', art: 'Bauart L90', text: 'Vier Bahnhöfe zwischen Tübingen und Horb: Kilchberg, Rottenburg, Bieringen und Eyach' }, { id: 'lindental', name: 'Lindental (Testbahnhof)', art: 'Bauart Siemens', text: 'Erfundener kleiner Bahnhof zum Üben' }, { id: 'uebung', name: 'Testhausen (Übungsstellwerk)', art: 'Bauart L90', text: 'Erfundener Bahnhof mit vier Gleisen, Bahnübergang, Gleisanschluss und eigenem Fahrplan' }];
 
 /** Bis zu so vielen Sekunden Rückstand holt das Spiel nach. Danach hat die Automatik den Dienst geführt. */
 const NACHHOLEN = 120;
@@ -22,10 +22,10 @@ export class Spiel {
   wurzel: string; ordner: string; datei = ''; tempo = 1; pause = false; gefahren = 0; sekunden = 0; private rest = 0;
   paket!: Stellwerkspaket; profil!: Bauartprofil; kern!: Kern; platz!: Bedienplatz; funk!: Funk;
   /** Nach einem Datumswechsel brauchen die Fenster den neuen Fahrplan. */
-  neuerTag = false; private jetzt: () => Date;
-  constructor(wurzel: string, ordner: string, id: string, jetzt = () => new Date()) { this.jetzt = jetzt; this.wurzel = wurzel; this.ordner = ordner; mkdirSync(ordner, { recursive: true }); this.oeffne(id); }
+  neuerTag = false; private jetzt: () => Date; /** Stellwerke, die nicht im Programm liegen. */ private geladen: Map<string, string>;
+  constructor(wurzel: string, ordner: string, id: string, jetzt = () => new Date(), geladen = new Map<string, string>()) { this.jetzt = jetzt; this.geladen = geladen; this.wurzel = wurzel; this.ordner = ordner; mkdirSync(ordner, { recursive: true }); this.oeffne(id); }
   oeffne(id: string) {
-    this.paket = json(resolve(this.wurzel, `stellwerke/${id}.json`)); this.profil = json(resolve(this.wurzel, `profile/${this.paket.bauart}.json`)); this.datei = resolve(this.ordner, id + '.json');
+    const g = this.geladen.get(id); this.paket = g ? JSON.parse(g) : json(resolve(this.wurzel, `stellwerke/${id}.json`)); this.profil = json(resolve(this.wurzel, `profile/${this.paket.bauart}.json`)); this.datei = resolve(this.ordner, id + '.json');
     this.setze(this.paket.echtzeit ? this.ladeEchtzeit() : this.lade()); this.tempo = 1; this.pause = false; this.rest = 0;
   }
   private setze(k: Kern) { this.kern = k; this.paket = k.paket; this.platz = new Bedienplatz(k); this.funk = new Funk(k); this.funk.z.gespraech = null; }
@@ -91,6 +91,6 @@ export class Spiel {
   }
   aufbau() {
     const p = this.paket;
-    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, echtzeit: p.echtzeit ?? false, tag: this.kern.z.tag ?? '', gleisorte: Object.fromEntries(p.abschnitte.filter(a => a.bahnhof).map(a => [a.id, p.bahnhoefe?.find(b => b.id === a.bahnhof)?.name ?? p.name])), bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: STELLWERKE });
+    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, echtzeit: p.echtzeit ?? false, tag: this.kern.z.tag ?? '', gleisorte: Object.fromEntries(p.abschnitte.filter(a => a.bahnhof).map(a => [a.id, p.bahnhoefe?.find(b => b.id === a.bahnhof)?.name ?? p.name])), bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: KATALOG });
   }
 }

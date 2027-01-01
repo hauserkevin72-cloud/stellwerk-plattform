@@ -1,0 +1,16 @@
+{
+  "name": "Stellwerksdatei",
+  "type": "object",
+  "properties": {
+    "stellwerk": { "type": "string" },
+    "nutzer_id": { "type": "string", "description": "id des Nutzers, dem diese Kopie gehört, oder vorlage" },
+    "daten": { "type": "string" }
+  },
+  "required": ["stellwerk", "nutzer_id", "daten"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "$or": [{ "data.nutzer_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

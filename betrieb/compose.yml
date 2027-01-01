@@ -1,0 +1,14 @@
+services:
+  konten:
+    build: { context: .., dockerfile: betrieb/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment: { LAUSCHE: 0.0.0.0, PORT: 8081, HINTER_PROXY: "1", DATEN: /dienst/daten }
+    volumes: [daten:/dienst/daten]
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${ADRESSE} --to konten:8081
+    ports: ["80:80", "443:443"]
+    volumes: [caddy:/data]
+volumes: { daten: {}, caddy: {} }

@@ -11,6 +11,8 @@ Keine Verbindung zur Deutschen Bahn oder zu Stellwerksherstellern.
 | `werkzeuge/` | Erzeugt Rottenburg (Neckar), den erfundenen Testbahnhof Lindental und das erfundene Übungsstellwerk Testhausen |
 | `server/` | Konten und Rollen, führt den Kern aus, prüft jeden Befehl, speichert den Spielstand |
 | `oberflaeche/` | Gleisbild und Bedienfenster |
+| `base44/` | Datentabellen und Regeln der Konten bei Base44 |
+| `betrieb/` | Eigenen Kontodienst auf einem Server einrichten |
 | `huelle/` | Programm für Windows, Mac und Linux (Tauri) |
 | `test/` | Automatische Regeltests |
 
@@ -26,11 +28,28 @@ In der oberen Leiste schaltbar, zu Beginn aus (`kern/ereignisse.ts`). Der Modus 
 
 ## Anmeldung
 
-Registrierung mit 6-stelligem Code, Rollen und ein eigener Spielstand je Konto. Die Konten liegen in `konten.sqlite` im Spielstandordner.
+Ohne Konto gibt es kein Spiel. Rollen, Freischaltungen und Preise vergibt der Administrator im Hauptmenü unter „Verwaltung“. Es gibt zwei Betriebsarten:
 
-Ohne Mailversand läuft der Server im Testbetrieb: Der Code wird angezeigt statt verschickt. Mit `SMTP_URL` und `SMTP_ABSENDER` verschickt er echte Mails, und im Testbetrieb bestätigte Adressen müssen neu bestätigt werden. Diese Zugangsdaten gehören nur auf den Server, nie in das Programm oder in dieses Repository. `HAUPTADMIN_SHA256` ist die Prüfsumme der Adresse des Hauptadministrators.
+- **Testbetrieb:** Die Konten liegen in `konten.sqlite` auf diesem Rechner, der 6-stellige Code wird angezeigt statt verschickt.
+- **Zentral:** Ein Konto gilt auf jedem Rechner, Codes kommen per Mail, dazu gibt es die Anmeldung über Google und andere im Browser. Wer angemeldet bleibt, kann 14 Tage ohne Internet spielen. Spielstände bleiben auf dem Rechner.
 
-Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehlen noch verschlüsselte Verbindung und Hosting.
+Zentral läuft das Programm, wenn `dienst.json` im Hauptordner liegt. Zurzeit zeigt sie auf die App bei Base44. Mit der Umgebungsvariable `DIENST=null` startet trotzdem der Testbetrieb. Die Datei enthält kein Geheimnis und wählt einen von zwei Wegen:
+
+| Weg | `dienst.json` | Einrichtung |
+| --- | --- | --- |
+| Base44, kostenlos zum Start (`server/base44.ts`) | `{ "base44": { "app": "KENNUNG", "adresse": "https://NAME.base44.app", "anbieter": ["Google"] } }` | [base44/EINRICHTEN.md](base44/EINRICHTEN.md) |
+| Eigener Server (`server/kontodienst.ts`, im Programm `server/fern.ts`) | `{ "adresse": "https://konto.DOMAIN" }` | [betrieb/LIESMICH.md](betrieb/LIESMICH.md) |
+
+Bei Base44 entscheiden allein die Regeln in `base44/entities`, was jemand lesen und ändern darf. Dort lässt sich nicht prüfen, ob ein Benutzername schon vergeben ist, Moderatoren haben noch keine eigenen Rechte, und weitere Administratoren ernennt man in Base44. Zugangsdaten gehören nur auf den Server, nie in das Programm oder in dieses Repository.
+
+### Kaufen und Schlüssel (nur mit Base44)
+
+- **Kaufen:** „Kaufen“ legt eine Bestellung mit Nummer an und öffnet PayPal im Browser. Der Administrator schaltet nach dem Zahlungseingang frei. Der Verkauf ist zu, bis er in der Verwaltung mit der Händler-ID geöffnet wird.
+- **Schlüssel:** Die Verwaltung erzeugt sie, jeder gilt einmal und bindet das Stellwerk an das Konto. Geprüft werden sie vom Programm des Administrators (`server/base44-verkauf.ts`), weil die kostenlose Version von Base44 keinen eigenen Code ausführt. Kein Spieler darf sich selbst freischalten.
+- **Dateien:** Ein Stellwerk mit `geladen: true` in `server/katalog.ts` kommt nicht ins Programmpaket. Die Verwaltung lädt seine Datei hoch, jedes berechtigte Konto bekommt eine eigene Kopie. Auf dem Rechner liegt sie nur verschlüsselt.
+- **Schutz prüfen:** `server/base44-schutz.ts` versucht mit einem normalen Konto alles, was nur der Administrator darf.
+
+Grenzen: Zurzeit liegen beide Stellwerke im Programm. Wer ein Stellwerk kosten lassen will, setzt `geladen`. Wer berechtigt ist und sich auskennt, kann den Inhalt aus dem laufenden Programm kopieren. Mehrere Leute mit einem gemeinsamen Konto werden nicht erkannt. Kaufen ist noch nicht mit dem echten PayPal geprüft. Mit der echten App bei Base44 sind Erreichbarkeit, abgelehnte Anmeldung und der Schreibschutz ohne Konto geprüft, Registrierung, Codes, Google und Verwaltung bisher nur gegen Nachbauten.
 
 ## Funk und Telefon
 
@@ -71,6 +90,6 @@ Gleisdaten von Rottenburg (`stellwerke/rottenburg.json`): © OpenStreetMap-Mitwi
 
 Fahrplan von Rottenburg (`werkzeuge/fahrplan-rottenburg.ts`): Kursbuch der Deutschen Bahn 2027, Tabelle 774, 13.12.2026 bis 11.12.2027, ohne kurzfristige Bauarbeiten. Rottenburg läuft in Echtzeit: Uhrzeit und Datum wie in Deutschland, ohne Zeitraffer und Pause. War niemand am Platz, hat die Automatik den Dienst geführt. Die Weiterverarbeitung braucht laut Kursbuch eine Genehmigung. Vor einer Veröffentlichung klären oder auf offene Daten umstellen.
 
-Übungsstellwerk Testhausen (`werkzeuge/uebung.ts`, Fahrplan in `werkzeuge/fahrplan-uebung.ts`): Ort, Gleisplan und Fahrplan sind selbst erdacht. Ein Bahnhof mit vier Gleisen, Bahnübergang 25,1, Schlüssel S1 zum Sägewerk, Haltepunkt Mühlgrund. Es läuft in Echtzeit, der Fahrplan wiederholt sich jede Woche. Den Namen legt `NAME` fest, außerdem stehen er und die Beschreibung in `server/spiel.ts`, `werkzeuge/fahrplan-uebung.ts` und `werkzeuge/programmpaket.ts`.
+Übungsstellwerk Testhausen (`werkzeuge/uebung.ts`, Fahrplan in `werkzeuge/fahrplan-uebung.ts`): Ort, Gleisplan und Fahrplan sind selbst erdacht. Ein Bahnhof mit vier Gleisen, Bahnübergang 25,1, Schlüssel S1 zum Sägewerk, Haltepunkt Mühlgrund. Es läuft in Echtzeit, der Fahrplan wiederholt sich jede Woche. Den Namen legt `NAME` fest, außerdem stehen er und die Beschreibung in `server/katalog.ts`, `werkzeuge/fahrplan-uebung.ts` und `werkzeuge/programmpaket.ts`.
 
-Das Windows-Programm baut und prüft `.github/workflows/windows.yml`. Der Lasttest des Gleisbilds startet mit `?fenster=messung`.
+Das Windows-Programm und die Installationsdatei (`huelle/installation.iss`) baut und prüft `.github/workflows/windows.yml`. Beide sind noch nicht signiert, Windows warnt deshalb beim ersten Start. Der Lasttest des Gleisbilds startet mit `?fenster=messung`.
