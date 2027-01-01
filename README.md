@@ -33,7 +33,7 @@ Ohne Konto gibt es kein Spiel. Rollen, Freischaltungen und Preise vergibt der Ad
 - **Testbetrieb:** Die Konten liegen in `konten.sqlite` auf diesem Rechner, der 6-stellige Code wird angezeigt statt verschickt.
 - **Zentral:** Ein Konto gilt auf jedem Rechner, Codes kommen per Mail, dazu gibt es die Anmeldung über Google und andere im Browser. Wer angemeldet bleibt, kann 14 Tage ohne Internet spielen. Spielstände bleiben auf dem Rechner.
 
-Zentral läuft das Programm, sobald `dienst.json` im Hauptordner liegt. Sie enthält kein Geheimnis und wählt einen von zwei Wegen:
+Zentral läuft das Programm, wenn `dienst.json` im Hauptordner liegt. Zurzeit zeigt sie auf die App bei Base44. Mit der Umgebungsvariable `DIENST=null` startet trotzdem der Testbetrieb. Die Datei enthält kein Geheimnis und wählt einen von zwei Wegen:
 
 | Weg | `dienst.json` | Einrichtung |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Zentral läuft das Programm, sobald `dienst.json` im Hauptordner liegt. Sie enth
 
 Bei Base44 entscheiden allein die Regeln in `base44/entities`, was jemand lesen und ändern darf. Dort lässt sich nicht prüfen, ob ein Benutzername schon vergeben ist, Moderatoren haben noch keine eigenen Rechte, und weitere Administratoren ernennt man in Base44. Zugangsdaten gehören nur auf den Server, nie in das Programm oder in dieses Repository.
 
-Grenzen: Gekauft werden kann noch nichts. Beide Stellwerke liegen im Programm. Ein Stellwerk, das Geld kostet, darf später nicht mitgeliefert werden, sondern muss nach der Prüfung des Kontos vom Dienst geladen werden. Base44 und die fremden Anmeldungen sind nur gegen Nachbauten geprüft, noch nicht mit der echten App.
+Grenzen: Gekauft werden kann noch nichts. Beide Stellwerke liegen im Programm. Ein Stellwerk, das Geld kostet, darf später nicht mitgeliefert werden, sondern muss nach der Prüfung des Kontos vom Dienst geladen werden. Mit der echten App bei Base44 sind Erreichbarkeit, abgelehnte Anmeldung und der Schreibschutz ohne Konto geprüft, Registrierung, Codes, Google und Verwaltung bisher nur gegen Nachbauten.
 
 ## Funk und Telefon
 

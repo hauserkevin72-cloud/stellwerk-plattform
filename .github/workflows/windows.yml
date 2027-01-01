@@ -38,7 +38,13 @@ jobs:
         shell: pwsh
         env: { STELLWERK_PORT: 47110 }
         run: |
-          $p = Start-Process "$env:LOCALAPPDATA/Programs/Stellbezirk/stellwerk.exe" -PassThru
+          $exe = "$env:LOCALAPPDATA/Programs/Stellbezirk/stellwerk.exe"
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 12
+          node werkzeuge/rauchtest.ts zentral; if ($LASTEXITCODE) { exit 1 }
+          $null = $p.CloseMainWindow(); Start-Sleep 4
+          $env:DIENST = 'null'
+          $p = Start-Process $exe -PassThru
           Start-Sleep 12
           node werkzeuge/rauchtest.ts; if ($LASTEXITCODE) { exit 1 }
           $p.Refresh(); "Fenster: $($p.MainWindowTitle)"

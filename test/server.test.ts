@@ -12,7 +12,7 @@ import { base44Nachbau } from './base44-nachbau.ts';
 type M = Record<string, any>;
 const PW = 'Weiche-19-Eyach', freierPort = () => new Promise<number>(g => { const s = createServer().listen(0, '127.0.0.1', () => { const p = (s.address() as AddressInfo).port; s.close(() => g(p)); }); });
 async function starte(t: TestContext, env: Record<string, string> = {}) {
-  const port = await freierPort(), ordner = mkdtempSync(join(tmpdir(), 'stw-')), p = spawn(process.execPath, ['server/server.ts'], { env: { ...process.env, SMTP_URL: '', SMTP_ABSENDER: '', PORT: String(port), SPIELSTAND: ordner, ...env }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const port = await freierPort(), ordner = mkdtempSync(join(tmpdir(), 'stw-')), p = spawn(process.execPath, ['server/server.ts'], { env: { ...process.env, SMTP_URL: '', SMTP_ABSENDER: '', PORT: String(port), SPIELSTAND: ordner, DIENST: 'null', ...env }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(g => p.stdout.once('data', g));
   const offen: WebSocket[] = []; t.after(async () => { offen.forEach(w => w.terminate()); await new Promise(g => { p.once('exit', g); p.kill(); }); rmSync(ordner, { recursive: true, force: true }); });
   const verbinde = async () => {
