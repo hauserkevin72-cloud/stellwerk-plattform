@@ -112,7 +112,7 @@ export class GleisbildL90 {
     const farbe = z.gestoert && z.begriff === 'Halt' && !blink ? f.grund! : z.begriff === 'Ks1' ? f.fahrt! : z.begriff === 'Ks2' ? f.warnung! : f.halt!;
     const start = l.fahrstrassen.find(q => q.start === id && q.art === 'zug' && q.phase !== 'lauf' && !q.signalVerbraucht), ziel = l.fahrstrassen.find(q => q.ziel === id && q.art === 'zug' && q.phase === 'festgelegt');
     if (!this.lupe) {
-      const y = s.ort[1], q = x + (id.includes('A') || id.includes('F') ? 4 * v : -4 * v), farb = z.begriff.startsWith('Ks') ? f.fahrt! : f.halt!;
+      const y = s.ort[1], q = x + (this.auf.signale.find(q => q.id === id)?.art === 'einfahr' ? 4 * v : -4 * v), farb = z.begriff.startsWith('Ks') ? f.fahrt! : f.halt!;
       this.feld(q - 4.5, y - 4, 9, 8, f.grund!); const d: Punkt[] = [[q + 3.4 * v, y], [q - 2.6 * v, y - 3.6], [q - 2.6 * v, y + 3.6]];
       if (z.sb) this.linie([...d, d[0]!], farb, 0.8); else this.flaeche(d, farb); if (sh) this.feld(Math.min(q - 4 * v, q - 2 * v), y - 3.6, 2, 7.2, f.weiss!); return;
     }

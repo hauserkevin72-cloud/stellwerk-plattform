@@ -2,7 +2,7 @@
 // Aufbau nach dem Bedienerhandbuch LeiDis-NK Basisversion (DB Netz, 20.11.2023) und der Produktbeschreibung der Premiumversion (DB InfraGO, 01.01.2026).
 import { zeigeEreignisse } from './ereignisse.ts';
 import type { Kern } from './kern.ts';
-import type { Antwort, BetriebsstelleDaten, FahrplanEintrag, Stellwerkspaket } from './typen.ts';
+import type { Antwort, BetriebsstelleDaten, FahrplanEintrag, Stellwerkspaket, StreckenverlaufDaten } from './typen.ts';
 
 /** Verspätungsbegründende Umstände (VU) nach der Kodierliste Ril 420.9001A01, gültig ab 13.12.2026, vollständig und nach ihren Spalten geordnet. */
 export const URSACHENGRUPPEN: [string, Record<number, string>][] = [
@@ -41,7 +41,7 @@ export interface LeidisZug {
   stand: '' | 'f' | 'x' | 'a'; delta?: number; meldungen: LeidisMeldung[]; verspaetungen: LeidisVerspaetung[]; bemerkungen: { zeit: number; text: string }[];
 }
 export interface LeidisSperre { art: 'strecke' | 'gleis' | 'weiche' | 'signal'; element: string; von: string; bis: string; gleis?: string }
-export interface LeidisBild { tag: string; stellen: (BetriebsstelleDaten & { gleise: string[] })[]; zuege: LeidisZug[]; stoerfaelle: { nr: number; stoerung: boolean; titel: string; text: string }[]; sperren: LeidisSperre[] }
+export interface LeidisBild { tag: string; stellen: (BetriebsstelleDaten & { gleise: string[] })[]; zuege: LeidisZug[]; stoerfaelle: { nr: number; stoerung: boolean; titel: string; text: string }[]; sperren: LeidisSperre[]; verlaeufe?: StreckenverlaufDaten[] }
 
 /** Betriebsstellen des Pakets. Ohne Angabe entstehen sie aus den Strecken und der Gleislänge. */
 export function betriebsstellen(p: Stellwerkspaket): BetriebsstelleDaten[] {
@@ -55,10 +55,10 @@ export const deltaMin = (sek: number) => Math.round(sek / 60) || 0;
 /** Alles, was die LeiDis-Fenster zeigen. */
 export function leidisBild(k: Kern): LeidisBild {
   const p = k.paket, stellen = betriebsstellen(p), jetzt = k.zeit, fertig = new Map<string, LeidisZug>(), vorgaenger = new Map(p.fahrplan.filter(x => x.wird).map(x => [x.wird!, x.nr]));
-  const bahnhof = (g: string) => p.abschnitte.find(a => a.id === g)?.bahnhof ?? p.weichen.find(a => a.id === g)?.bahnhof ?? '', grenze = (id: string) => stellen.find(s => s.strecke === id), stelle = (g: string, halt?: string) => (halt ? stellen.find(s => s.halt === halt) : stellen.find(s => s.bahnhof === bahnhof(g)))!.id;
-  const nummer = (g: string) => g.slice(-1), platz = (id: string) => stellen.findIndex(s => s.id === id);
+  const bahnhof = (g: string) => p.abschnitte.find(a => a.id === g)?.bahnhof ?? p.weichen.find(a => a.id === g)?.bahnhof ?? '', grenze = (id: string) => stellen.find(s => s.strecke === id || s.strecken?.includes(id)), stelle = (g: string, halt?: string) => (halt ? stellen.find(s => s.halt === halt) : stellen.find(s => s.bahnhof === bahnhof(g)))!.id;
+  const nummer = (g: string) => p.abschnitte.find(a => a.id === g)?.vorfeld ? g : g.slice(-1), platz = (id: string) => stellen.findIndex(s => s.id === id);
   /** Sekunden zwischen Nachbarbahnhof und Grenze des Stellbereichs. */
-  const zulauf = (strecke: string) => { const x = p.fahrplan.find(q => q.von === strecke && q.startzeit !== undefined); return x ? x.einbruch - x.startzeit! : 0; };
+  const zulauf = (strecke: string) => { const s = grenze(strecke), x = p.fahrplan.find(q => (q.von === strecke || !!s?.strecken?.includes(q.von)) && q.startzeit !== undefined); return x ? x.einbruch - x.startzeit! : 0; };
 
   const baue = (x: FahrplanEintrag): LeidisZug => {
     const l = k.z.laeufe?.[x.nr], u = k.z.uebergabe?.[x.nr], faehrt = k.z.zuege.some(z => z.plan === x.nr), von = grenze(x.von), nach = grenze(x.nach), m: LeidisMeldung[] = [];
@@ -86,7 +86,7 @@ export function leidisBild(k: Kern): LeidisBild {
   };
   for (const x of p.fahrplan) fertig.set(x.nr, baue(x));
   // Züge von vor dem Dienstbeginn haben keine Aufzeichnung und deshalb auch keine Prognose.
-  prognose([...fertig.values()].filter(z => z.stand !== 'a' && (z.stand !== 'x' || k.z.uebergabe?.[z.nr]?.aus !== undefined)), new Set(stellen.filter(s => s.bahnhof !== undefined || s.strecke !== undefined).map(s => s.id)), new Map(stellen.filter(s => s.strecke !== undefined).map(s => [s.id, zulauf(s.strecke!)])), jetzt);
+  prognose([...fertig.values()].filter(z => z.stand !== 'a' && (z.stand !== 'x' || k.z.uebergabe?.[z.nr]?.aus !== undefined)), new Set(stellen.filter(s => s.bahnhof !== undefined || s.strecke !== undefined).map(s => s.id)), new Map(stellen.filter(s => s.strecke !== undefined).map(s => [s.id, zulauf(s.strecke!)])), jetzt, new Set(stellen.filter(s => s.strecken).map(s => s.id)));
 
   const sperren: LeidisSperre[] = [], da = (art: LeidisSperre['art'], element: string, von: string, bis = von, gleis?: string) => sperren.push({ art, element: p.bezirk + element, von, bis, ...(gleis ? { gleis } : {}) });
   for (const a of p.abschnitte) if (k.befahrGesperrt(a.id)) {
@@ -95,17 +95,17 @@ export function leidisBild(k: Kern): LeidisBild {
   }
   for (const w of p.weichen) if (k.befahrGesperrt(w.id)) da('weiche', w.id, stelle(w.id));
   for (const s of p.signale) if (k.z.signale[s.id]!.gesperrt) { const a = p.abschnitte.find(q => q.id === s.abschnitt)!, b = a.art === 'gleis' ? a.id : a[s.richtung]; if (b) da('signal', s.id, stelle(b)); }
-  const gleise = (b?: string) => b === undefined ? [] : p.abschnitte.filter(a => (a.bahnhof ?? '') === b && a.art === 'gleis' && p.signale.some(s => s.art === 'ausfahr' && s.abschnitt === a.id)).map(a => nummer(a.id)).sort();
-  return { tag: k.z.tag ?? '', stellen: stellen.map(s => ({ ...s, gleise: gleise(s.bahnhof) })), zuege: p.fahrplan.map(x => fertig.get(x.nr)!), stoerfaelle: zeigeEreignisse(k).liste.map(({ nr, stoerung, titel, text }) => ({ nr, stoerung, titel, text })), sperren };
+  const gleise = (b?: string) => b === undefined ? [] : p.abschnitte.filter(a => (a.bahnhof ?? '') === b && a.art === 'gleis' && !a.vorfeld && p.signale.some(s => s.art === 'ausfahr' && s.abschnitt === a.id)).map(a => nummer(a.id)).sort();
+  return { tag: k.z.tag ?? '', stellen: stellen.map(s => ({ ...s, gleise: gleise(s.bahnhof) })), zuege: p.fahrplan.map(x => fertig.get(x.nr)!), stoerfaelle: zeigeEreignisse(k).liste.map(({ nr, stoerung, titel, text }) => ({ nr, stoerung, titel, text })), sperren, ...(p.verlaeufe ? { verlaeufe: p.verlaeufe } : {}) };
 }
 
 /** Schreibt die letzte Meldung jedes Zuges bis zum Ziel fort: planmäßige Fahrzeiten, kürzester Aufenthalt, kürzeste Wende.
- * Zwischen zwei Knoten liegt nur ein Gleis. Wer zuerst bereit ist, fährt zuerst, die anderen warten die Kreuzung oder den Vorausfahrenden ab.
+ * Zwischen zwei Knoten liegt nur ein Gleis, zu `zweigleisig` angebundenen Nachbarn eines je Richtung. Wer zuerst bereit ist, fährt zuerst, die anderen warten die Kreuzung oder den Vorausfahrenden ab.
  * Was schon der Fahrplan enger legt, gilt als möglich: Durchfahrten sind geschätzt, und vor den Grenzen des Stellbereichs kann anderswo gekreuzt werden.
  * `zulauf`: Ein Zug meldet sich erst so viele Sekunden nach der Abfahrt im Nachbarbahnhof an der Grenze. */
-function prognose(zuege: LeidisZug[], knoten: Set<string>, zulauf: Map<string, number>, jetzt: number) {
+function prognose(zuege: LeidisZug[], knoten: Set<string>, zulauf: Map<string, number>, jetzt: number, zweigleisig: Set<string>) {
   const belegung = new Map<string, { ein: number; aus: number; an: number }[]>(), bereit: { z: LeidisZug; i: number; t: number }[] = [], wartet = new Map<string, LeidisZug>(), da = new Set(zuege.map(z => z.nr));
-  const abschnitt = (z: LeidisZug, i: number) => [z.meldungen[i]!.bst, z.meldungen.find((q, n) => n > i && knoten.has(q.bst))!.bst].sort().join();
+  const abschnitt = (z: LeidisZug, i: number) => { const a = [z.meldungen[i]!.bst, z.meldungen.find((q, n) => n > i && knoten.has(q.bst))!.bst]; return (a.some(x => zweigleisig.has(x)) ? a : a.sort()).join(); };
   /** Fährt ab Meldung `i` weiter bis zur nächsten Einfahrt in einen Abschnitt. `t` ist die Zeit der Meldung davor, `belegt` der Abschnitt, in dem der Zug ist. */
   const weiter = (z: LeidisZug, i: number, t: number, belegt?: { a: string; ein: number }) => {
     const m = z.meldungen, letzte = m.findLastIndex(q => q.ist !== undefined);

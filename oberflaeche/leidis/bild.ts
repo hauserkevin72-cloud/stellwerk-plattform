@@ -53,13 +53,15 @@ export class Flaeche {
 
 /** Bildausschnitte der Zeit-Weg-Linien: die ganze Strecke, dann die Abschnitte zwischen größeren Bahnhöfen. */
 export function zwlBilder(b: LeidisBild) {
-  const s = b.stellen, n = s.length, k = s.findIndex(x => x.gleise.length > 2), g = (von: number, bis: number) => ({ von, bis, name: `${s[von]!.name} – ${s[bis]!.name}` });
+  // Bei mehr als zwei Richtungen nennt das Stellwerk jeden Streckenverlauf selbst, mit eigenen Kilometern.
+  if (b.verlaeufe) return b.verlaeufe.map(v => ({ name: v.name, strecke: v.strecke, stellen: v.stellen.map(q => ({ ...b.stellen.find(x => x.id === q.id)!, km: q.km })) }));
+  const s = b.stellen, n = s.length, k = s.findIndex(x => x.gleise.length > 2), g = (von: number, bis: number) => ({ name: `${s[von]!.name} – ${s[bis]!.name}`, strecke: '4600', stellen: s.slice(von, bis + 1) });
   return k > 1 && k < n - 2 ? [g(0, n - 1), g(0, k), g(k, n - 1)] : [g(0, n - 1)];
 }
 
 export function zeichneZwl(f: Flaeche, d: Daten) {
   const { b, l, e } = d, bilder = zwlBilder(b), bild = bilder[e.bild % bilder.length]!, name = `01A0${e.bild % bilder.length + 1} / ${bild.name}`; if (!f.beginne(d, name)) return;
-  const st = b.stellen.slice(bild.von, bild.bis + 1), h = f.g + 3, links = 92, rechts = f.b - 92, oben = 3 * h + 24, unten = f.h - 2.6 * h - 6, km0 = st[0]!.km, km1 = st.at(-1)!.km, jetzt = l.zeit;
+  const st = bild.stellen, h = f.g + 3, links = 92, rechts = f.b - 92, oben = 3 * h + 24, unten = f.h - 2.6 * h - 6, km0 = st[0]!.km, km1 = st.at(-1)!.km, jetzt = l.zeit;
   const t0 = jetzt - (e.rueck - e.versatz) * 60, t1 = jetzt + (e.vor + e.versatz) * 60, X = (km: number) => links + 8 + (km - km0) / (km1 - km0) * (rechts - links - 16), Y = (t: number) => oben + (t - t0) / (t1 - t0) * (unten - oben), c = f.c, ort = new Map(st.map(s => [s.id, X(s.km)]));
   // Pfeile: in den oberen Reihen stehen die Züge nach links, in den unteren die nach rechts.
   for (const [i, r] of [-1, 1].entries()) for (const x0 of [12, f.b - 46]) for (const y of [h * 2 + 4 + i * (h + 3), unten + h * 1.2 + i * (h - 2)]) { const a = r < 0 ? x0 : x0 + 34; f.linie([[x0, y], [x0 + 34, y]], FARBE.raster); f.linie([[a - r * 9, y - 3], [a, y], [a - r * 9, y + 3], [a - r * 9, y - 3]], FARBE.raster); }
@@ -149,7 +151,7 @@ export function zeichneBfg(f: Flaeche, d: Daten) {
 
 /** Gleise, Weichen und Signale aus der Bereichsübersicht, gezeichnet wie ein Streckenspiegel. */
 export function zeichneSsp(f: Flaeche, d: Daten) {
-  const { b, l, e, ansicht: a } = d; if (!f.beginne(d, `01A01 / ${b.stellen[0]!.name} – ${b.stellen.at(-1)!.name}`)) return;
+  const { b, l, e, ansicht: a } = d; if (!f.beginne(d, `01A01 / ${b.verlaeufe ? b.verlaeufe[0]!.name : `${b.stellen[0]!.name} – ${b.stellen.at(-1)!.name}`}`)) return;
   const l90 = 'zeichen' in a, h = f.g + 3, oben = h * 2, m0 = Math.min((f.b - 20) / a.breite, (f.h - oben - 10) / a.hoehe), m = m0 * e.zoom, X = (p: Punkt): Punkt => [f.b / 2 + (p[0] - a.breite / 2) * m + e.x, oben + (f.h - oben) / 2 + (p[1] - a.hoehe / 2) * m + e.y], c = f.c;
   const weg = (id: string, p: Punkt[], an = true) => { const q = l.abschnitte[id]; f.linie(p.map(X), an && q?.weg ? FARBE.fahrstrasse : q?.befahrsperre ? FARBE.sperre : FARBE.gleis, an && q?.weg ? 2.5 : 1.4); };
   const gleise: [string, Punkt[], Punkt | undefined][] = l90 ? Object.entries((a as Lupenbild).gleise).map(([k, g]) => [g.id ?? k, g.weg, g.nummer]) : Object.entries((a as Ansicht).gleise).map(([k, g]) => [k, g, undefined]), mitte = new Map<string, Punkt>();
@@ -169,8 +171,8 @@ export function zeichneGsu(f: Flaeche, d: Daten) {
   const { b, l, e } = d, an = (x: string) => e.ebenen.includes(x); if (!f.beginne(d, 'Netzübersicht')) return;
   const roh = b.stellen.map((s, i) => [...(s.ort ?? [i * 0.05, 0])] as Punkt), breit = Math.cos(48.5 * Math.PI / 180), xs = roh.map(p => p[0] * breit), ys = roh.map(p => -p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), h = f.g + 3, c = f.c;
   const m = Math.min((f.b - 160) / (x1 - x0), (f.h - 160) / (y1 - y0 || 0.001)) * e.zoom, ort = b.stellen.map((_, i): Punkt => [f.b / 2 + (xs[i]! - (x0 + x1) / 2) * m + e.x, f.h / 2 + (ys[i]! - (y0 + y1) / 2) * m + e.y]);
-  if (an('strecke')) f.linie(ort, FARBE.gitter, 1.2);
-  if (an('strecke')) for (const s of b.sperren) if (s.von !== s.bis) f.linie([ort[b.stellen.findIndex(q => q.id === s.von)]!, ...ort.slice(b.stellen.findIndex(q => q.id === s.von) + 1, b.stellen.findIndex(q => q.id === s.bis) + 1)], FARBE.sperre, 3);
+  if (an('strecke')) for (const v of b.verlaeufe ?? [{ stellen: b.stellen }]) f.linie(v.stellen.map(q => ort[b.stellen.findIndex(s => s.id === q.id)]!), FARBE.gitter, 1.2);
+  if (an('strecke')) for (const s of b.sperren) if (s.von !== s.bis) f.linie(b.verlaeufe ? [s.von, s.bis].map(id => ort[b.stellen.findIndex(q => q.id === id)]!) : [ort[b.stellen.findIndex(q => q.id === s.von)]!, ...ort.slice(b.stellen.findIndex(q => q.id === s.von) + 1, b.stellen.findIndex(q => q.id === s.bis) + 1)], FARBE.sperre, 3);
   b.stellen.forEach((s, i) => { const [x, y] = ort[i]!; if (!an('stellen')) return; f.kasten(x - 4, y - 4, 8, 8, s.halt ? '#1560ff' : '#228b22'); const t = [an('id') ? s.id : '', an('namen') ? s.name : ''].filter(Boolean).join(' '); if (t) f.text(t, x, y + h, '#d8d8d8', 'center'); });
   const stapel = new Map<number, number>();
   for (const z of b.zuege) { const spaet = z.delta ?? 0, m2 = z.meldungen.findLast(q => q.ist !== undefined); if (!m2 || z.stand !== 'f' || !gewaehlt(z, e) || l.zeit - m2.ist! > e.rueck * 60 || (e.min !== null && spaet < e.min) || (e.max !== null && spaet > e.max)) continue; const i = b.stellen.findIndex(s => s.id === m2.bst), n = stapel.get(i) ?? 0; stapel.set(i, n + 1); f.zugfeld(z, ort[i]![0], ort[i]![1] - h * (n + 1), 'mitte', e); }

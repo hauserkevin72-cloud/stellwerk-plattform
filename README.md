@@ -8,7 +8,7 @@ Keine Verbindung zur Deutschen Bahn oder zu Stellwerksherstellern.
 | `kern/` | Stellwerkslogik ohne Bildschirm und ohne Wissen über Spieler |
 | `profile/` | Bauartprofil: Befehle, KF-Pflicht, Farben |
 | `stellwerke/` | Stellwerke als Datenpakete, ohne Programmcode |
-| `werkzeuge/` | Erzeugt Rottenburg (Neckar) und den erfundenen Testbahnhof Lindental |
+| `werkzeuge/` | Erzeugt Rottenburg (Neckar), Rottweil mit Horb und den erfundenen Testbahnhof Lindental |
 | `server/` | Konten und Rollen, führt den Kern aus, prüft jeden Befehl, speichert den Spielstand |
 | `oberflaeche/` | Gleisbild und Bedienfenster |
 | `huelle/` | Programm für Windows, Mac und Linux (Tauri) |
@@ -70,5 +70,7 @@ Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 Gleisdaten von Rottenburg (`stellwerke/rottenburg.json`): © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://www.openstreetmap.org/copyright). Annahmen stehen dort im Feld `annahmen`.
 
 Fahrplan von Rottenburg (`werkzeuge/fahrplan-rottenburg.ts`): Kursbuch der Deutschen Bahn 2027, Tabelle 774, 13.12.2026 bis 11.12.2027, ohne kurzfristige Bauarbeiten. Rottenburg läuft in Echtzeit: Uhrzeit und Datum wie in Deutschland, ohne Zeitraffer und Pause. War niemand am Platz, hat die Automatik den Dienst geführt. Die Weiterverarbeitung braucht laut Kursbuch eine Genehmigung. Vor einer Veröffentlichung klären oder auf offene Daten umstellen.
+
+Rottweil (`werkzeuge/rottweil.ts`) ist im Aufbau. Spielbar ist der ferngesteuerte Bahnhof Horb. Gleise: © OpenStreetMap-Mitwirkende, ODbL 1.0. Fahrplan (`werkzeuge/fahrplan-horb.ts`): Kursbuch 2027, Tabellen 740 und 774, und Abfahrtstafel Horb; für die Weiterverarbeitung gilt dasselbe wie bei Rottenburg. Signalnamen, Westkopf, Geschwindigkeiten und Abstellfahrten (94…, 95…) sind Annahmen, siehe Feld `annahmen`.
 
 Das Windows-Programm baut und prüft `.github/workflows/windows.yml`. Der Lasttest des Gleisbilds startet mit `?fenster=messung`.

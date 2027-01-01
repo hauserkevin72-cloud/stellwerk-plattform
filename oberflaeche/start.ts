@@ -133,7 +133,7 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]), tonKnopf(), funkKnopf(name), ereignisschalter(sende, zeigen));
   const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
   // Welche Bahnhöfe eine Lupe zeigt, steht gleich am Knopf.
-  const orte = (i: number) => paket!.ansichten.lupen?.[i]?.titel.map(x => paket!.bahnhoefe.find(b => b.id === x.bahnhof)?.name.replace(/ \(.*/, '')).join(', '), lupe = (i: number) => `Lupe ${i + 1}: ${orte(i)}`;
+  const orte = (i: number) => paket!.ansichten.lupen?.[i]?.teil ? `${paket!.bahnhoefe[0]!.name} ${paket!.ansichten.lupen[i]!.teil}` : paket!.ansichten.lupen?.[i]?.titel.map(x => paket!.bahnhoefe.find(b => b.id === x.bahnhof)?.name.replace(/ \(.*/, '')).join(', '), lupe = (i: number) => `Lupe ${i + 1}: ${orte(i)}`;
   if (zwei) d.append(el('button', { className: 'verteilen', textContent: 'Auf Monitore verteilen', title: 'Öffnet die Stellwerksbilder als eigene Fenster und legt sie auf deine Monitore', onclick: () => void verteile(name) }));
   for (const [t, f] of [...(zwei ? [[lupe(0), 'lupe'], [lupe(1), 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
   d.append(el('button', { textContent: 'LeiDis', title: 'Leitsystem mit Zeit-Weg-Linien, Streckenspiegel, Knotengrafik und Fahrplan', onclick: () => void oeffneLeidis() }));

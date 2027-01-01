@@ -109,7 +109,7 @@ export interface RisBild { fahrten: RisFahrtbild[]; stoerungen: RisStoerung[]; h
 const HALTEZEIT = 30, WENDE = 120;
 const minuten = (s: number) => Math.trunc(s / 60) || 0;
 /** Betriebsstellenkürzel (RL100), soweit das Stellwerk sie kennt: Die Streckenkennzeichen bestehen aus Bahnhofsnummer und Kürzel des Nachbarn. */
-const kuerzel = (k: Kern, name: string) => { const s = k.paket.strecken.find(x => x.nachbar === name)?.id ?? ''; return /^\d[A-Z]{2,5}$/.test(s) ? s.slice(1) : ''; };
+const kuerzel = (k: Kern, name: string) => { const s = k.paket.strecken.find(x => x.nachbar === name)?.id ?? ''; return /^\d+[A-Z]{2,5}$/.test(s) ? s.replace(/^\d+/, '') : ''; };
 /** Gleis, in das die eingestellte Fahrstraße den Zug im Bahnhof von `gleis` führt. */
 function gestellt(k: Kern, nr: string, gleis: string): string | undefined {
   const z = k.z.zuege.find(x => x.plan === nr), b = k.paket.abschnitte.find(a => a.id === gleis)?.bahnhof; if (!z || !b) return undefined;
@@ -140,8 +140,8 @@ export function risBild(k: Kern): RisBild {
     for (const d of p.durchfahrten ?? []) { const i = l?.durch?.find(x => bahnhof(x.gleis) === bahnhof(d.gleis)), name = ort(k, d.gleis), echt = i?.gleis ?? gestellt(k, p.nr, d.gleis); zeilen.push({ ...leer, name, code: kuerzel(k, name), ab: d.zeit, ...(i ? { istAb: i.zeit } : {}), gleis: d.gleis, ...(echt && echt !== d.gleis ? { gleisNeu: echt } : {}), vorbei: !!i, durch: true }); }
     zeilen.sort((a, b) => (a.ab ?? a.an!) - (b.ab ?? b.an!));
     const startzeit = p.startzeit ?? p.einbruch;
-    if (sa) { const weg = !aus && !ohne && jetzt >= startzeit, name = p.start ?? sa.nachbar; if (weg) melde('Abfahrt', name, startzeit, startzeit); zeilen.unshift({ ...leer, name, code: kuerzel(k, sa.nachbar), ab: startzeit, ...(weg ? { istAb: startzeit } : {}), vorbei: weg || ohne }); }
-    if (sz && p.zielzeit !== undefined) zeilen.push({ ...leer, name: p.ziel ?? sz.nachbar, code: kuerzel(k, sz.nachbar), an: p.zielzeit, vorbei: ohne });
+    if (sa) { const weg = !aus && !ohne && jetzt >= startzeit, name = (p.nachbarzeiten ? undefined : p.start) ?? sa.nachbar; if (weg) melde('Abfahrt', name, startzeit, startzeit); zeilen.unshift({ ...leer, name, code: kuerzel(k, sa.nachbar), ab: startzeit, ...(weg ? { istAb: startzeit } : {}), vorbei: weg || ohne }); }
+    if (sz && p.zielzeit !== undefined) zeilen.push({ ...leer, name: (p.nachbarzeiten ? undefined : p.ziel) ?? sz.nachbar, code: kuerzel(k, sz.nachbar), an: p.zielzeit, vorbei: ohne });
 
     // Prognose: Die letzte IST-Meldung oder eine neuere Eingabe von Hand wird mit den Haltezeiten bis zum Ziel fortgeschrieben.
     const letzte = Math.max(-1, ...ist.map(x => x.zeit)); let d = 0, von: RisZeile['von'] = ist.length ? 'auto' : '', erste = true;
@@ -167,5 +167,5 @@ export function risBild(k: Kern): RisBild {
       meldungen: (r?.protokoll ?? []).filter(m => m.zug === p.nr).reverse(), nachrichten: (r?.nachrichten ?? []).filter(m => m.zug === p.nr).reverse() } satisfies RisFahrtbild };
     fertig.set(p.nr, e); return e;
   };
-  return { fahrten: k.paket.fahrplan.map(p => rechne(p).bild), stoerungen: r?.stoerungen ?? [], haltestellen: [...haltestellen].map(name => ({ name, code: kuerzel(k, name) })), tag: k.z.tag ?? '' };
+  return { fahrten: k.paket.fahrplan.filter(p => p.gattung !== 'Lr').map(p => rechne(p).bild), stoerungen: r?.stoerungen ?? [], haltestellen: [...haltestellen].map(name => ({ name, code: kuerzel(k, name) })), tag: k.z.tag ?? '' };
 }

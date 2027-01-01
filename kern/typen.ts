@@ -3,16 +3,18 @@ export type Richtung = 'ost' | 'west';
 export type Lage = 'plus' | 'minus';
 export type Punkt = [number, number];
 
-export interface AbschnittDaten { id: string; art: 'gleis' | 'strecke'; laenge: number; west: string | null; ost: string | null; bahnsteig?: boolean; bahnhof?: string; haltepunkt?: HaltepunktDaten }
+export interface AbschnittDaten { id: string; art: 'gleis' | 'strecke'; laenge: number; west: string | null; ost: string | null; bahnsteig?: boolean; bahnhof?: string; haltepunkt?: HaltepunktDaten; /** Gleis vor oder hinter den Bahnhofsgleisen, kein Ziel für Halte und Gleiswechsel. */ vorfeld?: boolean }
 /** Haltepunkt auf freier Strecke. `meter` zählt vom westlichen Ende des Abschnitts. */
 export interface HaltepunktDaten { name: string; meter: number }
 /** Eine Weiche ist zugleich ihr eigener Freimeldeabschnitt. `spitze` nennt die Seite der Weichenspitze. */
 export interface WeichenDaten { id: string; laenge: number; spitze: Richtung; spitzeNach: string; plus: string; minus: string; laufzeit: number; bahnhof?: string }
-export interface SignalDaten { id: string; art: 'einfahr' | 'ausfahr' | 'sperr'; abschnitt: string; richtung: Richtung; sb?: string }
+export interface SignalDaten { id: string; art: 'einfahr' | 'zwischen' | 'ausfahr' | 'sperr'; abschnitt: string; richtung: Richtung; sb?: string }
 /** Zielpunkt einer Rangierfahrt ohne Signal, z. B. Rangierhalttafel. */
 export interface HalttafelDaten { id: string; abschnitt: string; richtung: Richtung }
 /** `gegen` nennt das andere Ende einer Strecke, deren beide Bahnhöfe zu diesem Stellwerk gehören. */
-export interface StreckenDaten { id: string; abschnitt: string; nachbar: string; seite: Richtung; vmax: number; erlaubnisZuBeginn: 'eigen' | 'nachbar'; gegen?: string; bahnhof?: string }
+export interface StreckenDaten { id: string; abschnitt: string; nachbar: string; seite: Richtung; vmax: number; erlaubnisZuBeginn: 'eigen' | 'nachbar'; gegen?: string; bahnhof?: string;
+  /** Unterscheidet die beiden Gleise einer zweigleisigen Strecke zum selben Nachbarn. */ zusatz?: string;
+  /** Abstellanlage: Fahrten ohne Erlaubnis und ohne Zugmeldung. */ abstell?: boolean }
 export interface FahrstrassenDaten {
   id: string; art: 'zug' | 'rangier'; start: string; ziel: string; vmax: number;
   fahrweg: string[]; durchrutschweg: string[]; lagen: Record<string, Lage>;
@@ -29,12 +31,16 @@ export interface FahrplanEintrag {
   nr: string; gattung: string; von: string; nach: string; gleis: string; einbruch: number; abfahrt: number; laenge: number; achsen: number; vmax: number;
   halte?: { gleis: string; abfahrt: number; ankunft?: number; halt?: string }[]; durchfahrten?: { gleis: string; zeit: number }[];
   linie?: string; start?: string; ziel?: string; startzeit?: number; zielzeit?: number; wird?: string;
+  /** `startzeit` und `zielzeit` gelten am Nachbarbahnhof, nicht am Anfang und Ende des Zuglaufs. */ nachbarzeiten?: boolean;
 }
 /**
  * Betriebsstelle für LeiDis. `bahnhof` nennt den Bahnhof, `halt` den Haltepunkt, `strecke` das Streckenkennzeichen zum Nachbarn, an dem der Stellbereich endet.
  * Alle Stellen stehen in der Reihenfolge des Gleisbilds von links nach rechts.
  */
-export interface BetriebsstelleDaten { id: string; name: string; km: number; bahnhof?: string; halt?: string; strecke?: string; ort?: Punkt }
+export interface BetriebsstelleDaten { id: string; name: string; km: number; bahnhof?: string; halt?: string; strecke?: string; ort?: Punkt;
+  /** Alle Streckenkennzeichen zu diesem Nachbarn, wenn es mehrere Gleise gibt. */ strecken?: string[] }
+/** Streckenverlauf für LeiDis. Bei mehr als zwei Richtungen gibt es für jede Strecke einen. Stellen stehen von links nach rechts. */
+export interface StreckenverlaufDaten { name: string; strecke: string; stellen: { id: string; km: number }[] }
 /** Wahrer Lauf eines Zuges. `halte` folgt der Reihenfolge im Fahrplan. */
 export interface Zuglauf { halte: { an?: number; ab?: number; gleis?: string }[]; durch?: { gleis: string; zeit: number }[]; fertig?: boolean }
 /** Schlüsselsperre: ihr Schlüssel gibt ortsgestellte Weichen im Gleis `abschnitt` frei. */
@@ -52,7 +58,7 @@ export interface Ansicht {
 }
 /** Lupenbild der Bauart L90. Einheiten entsprechen Bildpunkten einer 500 breiten Lupe. */
 export interface Lupenbild {
-  zeichen: 'l90'; breite: number; hoehe: number;
+  zeichen: 'l90'; breite: number; hoehe: number; /** Was das Bild zeigt, wenn mehrere Lupen denselben Bahnhof zeigen. */ teil?: string;
   /** Himmelsrichtung, die im Bild rechts liegt. Ohne Angabe Osten. */
   rechts?: Richtung;
   titel: { bahnhof: string; text: string; ort: Punkt }[]; name: string; texte: { text: string; ort: Punkt; rechtsbuendig?: boolean }[]; bahnsteige: { ort: Punkt; breite: number }[];
@@ -79,7 +85,7 @@ export interface Stellwerkspaket {
   /** Uhrzeit, Datum und Züge folgen der echten Zeit in Deutschland. `fahrplan` ist dann ein gewöhnlicher Werktag, `fahrplanjahr` nennt die Züge je Datum. */
   echtzeit?: boolean; fahrplanjahr?: { zuege: FahrplanEintrag[]; plaene: number[][]; kalender: Record<string, number> };
   bahnhoefe?: { id: string; name: string }[];
-  betriebsstellen?: BetriebsstelleDaten[];
+  betriebsstellen?: BetriebsstelleDaten[]; verlaeufe?: StreckenverlaufDaten[];
   schluessel?: SchluesselDaten[]; bahnuebergaenge?: BahnuebergangDaten[]; quelle?: string; annahmen?: string[];
 }
 export interface Bauartprofil {
