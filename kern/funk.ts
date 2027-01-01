@@ -1,15 +1,17 @@
 import type { Kern } from './kern.ts';
+import type { Entwurf } from './befehle.ts';
 import type { AbschnittDaten, FahrplanEintrag, FunkPartner, FunkWort, FunkZustand, HalttafelDaten, Anliegen, Rangierauftrag, Richtung, StreckenDaten, ZugZustand } from './typen.ts';
 import { rufeEntstoerer, zeigeEreignisse } from './ereignisse.ts';
 import { zuglage } from './zuglage.ts';
-import { findeZug, hoere, sprechform, type Gehoert } from './sprache.ts';
+import { diktat, feld, leererEntwurf, mangel, nurAnzeige, pruefeEntwurf, ziffern } from './befehle.ts';
+import { abstand, findeZug, hoere, sprechform, type Gehoert } from './sprache.ts';
 
 const SEK = 10, NAMEN = ['Weber', 'Maier', 'Schäfer', 'Braun', 'Kaya', 'Hofmann', 'Lang', 'Vogt', 'Keller', 'Roth', 'Yilmaz', 'Beck', 'Haug', 'Winter', 'Sommer', 'Novak', 'Kurz', 'Bauer', 'Arnold', 'Frank', 'Seitz', 'Petrovic', 'Lutz'];
 const streu = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) >>> 0; };
-const JA = /\b(ja|jawohl|richtig|korrekt|genau|stimmt|einverstanden|okay|ok|in ordnung|so machen wir)\b/, NEIN = /\b(nein|falsch|nicht richtig|stimmt nicht|negativ|nee)\b/;
+const JA = /\b(ja|jahr|jawohl|richtig|korrekt|genau|stimmt|passt|einverstanden|okay|ok|in ordnung|so machen wir)\b/, NEIN = /\b(nein|falsch|nicht richtig|stimmt nicht|negativ|nee)\b/;
 /** Rangieren, mit üblichen Hörfehlern der Spracherkennung. */
 const RANGIER = /\b(ran[a-zäöü]{0,2}(g|ch|k|sch|v)[a-zäöü]*|umsetzen|setzen sie um)\b/;
-const NOTHALT = /sofort an ?halten|betrie?b?s?gefahr|sofort steh|nothalt|halten sie (sofort|an)\b/;
+const NOTHALT = /mayday|sofort an ?halten|betrie?b?s?gefahr|sofort steh|nothalt|halten sie (sofort|an)\b/;
 const nothalt = (t: string) => NOTHALT.test(t) && !/aufgehoben|fortsetz|weiter ?fahr/.test(t);
 /** Zeigt den verstandenen Satz so, wie er gemeint ist: „Gleis zu“ war „Gleis zwo“. */
 const schreibweise = (t: string) => (t[0]!.toUpperCase() + t.slice(1)).replace(/\b(Gleis) (zu|zo|zwoh|zow|zwow|wo|wow|zog|zot)\b/gi, '$1 zwo');
@@ -20,7 +22,7 @@ export const leererFunk = (): FunkZustand => ({ nr: 0, anrufe: [], gespraech: nu
 
 /**
  * Zugfunk und Telefon des Fahrdienstleiters. Lokführer und Nachbarn antworten nach dem wirklichen Zustand im Stellwerk.
- * Grundlage: Ril 408 und 481 (Aufträge wiederholen, Meldung spätestens 5 Minuten nach dem Halt, Wortlaut des Nothaltauftrags).
+ * Wortlaute: Ril 408.0056 (Kommunikation), 408.0221 (Zugmeldungen), 408.0411 (Befehle), 408.0581 (Nothaltauftrag), 408.2456 (Nachfrage spätestens 5 Minuten nach dem Halt), 408.4813 (Rangieren), jeweils Stand 13.12.2026.
  */
 export class Funk {
   private k: Kern;
@@ -91,8 +93,8 @@ export class Funk {
   }
   auflegen() {
     const g = this.z.gespraech; if (!g) return;
-    // Ein wiederholter Auftrag gilt, wenn der Fahrdienstleiter nicht widersprochen hat.
-    if (g.frage) this.gilt(); this.z.gespraech = null;
+    // Ein wiederholter Auftrag gilt erst mit „Richtig“. Wer vorher auflegt, hat ihn nicht erteilt.
+    this.z.gespraech = null;
     if (g.partner.art === 'zug' && g.anliegen?.typ === 'halt') this.z.naechster[g.partner.id] ??= this.k.z.takt + 300 * SEK;
   }
 
@@ -102,38 +104,45 @@ export class Funk {
     g.worte.push({ nr: ++this.z.nr, wer: 'partner', name: von.name, text, sprich: sprechform(text), stimme: von.stimme } satisfies FunkWort); g.zuletzt = ab + dauer; g.erinnert = false; if (schluss) g.schluss = g.zuletzt + 2 * SEK;
   }
   private ende(text: string) { this.sagt(text, undefined, true); }
-  private meldeSich() {
-    const { partner: p } = this.z.gespraech!, h = Math.floor(this.k.zeit / 3600) % 24, gruss = h < 10 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
-    return p.art === 'zug' ? `${this.z.rang[p.id] ? 'Rangierfahrt' : 'Zug'} ${p.id}, Triebfahrzeugführer ${p.person}. ${gruss}.` : p.art === 'stelle' ? `Fahrdienstleiter ${p.name.slice(4)}, ${p.person}. ${gruss}.` : `${p.name}, ${p.person}. ${gruss}.`;
-  }
+  /** So meldet sich der Tf nach Ril 408.0056: Zugnummer und Standort, kein Name. Beim Rangieren nennt er auch den Namen. */
+  private ich(nr: string) { return this.z.rang[nr] ? `Hier ist Rangierfahrt ${nr}, Triebfahrzeugführer ${this.partnerZug(nr).person}` : `Hier ist Zug ${nr}, ${this.standort(nr)}`; }
+  private signalText(id: string) { const s = this.k.paket.signale.find(q => q.id === id)!, art = { einfahr: 'Esig', ausfahr: 'Asig', zwischen: 'Zsig', sperr: 'Sperrsig' }[s.art as string] ?? 'Signal', bf = this.bahnhof(/^\d[A-Z]/.test(id) ? id[0] : undefined); return `${art} ${this.signalName(id)}, Bf ${bf}`; }
+  private standort(nr: string) { const x = this.zug(nr), s = x && this.signal(x); return x && s && x.v === 0 && !this.gleis(x.spur.at(-1)) && this.k.z.signale[s.id]!.begriff === 'Halt' ? this.signalText(s.id) : this.ortVon(nr); }
+  private meldeSich() { const { partner: p } = this.z.gespraech!; return p.art === 'zug' ? `${this.ich(p.id)}.` : p.art === 'stelle' ? `Hier ist Fahrdienstleiter ${p.name.slice(4)}.` : `Hier ist ${p.name}.`; }
   /** Was der Fahrdienstleiter gesagt oder getippt hat. */
   sage(roh: string) {
     const g = this.z.gespraech, t = roh.trim().slice(0, 300); if (!g || g.phase !== 'spricht' || !t) return;
     g.worte.push({ nr: ++this.z.nr, wer: 'fdl', name: 'Fdl', text: schreibweise(t) }); g.schluss = 0; g.zuletzt = this.k.z.takt; if (g.worte.length > 60) g.worte.shift();
     const h = hoere(t); if (!h.text) return;
     if (g.partner.art === 'notruf' || g.partner.art === 'gruppe') { this.anAlle(h); return; }
-    if (/wiederhol|nochmal|noch (ein)?mal|wie bitte|nicht verstanden/.test(h.text) && !g.frage) { const l = g.worte.filter(w => w.wer === 'partner').at(-1); if (l) this.sagt(l.text); else this.sagt(this.meldeSich()); return; }
+    if (/wiederhol|nochmal|noch (ein)?mal|wie bitte|nicht verstanden/.test(h.text) && !/ich wiederhol/.test(h.text)) { const a = g.worte.findLastIndex(w => w.wer === 'partner'); let b = a; while (b > 0 && g.worte[b - 1]!.wer === 'partner') b--; const l = a < 0 ? [] : g.worte.slice(b, a + 1).map(w => w.text); for (const q of l.length ? l : [this.meldeSich()]) this.sagt(q); return; }
     // Der Anrufer trägt sein Anliegen vor, sobald sich der Fahrdienstleiter gemeldet hat.
     if (g.richtung === 'an' && g.anliegen && !g.worte.some(w => w.wer === 'partner')) { this.trageVor(); return; }
-    if (g.frage && NEIN.test(h.text)) { g.frage = null; if (!h.gleise.length && !RANGIER.test(h.text)) { this.sagt('Verstanden, der Auftrag gilt nicht. Bitte nennen Sie ihn noch einmal.'); return; } }
-    else if (g.frage && (JA.test(h.text) || (ENDE.test(h.text) && !h.gleise.length))) { const f = g.frage; this.gilt(); this.ende(f.typ === 'rangieren' ? `Verstanden. ${this.startHinweis(f.auftrag)} Ende.` : 'Verstanden. Ende.'); return; }
+    if (g.partner.art === 'zug' && this.befehlsgespraech(h)) return;
+    if (g.frage) {
+      const inhalt = h.gleise.length > 0 || RANGIER.test(h.text) || (g.frage.typ === 'zugmeldung' && h.zahlen.length > 0);
+      if (NEIN.test(h.text) && !JA.test(h.text.replace(/nicht richtig|stimmt nicht/g, ''))) { g.frage = null; if (!inhalt) { this.sagt('Falsch wiederholt, verstanden. Bitte wiederholen.'); return; } }
+      else if (JA.test(h.text)) { const f = g.frage; this.gilt(); this.ende(f.typ === 'rangieren' ? `${this.startHinweis(f.auftrag)} Ende.` : f.typ === 'zustimmung' ? 'Ich fahre. Ende.' : 'Ende.'); return; }
+      else if (!inhalt) { this.sagt('Habe ich richtig wiederholt?'); return; }
+    }
     if (g.partner.art === 'zug') this.anZug(h); else if (g.partner.art === 'stelle') this.anStelle(h);
     else if (!g.anliegen) this.anInstandhaltung(h);
     else if (JA.test(h.text) || ENDE.test(h.text) || /verstanden|gut|alles klar|mache ich|notiert/.test(h.text)) this.ende('Danke, auf Wiederhören.'); else this.sagt('Haben Sie die Meldung verstanden?');
   }
 
   private trageVor() {
-    const g = this.z.gespraech!, a = g.anliegen!, nr = g.partner.id, ich = `${this.z.rang[nr] ? 'Rangierfahrt' : 'Zug'} ${nr}, Triebfahrzeugführer ${g.partner.person}`, x = this.zug(nr), r = this.z.rang[nr];
-    if (a.typ === 'meldung') { this.sagt(`Hier ${g.partner.name}, ${g.partner.person}. ${a.text}`); return; }
-    if (a.typ === 'erlaubnis') { this.sagt(`Hier Fahrdienstleiter ${g.partner.name.slice(4)}. Ich bitte um die Erlaubnis für Zug ${a.zug}.`); return; }
+    const g = this.z.gespraech!, a = g.anliegen!, nr = g.partner.id, x = this.zug(nr), ich = x ? this.ich(nr) : '', r = this.z.rang[nr];
+    if (a.typ === 'meldung') { this.sagt(`Hier ist ${g.partner.name}. ${a.text}`); return; }
+    if (a.typ === 'erlaubnis') { g.meldung = { zug: a.zug, minute: this.abfahrtMinute(a.zug), stufe: 'angeboten' }; this.sagt(`Hier ist Fahrdienstleiter ${g.partner.name.slice(4)}. Zugmeldung. Wird Zug ${a.zug} angenommen?`); return; }
+    if (a.typ === 'jetzt') { (this.z.zugmeldungen ??= {})[a.zug] = { stand: 'angenommen' }; g.zuletztZug = a.zug; this.sagt(`Hier ist Fahrdienstleiter ${g.partner.name.slice(4)}. Zugmeldung. Jetzt Zug ${a.zug} ja.`); return; }
     if (!x) { this.ende('Hat sich erledigt. Ende.'); return; }
     if (a.typ === 'halt') {
-      const s = this.vorHalt(x); if (!s) { this.ende(`Hier ${ich}. Das Signal ist inzwischen in Fahrtstellung, hat sich erledigt. Ende.`); return; }
-      const m = Math.max(1, Math.round((this.k.z.takt - (this.z.steht[nr] ?? this.k.z.takt)) / SEK / 60)); this.sagt(`Hier ${ich}. Ich stehe seit ${m === 1 ? 'einer Minute' : `${m} Minuten`} vor dem Halt zeigenden Signal ${this.signalName(s)}. Was ist der Grund?`);
-    } else if (a.typ === 'gleis') this.sagt(`Hier ${ich}. Ich stehe in ${this.bahnhof(this.gleis(a.ist)?.bahnhof)} in Gleis ${this.nummer(a.ist)}, geplant war Gleis ${this.nummer(a.soll)}. Ist das richtig?`);
-    else if (a.typ === 'tafel' && r) this.sagt(`Hier Rangierfahrt ${nr}. Ich stehe an der Rangierhalttafel, die Weichen sind geräumt. Ich bitte um Zustimmung zur Fahrt nach Gleis ${this.nummer(r.ziel)}.`);
-    else if (a.typ === 'weiche') this.sagt(`Hier Rangierfahrt ${nr}. Ich komme nicht weiter, der Fahrweg vor mir ist nicht richtig eingestellt.`);
-    else if (a.typ === 'fertig' && r) { const ist = x.spur.at(-1)!; this.sagt(ist === r.ziel ? `Hier Rangierfahrt ${nr}. Ich stehe grenzzeichenfrei in Gleis ${this.nummer(ist)}. Rangieren beendet.` : `Hier Rangierfahrt ${nr}. Ich stehe in Gleis ${this.nummer(ist)}, nicht in Gleis ${this.nummer(r.ziel)}. Rangieren beendet.`); }
+      const s = this.vorHalt(x); if (!s) { this.ende(`${ich}. Das Signal zeigt inzwischen Fahrt. Ende.`); return; }
+      const m = Math.max(1, Math.round((this.k.z.takt - (this.z.steht[nr] ?? this.k.z.takt)) / SEK / 60)); this.sagt(`${ich}. Ich halte seit ${m === 1 ? 'einer Minute' : `${m} Minuten`} vor dem Halt zeigenden Signal ${this.signalName(s)}. Was ist die Ursache?`);
+    } else if (a.typ === 'gleis') this.sagt(`${ich}. Nach Fahrplan halte ich in Gleis ${this.nummer(a.soll)}. Ist Gleis ${this.nummer(a.ist)} richtig?`);
+    else if (a.typ === 'tafel' && r) this.sagt(`${ich}, an der Rangierhalttafel. Weichen sind geräumt. Ziel Gleis ${this.nummer(r.ziel)}, ich bitte um Zustimmung zur Rangierfahrt.`);
+    else if (a.typ === 'weiche') this.sagt(`${ich}. Der Fahrweg vor mir ist nicht richtig eingestellt, ich halte.`);
+    else if (a.typ === 'fertig' && r) { const ist = x.spur.at(-1)!; this.sagt(ist === r.ziel ? `${ich}. Ich stehe grenzzeichenfrei in Gleis ${this.nummer(ist)}. Rangieren beendet.` : `${ich}. Ich stehe in Gleis ${this.nummer(ist)}, nicht in Gleis ${this.nummer(r.ziel)}. Rangieren beendet.`); }
     else this.ende('Hat sich erledigt. Ende.');
   }
 
@@ -141,38 +150,35 @@ export class Funk {
     const g = this.z.gespraech!, nr = g.partner.id, x = this.zug(nr), r = this.z.rang[nr], t = h.text, a = g.anliegen;
     const anrede = /^(?:\w+ ){0,2}zug (\d+)/.exec(t)?.[1]; if (anrede && anrede !== nr && this.erreichbar().includes(anrede)) { this.sagt(`Hier ist Zug ${nr}, nicht Zug ${anrede}.`); return; }
     if (nothalt(t)) { if (x) x.wartet = 'nothalt'; this.sagt(`Zug ${nr} hält sofort an.`); return; }
-    if (x?.wartet === 'nothalt' && /weiter ?fahr|fortsetz|fahren sie|aufgehoben|freigegeben/.test(t)) { delete x.wartet; if (r?.phase === 'kehrt') x.wartet = 'zustimmung'; this.ende(`Ich wiederhole: Zug ${nr} darf die Fahrt fortsetzen. Ende.`); return; }
+    if (x?.wartet === 'nothalt' && /weiter ?fahr|fortsetz|fahren sie|aufgehoben|freigegeben/.test(t)) { delete x.wartet; if (r?.phase === 'kehrt') x.wartet = 'zustimmung'; g.frage = { typ: 'hinweis' }; this.sagt(`Ich wiederhole: Zug ${nr} darf weiterfahren.`); return; }
     if (r && (RANGIER.test(t) || h.gleise.length || /zustimm|stimmung|fahrweg|fahren sie|dürfen|kommen sie|abbrechen|beendet|verstanden/.test(t))) { this.anRangierfahrt(h, x!, r); return; }
     if (RANGIER.test(t)) { this.rangierauftrag(h, x); return; }
-    if (/vorbei|ersatzsignal|befehl/.test(t)) {
-      const s = x && this.vorHalt(x); if (!s) { this.sagt('Ich stehe nicht vor einem Halt zeigenden Signal.'); return; }
-      g.frage = { typ: 'vorbeifahrt', signal: s }; this.sagt(`Ich wiederhole den Befehl: Zug ${nr} darf am Halt zeigenden Signal ${this.signalName(s)} vorbeifahren, im anschließenden Weichenbereich höchstens 40 Kilometer pro Stunde. Ist das richtig?`); return;
-    }
+    if (/vorbei|ersatzsignal/.test(t)) { this.sagt(x && this.vorHalt(x) ? 'Dafür brauche ich Befehl 1. Ich bin bereit, bitte das Verfahren Befehlsübermittlung vorbereiten.' : 'Ich halte nicht vor einem Halt zeigenden Signal.'); return; }
     if (h.gleise.length) { this.gleiswechsel(h, x); return; }
     if (/gleis ?wechsel|gleisänderung|anderes gleis/.test(t)) { this.sagt('In welches Gleis soll ich fahren?'); return; }
-    if (a?.typ === 'gleis' && JA.test(t)) { this.ende('Verstanden, danke. Ende.'); return; }
+    if (a?.typ === 'gleis' && JA.test(t)) { this.ende(`Ich wiederhole: Gleis ${this.nummer(a.ist)} ist richtig. Ende.`); return; }
     const s = x && this.vorHalt(x), grund = /kreuz|überhol|gegenzug|warten|geduld|dauert|verzöger|störung|gestört|gesperrt|sperrung|besetzt|belegt|block|bahnübergang|bauarbeit|moment|gleich|minuten|folge/.test(t);
     if (grund && !/\b(wie|wo|wann)\b/.test(t)) {
       this.z.naechster[nr] = this.k.z.takt + ((h.minuten ?? 7) + 3) * 60 * SEK;
       const anderer = findeZug(h.zahlen, this.k.paket.fahrplan.map(p => p.nr).filter(q => q !== nr));
       const was = /kreuz|gegenzug/.test(t) ? `Ich warte die Kreuzung${anderer ? ` mit Zug ${anderer}` : ''} ab` : /überhol/.test(t) ? `Ich warte die Überholung${anderer ? ` durch Zug ${anderer}` : ''} ab` : /bahnübergang/.test(t) ? 'Störung am Bahnübergang, ich warte' : /störung|gestört/.test(t) ? 'Es liegt eine Störung vor, ich warte' : /bauarbeit|gesperrt|sperrung/.test(t) ? 'Das Gleis ist gesperrt, ich warte' : /besetzt|belegt|block|folge/.test(t) ? 'Der Abschnitt ist noch besetzt, ich warte' : 'Ich warte auf die Fahrtstellung';
-      this.ende(`Verstanden. ${was}${h.minuten ? `, voraussichtlich ${h.minuten === 1 ? 'eine Minute' : `${h.minuten} Minuten`}` : ''}. Ende.`); return;
+      g.frage = { typ: 'hinweis' }; this.sagt(`Ich wiederhole: ${was}${h.minuten ? `, voraussichtlich ${h.minuten === 1 ? 'eine Minute' : `${h.minuten} Minuten`}` : ''}.`); return;
     }
     if (/verspät|pünktlich/.test(t)) { const p = this.plan(nr), v = Math.round((p ? zuglage(this.k, p)[1] : 0) / 60); this.sagt(v > 0 ? `Zug ${nr} hat ${v === 1 ? 'eine Minute' : `${v} Minuten`} Verspätung.` : `Zug ${nr} ist pünktlich.`); return; }
     if (/abfahrbereit|fahrbereit|bereit/.test(t)) { this.sagt(x?.steht ? `Zug ${nr} hat noch Fahrgastwechsel oder wartet die Abfahrzeit ab.` : x && x.v > 0 ? 'Ich bin bereits in Fahrt.' : `Ja, Zug ${nr} ist fahrbereit.`); return; }
     if (/\bwo\b|standort|wie weit|position/.test(t)) { this.sagt(`Zug ${nr} ${x && x.v > 0 ? 'fährt' : 'steht'}: ${this.ortVon(nr)}.`); return; }
     if (/signal|stellung|fahrt\b|fahren|losfahren|abfahr|weiter/.test(t)) {
       if (s) { this.sagt(`Signal ${this.signalName(s)} zeigt noch Halt. Ich fahre, sobald es in Fahrtstellung kommt.`); return; }
-      this.ende(x && x.v === 0 && x.steht ? 'Verstanden. Ich fahre nach Plan ab. Ende.' : 'Verstanden. Ich setze die Fahrt fort. Ende.'); return;
+      this.ende(x && x.v === 0 && x.steht ? 'Ich wiederhole: Abfahrt nach Fahrplan. Ende.' : 'Ich wiederhole: Weiterfahrt. Ende.'); return;
     }
-    if (ENDE.test(t) || /verstanden|alles klar|erledigt/.test(t)) { this.ende('Verstanden. Ende.'); return; }
-    if (GRUSS.test(t) || /^(\w+ )?zug \d+$/.test(t)) { this.sagt(g.worte.filter(w => w.wer === 'partner').length > 1 ? 'Ich höre.' : `Hier Zug ${nr}, ich höre.`); return; }
-    this.sagt('Das habe ich nicht verstanden. Bitte wiederholen Sie.');
+    if (ENDE.test(t) || /verstanden|alles klar|erledigt/.test(t)) { this.ende('Ende.'); return; }
+    if (GRUSS.test(t) || /^(\w+ )?zug \d+$/.test(t)) { this.sagt(g.worte.filter(w => w.wer === 'partner').length > 1 ? 'Ich höre.' : `${this.ich(nr)}.`); return; }
+    this.sagt('Bitte wiederholen.');
   }
 
   private gleiswechsel(h: Gehoert, x?: ZugZustand) {
     const g = this.z.gespraech!, nr = g.partner.id, p = this.plan(nr), neu = h.gleise.find(q => q.rolle === 'nach') ?? h.gleise.find(q => q.rolle === '') ?? h.gleise[0]!;
-    if (g.anliegen?.typ === 'gleis' && this.nummer(g.anliegen.ist) === neu.nr) { this.ende(`Verstanden, es bleibt bei Gleis ${neu.nr}. Ende.`); return; }
+    if (g.anliegen?.typ === 'gleis' && this.nummer(g.anliegen.ist) === neu.nr) { this.ende(`Ich wiederhole: Es bleibt bei Gleis ${neu.nr}. Ende.`); return; }
     // „Hier Fahrdienstleiter Rottenburg“ nennt den Sprecher, nicht das Ziel. Ein Ort nach „in“ geht vor.
     const heisst = (b: { name: string }, w: string) => w === b.name.toLowerCase() || (b.name === 'Rottenburg' && /^rot+h?en?b[uo]rg/.test(w)) || (b.name === 'Eyach' && /^e[iy]ach?$/.test(w)) || (w.length > 6 && w.slice(0, 5) === b.name.toLowerCase().slice(0, 5));
     const orte = h.worte.flatMap((w, i) => { const b = this.k.paket.bahnhoefe?.find(q => heisst(q, w)), v = h.worte[i - 1] ?? ''; return b && !/^(hier|fahrdienst\w*|fdl|leiter|stellwerk)$/.test(v) ? [{ b, in: v === 'in' }] : []; }), bf = (orte.find(o => o.in) ?? orte[0])?.b;
@@ -183,7 +189,7 @@ export class Funk {
     if (x && i === ab && this.gleis(x.spur.at(-1))?.bahnhof === bahnhof) { this.sagt(`Ich stehe schon in Gleis ${this.nummer(x.spur.at(-1)!)}. Dann müssten wir rangieren.`); return; }
     g.frage = { typ: 'gleis', halt: i, gleis: ziel.id };
     const ohne = i >= 0 && !ziel.bahnsteig && p?.gattung !== 'G' ? ' Achtung, dort ist kein Bahnsteig.' : '';
-    this.sagt(`Ich wiederhole: Zug ${nr} fährt in ${this.bahnhof(bahnhof)} nach Gleis ${neu.nr}${i >= 0 && halte[i]!.gleis !== ziel.id ? ` statt Gleis ${this.nummer(halte[i]!.gleis)}` : ''}${i < 0 ? ', ohne Halt' : ''}.${ohne} Ist das richtig?`);
+    this.sagt(`Ich wiederhole: Zug ${nr} fährt in ${this.bahnhof(bahnhof)} nach Gleis ${neu.nr}${i >= 0 && halte[i]!.gleis !== ziel.id ? ` statt Gleis ${this.nummer(halte[i]!.gleis)}` : ''}${i < 0 ? ', ohne Halt' : ''}.${ohne}`);
   }
 
   // ---------- Rangieren ----------
@@ -195,24 +201,24 @@ export class Funk {
     const g = this.z.gespraech!, nr = g.partner.id, hier = this.gleis(x?.spur.at(-1)); const neu = h.gleise.find(q => q.rolle === 'nach' && !/tafel/.test(q.nr)) ?? h.gleise.findLast(q => q.rolle !== 'von' && q.rolle !== 'statt');
     if (!x || !hier || x.v > 0 || x.spur.length > 1) { this.sagt(`Zug ${nr} steht noch nicht grenzzeichenfrei in einem Gleis. So kann ich nicht rangieren.`); return; }
     const von = h.gleise.find(q => q.rolle === 'von'); if (von && von.nr !== this.nummer(hier.id) && von.nr !== hier.id) { this.sagt(`Ich stehe in Gleis ${this.nummer(hier.id)}, nicht in Gleis ${von.nr}. Bitte nennen Sie den Auftrag noch einmal.`); return; }
-    if (!neu) { this.sagt('Zum Rangieren verstanden. Von welchem Gleis nach welchem Gleis soll ich fahren?'); return; }
+    if (!neu) { this.sagt('Bitte Ziel und Zweck der Rangierfahrt nennen.'); return; }
     const ziel = this.gleisIn(neu.nr, hier.bahnhof), weg = this.wegVon(hier.id);
     if (!ziel || ziel === hier) { this.sagt(ziel ? `In Gleis ${neu.nr} stehe ich schon.` : `Gleis ${neu.nr} gibt es hier nicht. Bitte prüfen Sie das.`); return; }
     if (!weg) { this.sagt('Von hier gibt es keine Rangierfahrstraße. Das geht nicht.'); return; }
     if (Math.min(ziel.laenge, this.k.paket.abschnitte.find(a => a.id === weg.tafel.abschnitt)!.laenge) - 12 < x.laenge) { this.sagt(`Mein Zug ist mit ${x.laenge} Metern dafür zu lang.`); return; }
     g.frage = { typ: 'rangieren', auftrag: { von: hier.id, ziel: ziel.id, start: weg.start, tafel: weg.tafel.id, phase: 'hin', richtung: x.richtung, vmax: x.vmax } };
-    this.sagt(`Ich wiederhole: Ich rangiere von Gleis ${this.nummer(hier.id)} bis zur Rangierhalttafel und danach nach Gleis ${neu.nr}. Ist das richtig?`);
+    this.sagt(`Ich wiederhole: Rangierfahrt von Gleis ${this.nummer(hier.id)} über die Rangierhalttafel nach Gleis ${neu.nr}, Zweck Umsetzen.`);
   }
-  private startHinweis(r: Rangierauftrag) { return this.k.z.signale[r.start]!.begriff === 'Sh1' ? 'Ich fahre.' : `Ich warte auf Signal ${this.signalName(r.start)}.`; }
+  private startHinweis(r: Rangierauftrag) { return this.k.z.signale[r.start]!.begriff === 'Sh1' ? 'Ich fahre.' : `Ich warte auf Signal Sh 1 am Signal ${this.signalName(r.start)}.`; }
   private anRangierfahrt(h: Gehoert, x: ZugZustand, r: Rangierauftrag) {
     const t = h.text, nr = x.nr, neu = h.gleise.find(q => q.rolle === 'nach') ?? h.gleise.findLast(q => q.rolle !== 'von' && q.rolle !== 'statt');
     if (r.phase === 'fertig') { this.ende('Danke. Ende.'); this.rangierEnde(x, r); return; }
-    if (r.phase !== 'kehrt') { if (/abbrechen/.test(t) && r.phase === 'hin' && x.spur.length === 1 && x.spur[0] === r.von && x.v === 0) { this.rangierEnde(x, r); this.ende('Verstanden, Rangieren ist abgebrochen. Ende.'); return; } this.sagt(r.phase === 'hin' && x.v === 0 ? this.startHinweis(r) : 'Ich bin noch in Fahrt und melde mich.'); return; }
+    if (r.phase !== 'kehrt') { if (/abbrechen/.test(t) && r.phase === 'hin' && x.spur.length === 1 && x.spur[0] === r.von && x.v === 0) { this.rangierEnde(x, r); this.ende('Ich wiederhole: Rangieren abgebrochen. Ende.'); return; } this.sagt(r.phase === 'hin' && x.v === 0 ? this.startHinweis(r) : 'Ich bin noch in Fahrt und melde mich.'); return; }
     if (neu) { const z = this.gleisIn(neu.nr, this.gleis(r.von)?.bahnhof); if (!z) { this.sagt(`Gleis ${neu.nr} gibt es hier nicht. Bitte prüfen Sie das.`); return; } r.ziel = z.id; }
-    if (/warten|moment|noch nicht|gleich/.test(t)) { this.z.naechster[nr] = this.k.z.takt + ((h.minuten ?? 3) + 2) * 60 * SEK; this.ende('Verstanden, ich warte auf Ihre Zustimmung. Ende.'); return; }
+    if (/warten|moment|noch nicht|gleich/.test(t)) { this.z.naechster[nr] = this.k.z.takt + ((h.minuten ?? 3) + 2) * 60 * SEK; this.ende('Ich wiederhole: Warten, noch keine Zustimmung. Ende.'); return; }
     if (neu || JA.test(t) || /zustimm|stimmung|fahrweg|fahren|dürfen|kommen/.test(t)) {
       if (x.wartet === 'nothalt') { this.sagt('Der Nothaltauftrag ist noch nicht aufgehoben.'); return; }
-      this.kehre(x); delete x.wartet; r.phase = 'rueck'; delete this.z.steht[nr]; this.ende(`Ich wiederhole: Zustimmung zur Fahrt nach Gleis ${this.nummer(r.ziel)}. Ich fahre. Ende.`); return;
+      this.z.gespraech!.frage = { typ: 'zustimmung' }; this.sagt(`Ich wiederhole: Zustimmung zur Rangierfahrt nach Gleis ${this.nummer(r.ziel)}.`); return;
     }
     this.sagt(`Ich warte auf die Zustimmung zur Fahrt nach Gleis ${this.nummer(r.ziel)}.`);
   }
@@ -231,36 +237,163 @@ export class Funk {
   private gilt() {
     const g = this.z.gespraech!, f = g.frage!, nr = g.partner.id, x = this.zug(nr); g.frage = null;
     if (f.typ === 'gleis') { if (f.halt >= 0) { ((this.k.z.umleitung ??= {})[nr] ??= {})[f.halt] = f.gleis; if (x && (x.haltNr ?? 0) === f.halt && x.haltIn) x.haltIn = f.gleis; } this.k.meldung('betrieb', `Zug ${nr} ist über die Fahrt nach ${f.gleis} verständigt`); return; }
-    if (!x) return;
-    if (f.typ === 'vorbeifahrt') { x.vorbei = f.signal; this.k.meldung('betrieb', `Zug ${nr} hat Befehl zur Vorbeifahrt an ${this.signalName(f.signal)}`); return; }
+    if (f.typ === 'zugmeldung') { this.zugmeldungGilt(f.zug, f.minute); return; }
+    if (!x || f.typ === 'hinweis') return;
+    if (f.typ === 'zustimmung') { const r = this.z.rang[nr]; if (r?.phase !== 'kehrt' || x.wartet === 'nothalt') return; this.kehre(x); delete x.wartet; r.phase = 'rueck'; delete this.z.steht[nr]; return; }
     const r = f.auftrag; if (x.v > 0 || x.spur.length > 1 || x.spur[0] !== r.von) return;
     this.z.rang[nr] = r; x.art = 'rangier'; x.vmax = x.vzul = 25; x.haltIn = null; x.steht = false; const ost: Richtung = this.tafel(r).richtung; if (x.richtung !== ost) this.kehre(x); delete this.z.steht[nr];
   }
   private tafel(r: Rangierauftrag): HalttafelDaten { return this.k.paket.halttafeln.find(h => h.id === r.tafel)!; }
 
   // ---------- Nachbarstellwerke ----------
-  private anStelle(h: Gehoert) {
-    const g = this.z.gespraech!, s = this.k.paket.strecken.find(q => q.id === g.partner.id)!, t = h.text, a = g.anliegen, zs = this.k.z.strecken[s.id]!, name = s.nachbar;
-    const kommend = this.k.paket.fahrplan.filter(p => p.von === s.id && this.k.kommt(p.nr)), alle = this.k.paket.fahrplan.filter(p => p.von === s.id || p.nach === s.id).map(p => p.nr), nr = findeZug(h.zahlen, alle) ?? (a?.typ === 'erlaubnis' ? a.zug : null);
-    if (nothalt(t)) { (this.k.z.zurueck ??= []).push(...kommend.map(p => p.nr).filter(q => !this.k.z.zurueck!.includes(q))); this.ende(`Verstanden, ich lasse keinen Zug mehr nach ${this.ort} ab. Ende.`); return; }
-    if (/zurück ?halten|halten sie|nicht ablassen|nicht schicken|behalten/.test(t) || (a?.typ === 'erlaubnis' && NEIN.test(t))) {
-      const z = nr ?? kommend[0]?.nr; if (!z || !kommend.some(p => p.nr === z)) { this.sagt('Welchen Zug soll ich zurückhalten?'); return; }
-      if (!this.k.z.zurueck?.includes(z)) (this.k.z.zurueck ??= []).push(z); this.ende(`Ich wiederhole: Zug ${z} wird in ${name} zurückgehalten. Ende.`); return;
+  /** Meine letzte Zugmeldestelle vor dem Nachbarn. Sie steht in der Abmeldung. */
+  private abmeldung(zug: string, minute: number) { const s = this.nachbarn().find(q => q.id === this.plan(zug)?.nach); return `Zug ${zug} ${this.bahnhof(s?.bahnhof)} voraussichtlich ab ${String(minute).padStart(2, '0')}.`; }
+  /** Minute, in der der Zug meinen letzten Bahnhof voraussichtlich verlässt. */
+  private jetztMinute(zug: string) { const p = this.plan(zug), s = this.nachbarn().find(q => q.id === p?.nach), h = p && this.halte(p).findLast(q => this.gleis(q.gleis)?.bahnhof === s?.bahnhof); return Math.floor(Math.max(this.k.zeit, h?.abfahrt ?? 0) / 60) % 60; }
+  private abfahrtMinute(zug: string) { return Math.ceil(Math.max(this.k.paket.fahrplan.find(p => p.nr === zug)?.einbruch ?? 0, this.k.zeit + 60) / 60) % 60; }
+  /** Sucht die Minute der Abmeldung. Sie ist die letzte kurze Zahl und gehört nicht zur Zugnummer. */
+  private minute(h: Gehoert, zug: string) { const l = h.zahlen.filter(z => abstand(z, zug) > 1 || z.length < 3), z = l.at(-1); return !z || z.length > 2 || Number(z) > 59 ? null : Number(z); }
+  /** Was der Annahme eines Zuges auf der eingleisigen Strecke entgegensteht. */
+  private hindernis(s: StreckenDaten): string | null {
+    if (this.k.belegt(s.abschnitt)) return 'Die Strecke ist noch besetzt.'; if (this.k.z.strecken[s.id]!.erlaubnis === 'eigen') return null;
+    const p = this.k.paket.fahrplan.find(q => q.von === s.id && this.k.kommt(q.nr) && !this.k.z.zurueck?.includes(q.nr) && q.einbruch - this.k.zeit < 300); return p ? `Erst kommt Zug ${p.nr}.` : null;
+  }
+  private zugmeldungGilt(zug: string, minute: number | null) {
+    const z = this.z.zugmeldungen ??= {}, s = this.nachbarn().find(q => q.id === this.plan(zug)?.nach); if (minute === null) { delete z[zug]; this.k.meldung('betrieb', `Zugmeldung: Abmeldung für Zug ${zug} zurückgenommen`); return; }
+    z[zug] = { stand: 'abgemeldet', minute }; this.k.meldung('betrieb', `Zugmeldung: ${this.abmeldung(zug, minute)}`); if (s) this.erlaubnisVon(s);
+  }
+  private erlaubnisVon(s: StreckenDaten) { const zs = this.k.z.strecken[s.id]!; if (zs.erlaubnis === 'eigen' || this.hindernis(s)) return; zs.erlaubnis = 'eigen'; this.k.meldung('betrieb', `Erlaubnis von ${s.nachbar} erhalten`); }
+  /** Abgelehnte Züge nimmt der Nachbar von sich aus an, sobald nichts mehr entgegensteht. */
+  private beobachteZugmeldungen() {
+    const z = this.z.zugmeldungen; if (!z) return;
+    for (const [nr, m] of Object.entries(z)) {
+      if (!this.zug(nr)) { delete z[nr]; continue; } if (m.stand !== 'wartet') continue;
+      const s = this.nachbarn().find(q => q.id === this.plan(nr)?.nach); if (!s || this.hindernis(s) || this.z.gespraech?.partner.id === s.id || this.z.anrufe.some(a => a.partner.id === s.id)) continue;
+      m.stand = 'gerufen'; this.rufe(this.partnerStelle(s), { typ: 'jetzt', zug: nr });
     }
-    const gehalten = this.k.z.zurueck ?? [];
-    if (/kann kommen|darf kommen|ablassen|schicken|aufgehoben|wieder fahren/.test(t) && (nr || gehalten.length)) { const z = nr ?? gehalten[0]!; this.k.z.zurueck = nr ? gehalten.filter(q => q !== nr) : []; this.ende(`Ich wiederhole: Zug ${z} kann kommen. Ende.`); return; }
-    if (a?.typ === 'erlaubnis' && !/\bwann|\bwo\b/.test(t) && (JA.test(t) || /erlaubnis|bekommen|kommt/.test(t))) { this.ende(zs.erlaubnis === 'nachbar' ? 'Danke, die Erlaubnis ist da. Ende.' : 'Danke, ich warte auf die Erlaubnisabgabe. Ende.'); return; }
-    if (/erlaubnis|angenommen|annehmen|nehmen sie/.test(t)) {
-      const z = nr ? `Zug ${nr}` : 'Ihr Zug'; if (zs.erlaubnis === 'eigen') { this.sagt(`${z} ja. Die Erlaubnis liegt schon bei Ihnen.`); return; }
-      const bald = kommend.find(p => p.einbruch - this.k.zeit < 300); if (this.k.belegt(s.abschnitt) || bald) { this.sagt(`Nein, warten. ${bald ? `Erst kommt noch Zug ${bald.nr}.` : 'Die Strecke ist noch besetzt.'}`); return; }
-      zs.erlaubnis = 'eigen'; this.k.meldung('betrieb', `Erlaubnis von ${name} erhalten`); this.sagt(`${z} ja. Die Erlaubnis haben Sie.`); return;
+  }
+  private meldetAb(zug: string) { const g = this.z.gespraech!, m = this.abfahrtMinute(zug); g.meldung = { zug, minute: m, stufe: 'abgemeldet' }; this.sagt(`Zug ${zug} ${g.partner.name.slice(4)} voraussichtlich ab ${String(m).padStart(2, '0')}.`); }
+  /** Zugmeldungen nach Ril 408.0221: anbieten, annehmen, abmelden, wiederholen, „Richtig“. */
+  private anStelle(h: Gehoert) {
+    const g = this.z.gespraech!, s = this.k.paket.strecken.find(q => q.id === g.partner.id)!, t = h.text, name = s.nachbar, zm = this.z.zugmeldungen ??= {}, m = g.meldung;
+    const kommend = this.k.paket.fahrplan.filter(p => p.von === s.id && this.k.kommt(p.nr)), gehend = this.k.paket.fahrplan.filter(p => p.nach === s.id).map(p => p.nr), alle = [...kommend.map(p => p.nr), ...gehend], nr = findeZug(h.zahlen, alle), gehalten = this.k.z.zurueck ?? [];
+    if (nothalt(t)) { (this.k.z.zurueck ??= []).push(...kommend.map(p => p.nr).filter(q => !this.k.z.zurueck!.includes(q))); this.ende(`Verstanden, kein Zug mehr nach ${this.ort}. Ende.`); return; }
+    if (m?.stufe === 'angeboten') {
+      if (NEIN.test(t) || /\bwarten\b/.test(t)) { if (!gehalten.includes(m.zug)) (this.k.z.zurueck ??= []).push(m.zug); delete g.meldung; this.ende('Ich wiederhole: Nein warten. Ende.'); return; }
+      if (h.zahlen.some(z => z.length > 3) && nr !== m.zug) { this.sagt(`Falsch, ich wiederhole: Wird Zug ${m.zug} angenommen?`); return; }
+      if (JA.test(t) || /angenommen|kommen|erlaubnis/.test(t)) { this.meldetAb(m.zug); return; }
+      this.sagt(`Zugmeldung. Wird Zug ${m.zug} angenommen?`); return;
+    }
+    if (m?.stufe === 'abgemeldet') {
+      const text = `Zug ${m.zug} ${name} voraussichtlich ab ${String(m.minute).padStart(2, '0')}.`;
+      if (!h.zahlen.length) { this.sagt(`Bitte die Abmeldung wiederholen: ${text}`); return; }
+      if (nr !== m.zug || this.minute(h, m.zug) !== m.minute) { this.sagt(`Falsch, ich wiederhole: ${text}`); return; }
+      delete g.meldung; this.ende(`Richtig.${this.k.z.strecken[s.id]!.erlaubnis === 'eigen' ? ' Mir fehlt noch die Erlaubnis.' : ''} Ende.`); return;
+    }
+    if (/zurückgenommen|rücknahme/.test(t)) { const z = nr ?? g.zuletztZug; if (!z || !zm[z]) { this.sagt('Für diesen Zug liegt keine Abmeldung vor.'); return; } g.frage = { typ: 'zugmeldung', zug: z, minute: null }; this.sagt(`Ich wiederhole: Berichtigte Zugmeldung, Abmeldung für Zug ${z} wird zurückgenommen.`); return; }
+    if (/zurück ?halten|halten sie|nicht ablassen|nicht schicken|behalten/.test(t)) {
+      const z = nr ?? kommend[0]?.nr; if (!z || !kommend.some(p => p.nr === z)) { this.sagt('Welcher Zug soll zurückgehalten werden?'); return; }
+      if (!gehalten.includes(z)) (this.k.z.zurueck ??= []).push(z); this.ende(`Ich wiederhole: Zug ${z} wird in ${name} zurückgehalten. Ende.`); return;
+    }
+    if (/kann kommen|darf kommen|ablassen|schicken|aufgehoben|wieder fahren|\bja(hr)?\b/.test(t) && (nr ? gehalten.includes(nr) : gehalten.length > 0)) { const z = nr ?? gehalten[0]!; this.k.z.zurueck = gehalten.filter(q => q !== z); this.meldetAb(z); return; }
+    const z = nr ?? (h.zahlen.some(q => q.length > 3) ? null : g.zuletztZug ?? null), fremd = h.zahlen.find(q => q.length > 3);
+    if (/angenommen|annehmen|erlaubnis|nehmen sie/.test(t)) {
+      if (!z) { this.sagt(fremd ? `Zug ${fremd} steht nicht in meinem Fahrplan. Bitte wiederholen.` : 'Bitte die Zugnummer nennen.'); return; }
+      const folge = /\bwenn\b/.test(t) ? kommend.concat(this.k.paket.fahrplan.filter(p => p.von === s.id && this.zug(p.nr))).find(p => p.nr !== z && h.zahlen.includes(p.nr)) : undefined; g.zuletztZug = z;
+      if (!gehend.includes(z)) { this.sagt(`Zug ${z} fährt von ${name} zu Ihnen. Bitte die Zugnummer prüfen.`); return; }
+      if (folge) { zm[z] = { stand: 'angenommen' }; this.sagt(`Wenn Zug ${folge.nr} in ${this.bahnhof(s.bahnhof)}, darf Zug ${z} kommen.`); return; }
+      const grund = this.hindernis(s); zm[z] = { stand: grund ? 'wartet' : 'angenommen' }; this.sagt(grund ? `Nein warten. ${grund}` : `Zug ${z} ja.`); return;
+    }
+    if (z && zm[z]?.stand === 'angenommen' && /wiederhole/.test(t) && JA.test(t)) { this.erlaubnisVon(s); this.sagt('Richtig.'); return; }
+    if (/\bab\b|voraussichtlich|abmeldung|berichtigt/.test(t) && !/\bwann\b/.test(t)) {
+      if (!z || !gehend.includes(z)) { this.sagt(fremd ? `Zug ${fremd} steht nicht in meinem Fahrplan. Bitte wiederholen.` : 'Bitte die Zugnummer nennen.'); return; }
+      if (!zm[z] || /wartet|gerufen/.test(zm[z]!.stand)) { this.sagt(`Zug ${z} ist noch nicht angenommen. Bitte erst anbieten.`); return; }
+      const min = this.minute(h, z); g.zuletztZug = z; if (min === null) { this.sagt('Bitte wiederholen, die Minute fehlt.'); return; }
+      g.frage = { typ: 'zugmeldung', zug: z, minute: min }; this.sagt(`Ich wiederhole: ${/berichtigt/.test(t) ? 'Berichtigte Zugmeldung, ' : ''}${this.abmeldung(z, min)}`); return;
     }
     if (/verspät|wann|wo bleibt|wo ist|kommt|nächste/.test(t)) {
-      const p = kommend.find(q => q.nr === nr) ?? (nr ? null : kommend[0]); if (!p) { this.sagt(nr ? `Zug ${nr} ist bei mir nicht mehr offen.` : 'Im Moment habe ich keinen Zug für Sie.'); return; }
+      const p = kommend.find(q => q.nr === nr) ?? (nr ? null : kommend[0]); if (!p) { this.sagt(nr ? `Zug ${nr} ist bei mir nicht mehr offen.` : 'Im Moment kommt kein Zug von mir.'); return; }
       this.sagt(gehalten.includes(p.nr) ? `Zug ${p.nr} halte ich auf Ihren Wunsch zurück.` : p.einbruch <= this.k.zeit ? `Zug ${p.nr} steht bereit, mir fehlt die Erlaubnis.` : `Zug ${p.nr} fährt bei mir voraussichtlich um ${this.uhr(p.einbruch)} ab.`); return;
     }
-    if (ENDE.test(t) || /verstanden|alles klar/.test(t)) { this.ende('Alles klar, auf Wiederhören.'); return; }
-    this.sagt(GRUSS.test(t) ? 'Was gibt es?' : 'Das habe ich nicht verstanden. Bitte wiederholen Sie.');
+    if (ENDE.test(t) || /verstanden|alles klar/.test(t)) { this.ende('Ende.'); return; }
+    this.sagt(/zugmeldung/.test(t) || GRUSS.test(t) ? 'Ich höre.' : 'Bitte wiederholen.');
+  }
+  private nachbarSaetze(id: string): string[] {
+    const g = this.z.gespraech!, m = g.meldung, l: string[] = [], kommt = this.k.paket.fahrplan.find(p => p.von === id && this.k.kommt(p.nr)), zm = this.z.zugmeldungen ?? {};
+    if (m) return m.stufe === 'angeboten' ? [`Zug ${m.zug} ja.`, 'Nein warten.'] : [`Ich wiederhole: Zug ${m.zug} ${g.partner.name.slice(4)} voraussichtlich ab ${String(m.minute).padStart(2, '0')}.`];
+    for (const x of this.k.z.zuege.filter(q => this.plan(q.nr)?.nach === id && !q.spur.some(a => a === this.k.paket.strecken.find(s => s.id === id)!.abschnitt)).slice(0, 4)) {
+      const st = zm[x.nr]; if (!st || st.stand !== 'abgemeldet' && st.stand !== 'angenommen') l.push(`Zugmeldung. Wird Zug ${x.nr} angenommen?`); else if (st.stand === 'angenommen') l.unshift(this.abmeldung(x.nr, this.jetztMinute(x.nr)));
+      else l.push(`Berichtigte Zugmeldung: ${this.abmeldung(x.nr, this.jetztMinute(x.nr))}`, `Berichtigte Zugmeldung, Abmeldung für Zug ${x.nr} wird zurückgenommen.`);
+    }
+    for (const z of this.k.z.zurueck ?? []) if (this.k.paket.fahrplan.some(p => p.nr === z && p.von === id)) l.push(`Zugmeldung. Jetzt Zug ${z} ja.`);
+    if (kommt) l.push(`Wann kommt Zug ${kommt.nr}?`, ...(this.k.z.zurueck?.includes(kommt.nr) ? [] : [`Bitte Zug ${kommt.nr} zurückhalten.`])); return [...l, 'Ende.'];
+  }
+
+  // ---------- Befehle ----------
+  private get kuerzel() { return this.k.paket.betriebsstellen?.find(b => b.bahnhof === this.k.paket.bahnhoefe?.find(q => q.name === this.ort)?.id)?.id ?? this.ort.slice(0, 3).toUpperCase(); }
+  /** Abkürzung der Betriebsstelle, laufende Nummer, Zugnummer: TRT-001-22801. */
+  private kennung(zug: string) { return `${this.kuerzel}-${String((this.z.befehlNr ?? 0) % 999 + 1).padStart(3, '0')}-${zug}`; }
+  private get datum() { const t = this.k.z.tag; return t ? t.split('-').reverse().join('.') : ''; }
+  setzeEntwurf(w: unknown) { this.z.entwurf = pruefeEntwurf(w); }
+  /** Ablauf nach Ril 408.0411A02. Liefert true, wenn der Satz zum Befehl gehört. */
+  private befehlsgespraech(h: Gehoert): boolean {
+    const g = this.z.gespraech!, t = h.text, nr = g.partner.id, b = g.befehl;
+    if (!b) { if (!/befehl|verfahren/.test(t) || nothalt(t)) return false; g.frage = null; if (!this.zug(nr)) { this.sagt('Ich bin noch nicht in Ihrem Bereich.'); return true; } g.befehl = { phase: 'angekuendigt', gehoert: '' }; this.sagt('Ich wiederhole: Verfahren Befehlsübermittlung vorbereiten.'); return true; }
+    if (nothalt(t)) return false;
+    if (/abbrech|abgebrochen/.test(t)) { delete g.befehl; this.sagt('Ich wiederhole: Verfahren Befehlsübermittlung abbrechen.'); return true; }
+    const falsch = NEIN.test(t) || /fehler/.test(t), richtig = !falsch && JA.test(t);
+    if (b.phase === 'angekuendigt') { if (richtig) { b.phase = 'wartet'; if (this.zug(nr)!.v > 0) this.sagt('Bitte warten, der Zug ist noch in Fahrt.'); } else this.sagt('Ich wiederhole: Verfahren Befehlsübermittlung vorbereiten.'); return true; }
+    if (b.phase === 'wartet') { this.sagt('Bitte warten, der Zug ist noch in Fahrt.'); return true; }
+    if (b.phase === 'bereit') {
+      if (/^befehl diktieren$/.test(t)) { this.diktiere(false); return true; } b.gehoert += ' ' + h.worte.filter(w => /^\d+$/.test(w)).join('');
+      if (/kennung/.test(t)) this.diktiere(true); return true;
+    }
+    if (b.phase === 'diktat') {
+      if (falsch) { b.phase = 'bereit'; b.gehoert = ''; this.sagt('Bitte den Befehl neu diktieren.'); return true; }
+      if (!richtig && !/beendet/.test(t)) { this.sagt('Habe ich richtig wiederholt?'); return true; } b.phase = 'schluss'; if (!/beendet/.test(t)) return true;
+    }
+    if (b.phase === 'schluss') { if (/beendet/.test(t)) { b.phase = 'beendet'; this.sagt('Ich wiederhole: Verfahren Befehlsübermittlung beendet.'); } else this.sagt('Bitte Datum, Uhrzeit und das Ende des Verfahrens nennen.'); return true; }
+    if (richtig) { this.befehlGilt(b.entwurf!); delete g.befehl; this.ende('Ende.'); } else this.sagt('Ich wiederhole: Verfahren Befehlsübermittlung beendet.'); return true;
+  }
+  /** Der Tf schreibt mit, prüft den Inhalt gegen seine Lage und wiederholt alles. */
+  private diktiere(gesprochen: boolean) {
+    const g = this.z.gespraech!, b = g.befehl!, nr = g.partner.id, x = this.zug(nr)!, e = this.z.entwurf ?? leererEntwurf(), fehlt = mangel(e), stopp = (s: string) => { b.gehoert = ''; this.sagt(`Stopp. ${s}`); };
+    if (fehlt) { stopp(`Der Vordruck ist nicht vollständig. ${fehlt}.`); return; } if (gesprochen && ziffern(e).some(z => !b.gehoert.includes(z))) { b.gehoert = ''; this.sagt('Bitte wiederholen. Ich habe nicht alle Aufträge verstanden.'); return; }
+    const texte = diktat(e, this.kennung(e.zug)); if (!gesprochen) { const letzte = g.worte.at(-1)!; letzte.text = texte.join(' '); }
+    if (e.zug !== nr) { stopp(`Hier ist Zug ${nr}, nicht Zug ${e.zug}.`); return; }
+    const art = nurAnzeige(e); if (art) { stopp(`Mein Zug ist signalgeführt. ${art === 'x.25' ? 'Die Befreiung vom Fahren auf Sicht' : `Befehl ${art}`} gilt nur für LZB oder ETCS.`); return; }
+    const s = this.signal(x), ziele = this.signale(e); if (e.kreuze.includes('1/1.10') && (!s || ziele[0] !== s.id)) { stopp(s ? `Ich halte vor Signal ${this.signalName(s.id)}.` : 'Vor mir ist kein Signal, für das Befehl 1 gilt.'); return; }
+    const weg = feld(e, 4, '4.11'); if (e.kreuze.includes('4/4.10') && !this.z.befehle?.some(q => q.zug === nr && q.kennung === weg && !q.widerrufen)) { stopp(`Einen Befehl mit der Kennung ${weg} habe ich nicht.`); return; }
+    b.phase = 'diktat'; b.entwurf = e; texte.forEach((q, i) => this.sagt(i ? q : `Ich wiederhole: ${q}`));
+  }
+  private signale(e: Entwurf) { return ['1.11', '1.12', '1.13'].map(f => feld(e, 1, f)).filter(Boolean).map(t => this.k.paket.signale.find(s => new RegExp(`(^|[^A-Za-z0-9])${this.signalName(s.id)}([^A-Za-z0-9]|$)`).test(t))?.id ?? ''); }
+  /** Abschnitte einer Angabe „in A“ oder „zwischen A und B“. */
+  private bereich(a: string, b: string): string[] {
+    const p = this.k.paket, l = p.bahnhoefe ?? [], rand = p.strecken.filter(s => !s.gegen), stelle = (t: string) => { const i = l.findIndex(q => t.includes(q.name.replace(/ \(.*/, ''))); if (i >= 0) return i; const r = rand.find(s => t.includes(s.nachbar)); return r ? l.findIndex(q => q.id === r.bahnhof) ? l.length : -1 : null; };
+    const von = stelle(a), bis = b ? stelle(b) : von, im = (i: number) => [...p.abschnitte, ...p.weichen].filter(q => q.bahnhof === l[i]?.id).map(q => q.id); if (von === null || bis === null || !l.length) return [...p.abschnitte, ...p.weichen].map(q => q.id);
+    if (von === bis) return im(von); const u = Math.min(von, bis), o = Math.max(von, bis), name = (i: number) => l[i]?.name.replace(/ \(.*/, '') ?? '', r: string[] = [];
+    for (let i = u + 1; i < o; i++) r.push(...im(i));
+    for (let i = u; i < o; i++) { const s = p.strecken.find(q => i < 0 ? !q.gegen && q.bahnhof === l[0]?.id : i + 1 >= l.length ? !q.gegen && q.bahnhof === l.at(-1)?.id : q.gegen && q.bahnhof === l[i]!.id && q.nachbar === name(i + 1)); if (s) r.push(s.abschnitt); } return r;
+  }
+  private befehlGilt(e: Entwurf) {
+    const x = this.zug(e.zug); if (!x) return; const k = this.kennung(e.zug), hat = (q: string) => e.kreuze.includes(q); this.z.befehlNr = (this.z.befehlNr ?? 0) % 999 + 1;
+    if (hat('4/4.10')) { const a = this.z.befehle?.find(q => q.zug === e.zug && q.kennung === feld(e, 4, '4.11')); if (a) { a.widerrufen = k; if (x.langsam) x.langsam = x.langsam.filter(q => q.kennung !== a.kennung); if (a.kreuze.includes('1/1.10')) { delete x.vorbei; delete x.vorbeiWeiter; } if (a.kreuze.includes('3/3.10') && x.wartet === 'befehl') delete x.wartet; if (a.kreuze.includes('8/8.50')) { delete x.bueHalt; delete x.bueRest; } } }
+    if (hat('3/3.10') && !x.wartet) x.wartet = 'befehl';
+    if (hat('1/1.10')) { const [s, ...w] = this.signale(e).filter(Boolean); if (s) x.vorbei = s; if (w.length) x.vorbeiWeiter = w; else delete x.vorbeiWeiter; if (x.wartet === 'befehl') delete x.wartet; }
+    for (const b of [5, 6]) if (hat(`${b}/${b === 5 ? 'x.41' : '6.40'}`)) { const v = Number(feld(e, b, 'x.42')) || 40; (x.langsam ??= []).push({ v: Math.max(5, b === 6 ? Math.min(40, v) : v), orte: this.bereich(feld(e, b, 'x.43'), feld(e, b, 'x.44')), kennung: k }); }
+    if (hat('8/8.50')) { const km = ['8.51', '8.52', '8.53', '8.54', '8.55', '8.56'].map(f => feld(e, 8, f).replace('.', ',')); x.bueHalt = (this.k.paket.bahnuebergaenge ?? []).filter(q => km.includes(q.name)).map(q => q.abschnitt); }
+    (this.z.befehle ??= []).push({ ...structuredClone(e), kennung: k, datum: this.datum, zeit: this.k.zeit }); if (this.z.befehle.length > 30) this.z.befehle.shift();
+    this.k.meldung('betrieb', `Befehl ${k} an Zug ${e.zug} übermittelt`); this.z.entwurf = { ...leererEntwurf(), ort: e.ort, name: e.name };
+  }
+  private befehlSaetze(): string[] {
+    const p = this.z.gespraech!.befehl!.phase, ab = 'Verfahren Befehlsübermittlung abbrechen.';
+    return p === 'angekuendigt' || p === 'beendet' ? ['Richtig.'] : p === 'wartet' ? [ab] : p === 'bereit' ? [...(mangel(this.z.entwurf ?? leererEntwurf()) ? [] : ['Befehl diktieren']), ab] : p === 'diktat' ? ['Richtig.', 'Fehler, neues Verfahren Befehlsübermittlung vorbereiten.'] : [`${this.datum ? `${this.datum}, ` : ''}${this.uhrJetzt()} Uhr. Verfahren Befehlsübermittlung beendet.`];
+  }
+  private uhrJetzt() { const m = Math.floor(this.k.zeit / 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
+  private befehlLage() {
+    const g = this.z.gespraech, e = this.z.entwurf ?? leererEntwurf();
+    return { ort: this.ort, kennung: this.kennung(e.zug || 'Zug'), entwurf: e, mangel: mangel(e), phase: g?.befehl?.phase ?? '', mit: g?.partner.art === 'zug' ? g.partner.id : '', saetze: g?.befehl ? this.befehlSaetze() : [], liste: (this.z.befehle ?? []).slice(-12), bue: (this.k.paket.bahnuebergaenge ?? []).map(b => b.name),
+      orte: [...(this.k.paket.bahnhoefe?.map(b => `Bf ${b.name.replace(/ \(.*/, '')}`) ?? [`Bf ${this.ort}`]), ...this.nachbarn().map(s => `Bf ${s.nachbar}`)], zuege: this.k.z.zuege.map(x => { const s = this.signal(x); return { nr: x.nr, standort: this.standort(x.nr), signal: s && x.v === 0 && this.k.z.signale[s.id]!.begriff === 'Halt' ? this.signalText(s.id) : '', steht: x.v === 0 }; }) };
   }
 
   // ---------- Störungen und Bauarbeiten ----------
@@ -291,7 +424,7 @@ export class Funk {
     if (/weiter ?fahr|fortsetz|aufgehoben|wieder fahren/.test(h.text)) { for (const x of zuege) if (x.wartet === 'nothalt') { delete x.wartet; if (this.z.rang[x.nr]?.phase === 'kehrt') x.wartet = 'zustimmung'; } }
     else if (g.partner.art === 'notruf') return;
     if (!zuege.length) { g.schluss = this.k.z.takt + 3 * SEK; return; }
-    for (const x of zuege.slice(0, 4)) this.sagt(`Zug ${x.nr}, verstanden.`, this.partnerZug(x.nr)); g.schluss = g.zuletzt + 5 * SEK;
+    for (const x of zuege.slice(0, 4)) this.sagt(/weiter ?fahr|fortsetz|aufgehoben/.test(h.text) ? `Hier ist Zug ${x.nr}. Ich wiederhole: Nothaltauftrag aufgehoben, Weiterfahrt.` : `Hier ist Zug ${x.nr}, verstanden.`, this.partnerZug(x.nr)); g.schluss = g.zuletzt + 5 * SEK;
   }
 
   // ---------- Zeitlauf ----------
@@ -301,14 +434,16 @@ export class Funk {
       if (g.phase === 'ruft' && jetzt - g.seit >= (2 + streu(g.partner.id) % 4) * SEK) { g.phase = 'spricht'; this.sagt(this.meldeSich()); }
       else if (g.schluss && jetzt >= g.schluss) this.auflegen();
       else if (g.phase === 'spricht' && g.richtung === 'an' && !g.worte.length && jetzt - g.seit >= 6 * SEK) this.trageVor();
-      else if (g.frage && !g.erinnert && jetzt - g.zuletzt > 15 * SEK) { this.sagt('Habe ich das richtig wiederholt?'); g.erinnert = true; }
+      else if (g.befehl?.phase === 'wartet' && this.zug(g.partner.id)?.v === 0) { g.befehl.phase = 'bereit'; this.sagt(`${this.ich(g.partner.id)}. Bereit für Verfahren Befehlsübermittlung.`); }
+      else if (g.frage && !g.erinnert && jetzt - g.zuletzt > 15 * SEK) { this.sagt('Habe ich richtig wiederholt?'); g.erinnert = true; }
     }
     if (jetzt % SEK) return; if (z.gespraech?.phase === 'spricht' && z.verlauf.length) z.verlauf.at(-1)!.dauer = Math.round((jetzt - z.gespraech.seit) / SEK);
     for (const a of [...z.anrufe]) if (jetzt - a.seit > 60 * SEK && !g) { z.anrufe = z.anrufe.filter(x => x !== a); this.verlauf(a.partner, 'verpasst'); z.naechster[a.partner.id] = jetzt + 60 * SEK; if (a.anliegen.typ === 'meldung') this.k.meldung('betrieb', `${a.partner.name}: ${a.anliegen.text}`); }
     this.beobachteArbeiten();
     for (const x of this.k.z.zuege) { const alt = z.nummern[x.tf ?? x.nr]; z.nummern[x.tf ?? x.nr] = x.nr; if (alt && alt !== x.nr) this.umbenannt(alt, x.nr); }
     for (const x of this.k.z.zuege) this.beobachte(x, jetzt);
-    for (const s of this.nachbarn()) if (this.k.z.strecken[s.id]!.erlaubnis === 'eigen') for (const p of this.k.paket.fahrplan) if (p.von === s.id && this.k.kommt(p.nr) && !this.k.z.zurueck?.includes(p.nr) && p.einbruch - this.k.zeit <= 60 && this.einmal(`e${p.nr}`)) this.rufe(this.partnerStelle(s), { typ: 'erlaubnis', zug: p.nr });
+    for (const s of this.nachbarn()) if (this.k.z.strecken[s.id]!.erlaubnis === 'eigen') for (const p of this.k.paket.fahrplan) if (p.von === s.id && this.k.kommt(p.nr) && !this.k.z.zurueck?.includes(p.nr) && p.einbruch - this.k.zeit <= 120 && this.einmal(`e${p.nr}`)) this.rufe(this.partnerStelle(s), { typ: 'erlaubnis', zug: p.nr });
+    this.beobachteZugmeldungen();
     const da = new Set(this.k.z.zuege.map(x => x.nr)); z.anrufe = z.anrufe.filter(a => a.partner.art !== 'zug' || da.has(a.partner.id));
     const tf = new Set(this.k.z.zuege.map(x => x.tf ?? x.nr)); for (const k of Object.keys(z.nummern)) if (!tf.has(k)) delete z.nummern[k];
     for (const m of [z.steht, z.naechster, z.rang]) for (const nr of Object.keys(m)) if (!da.has(nr) && /^\d/.test(nr) && !this.nachbarn().some(s => s.id === nr)) delete m[nr];
@@ -337,24 +472,25 @@ export class Funk {
   // ---------- Anzeige ----------
   /** Fertige Sätze für den Fall ohne Mikrofon, passend zum Gespräch. */
   vorschlaege(): string[] {
-    const g = this.z.gespraech; if (!g || g.phase !== 'spricht') return []; const a = g.anliegen, nr = g.partner.id, x = this.zug(nr), hier = `Hier Fahrdienstleiter ${this.ort}.`;
-    if (g.partner.art === 'notruf') return ['Betriebsgefahr, alle Fahrten sofort anhalten!']; if (g.partner.art === 'gruppe') return ['Nothaltauftrag ist aufgehoben, Fahrt fortsetzen.', 'Betriebsgefahr, alle Fahrten sofort anhalten!'];
-    if (g.frage) return ['Ja, das ist richtig.', 'Nein, das ist falsch.'];
-    if (g.richtung === 'an' && !g.worte.length) return [`Fahrdienstleiter ${this.ort}.`];
-    if (g.partner.art === 'extern') return g.anliegen ? ['Verstanden, danke.'] : [...this.stoerungen().map(s => `Störung an ${s.ort}, bitte einen Entstörer schicken.`), 'Danke, Ende.'];
-    if (g.partner.art === 'stelle') { const s = this.nachbarn().find(q => q.id === nr)!, kommt = this.k.paket.fahrplan.find(p => p.von === nr && this.k.kommt(p.nr)), geht = this.k.z.zuege.find(q => this.plan(q.nr)?.nach === s.id); return [...(a?.typ === 'erlaubnis' ? ['Ja, Sie bekommen die Erlaubnis.'] : []), ...(geht ? [`Wird Zug ${geht.nr} angenommen?`] : []), ...(kommt ? [`Wann kommt Zug ${kommt.nr}?`, this.k.z.zurueck?.includes(kommt.nr) ? `Zug ${kommt.nr} kann kommen.` : `Bitte Zug ${kommt.nr} zurückhalten.`] : []), 'Danke, Ende.']; }
-    const r = this.z.rang[nr]; if (x?.wartet === 'nothalt') return ['Sie dürfen die Fahrt fortsetzen.'];
-    if (r) return r.phase === 'kehrt' ? [`Fahrweg nach Gleis ${this.nummer(r.ziel)} ist eingestellt, Zustimmung zur Fahrt.`, 'Bitte noch warten.'] : ['Verstanden, Ende.'];
+    const g = this.z.gespraech; if (!g || g.phase !== 'spricht') return []; const a = g.anliegen, nr = g.partner.id, x = this.zug(nr), ort = `Fahrdienstleiter ${this.ort}`, hier = `Zug ${nr}, hier ist ${ort}.`, mayday = `Mayday, mayday, mayday, alle Fahrten sofort anhalten! Ich wiederhole: Mayday, mayday, mayday, alle Fahrten sofort anhalten! Hier ${ort}.`;
+    if (g.partner.art === 'notruf') return [mayday]; if (g.partner.art === 'gruppe') return ['Nothaltauftrag ist aufgehoben, Fahrt fortsetzen.', mayday];
+    if (g.befehl) return this.befehlSaetze(); if (g.frage) { const f = g.frage; return ['Richtig.', f.typ === 'zugmeldung' && f.minute !== null ? `Falsch, ich wiederhole: ${this.abmeldung(f.zug, this.jetztMinute(f.zug))}` : 'Falsch.']; }
+    if (g.richtung === 'an' && !g.worte.length) return [`Hier ist ${ort}.`];
+    if (g.partner.art === 'extern') return g.anliegen ? ['Verstanden, danke.'] : [...this.stoerungen().map(s => `Störung an ${s.ort}, bitte einen Entstörer schicken.`), 'Ende.'];
+    if (g.partner.art === 'stelle') return this.nachbarSaetze(nr);
+    const r = this.z.rang[nr]; if (x?.wartet === 'nothalt') return [`${hier} Nothaltauftrag ist aufgehoben, Sie dürfen weiterfahren.`];
+    if (r) return r.phase === 'kehrt' ? [`Fahrweg nach Gleis ${this.nummer(r.ziel)} ist eingestellt, Zustimmung zur Rangierfahrt.`, 'Bitte warten.'] : ['Ende.'];
     const l: string[] = [], steht = this.gleis(x?.spur.at(-1)), p = this.plan(nr);
-    if (a?.typ === 'gleis') l.push('Ja, das ist richtig.');
-    if (x && this.vorHalt(x)) l.push('Sie warten auf eine Kreuzung, noch 5 Minuten.', 'Der Abschnitt ist noch besetzt, es geht gleich weiter.', `Sie dürfen am Halt zeigenden Signal ${this.signalName(this.vorHalt(x)!)} vorbeifahren.`);
-    if (x && steht && x.v === 0 && this.wegVon(steht.id)) for (const q of this.k.paket.abschnitte) if (this.gleis(q.id) && q.bahnhof === steht.bahnhof && q !== steht) l.push(`Sie rangieren von Gleis ${this.nummer(steht.id)} über die Rangierhalttafel nach Gleis ${this.nummer(q.id)}.`);
+    if (a?.typ === 'gleis') l.push(`Ja, Gleis ${this.nummer(a.ist)} ist richtig.`);
+    if (x && this.vorHalt(x)) l.push('Sie warten auf eine Kreuzung, noch 5 Minuten.', 'Der Abschnitt ist noch besetzt, es geht gleich weiter.');
+    if (x) l.push(`${hier} Verfahren Befehlsübermittlung vorbereiten.`);
+    if (x && steht && x.v === 0 && this.wegVon(steht.id)) for (const q of this.k.paket.abschnitte) if (this.gleis(q.id) && q.bahnhof === steht.bahnhof && q !== steht) l.push(`${hier} Rangierfahrt von Gleis ${this.nummer(steht.id)} über die Rangierhalttafel nach Gleis ${this.nummer(q.id)}, Zweck Umsetzen.`);
     const i = x?.haltNr ?? 0, n = p && this.halte(p).slice(i).find(q => this.gleis(q.gleis) && (!steht || this.gleis(q.gleis)?.bahnhof !== steht.bahnhof)); if (n) { const b = this.gleis(n.gleis)?.bahnhof; for (const q of this.k.paket.abschnitte) if (this.gleis(q.id) && q.bahnhof === b && q.id !== n.gleis && (q.bahnsteig || p!.gattung === 'G')) l.push(`${hier} Sie fahren in ${this.bahnhof(b)} nach Gleis ${this.nummer(q.id)} statt Gleis ${this.nummer(n.gleis)}.`); }
-    l.push('Wo befinden Sie sich?', 'Haben Sie Verspätung?', 'Danke, Ende.'); return l;
+    l.push('Wo befinden Sie sich?', 'Haben Sie Verspätung?', 'Ende.'); return l;
   }
   lage() {
     const { anrufe, gespraech: g, verlauf } = this.z;
-    return { ort: this.ort, anrufe: anrufe.map(a => ({ nr: a.nr, name: a.partner.name, ruf: a.partner.ruf, art: a.partner.art, prio: a.partner.art === 'extern' ? 4 : 3, zeit: this.k.zeit - (this.k.z.takt - a.seit) / SEK, wartet: Math.floor((this.k.z.takt - a.seit) / SEK), dringend: a.dringend })), gespraech: g && { nr: g.nr, name: g.partner.name, ruf: g.partner.ruf, art: g.partner.art, richtung: g.richtung, phase: g.phase, dauer: Math.floor((this.k.z.takt - g.seit) / SEK), worte: g.worte }, vorschlaege: this.vorschlaege(), verlauf: verlauf.slice(-15),
+    return { ort: this.ort, anrufe: anrufe.map(a => ({ nr: a.nr, name: a.partner.name, ruf: a.partner.ruf, art: a.partner.art, prio: a.partner.art === 'extern' ? 4 : 3, zeit: this.k.zeit - (this.k.z.takt - a.seit) / SEK, wartet: Math.floor((this.k.z.takt - a.seit) / SEK), dringend: a.dringend })), gespraech: g && { nr: g.nr, name: g.partner.name, ruf: g.partner.ruf, art: g.partner.art, richtung: g.richtung, phase: g.phase, dauer: Math.floor((this.k.z.takt - g.seit) / SEK), worte: g.worte }, vorschlaege: this.vorschlaege(), befehl: this.befehlLage(), verlauf: verlauf.slice(-15),
       zuege: this.erreichbar().map(nr => { const x = this.zug(nr); return { nr, gattung: this.plan(nr)?.gattung ?? '', ort: this.ortVon(nr), zustand: this.z.rang[nr] ? 'rangiert' : x?.wartet === 'nothalt' ? 'Nothalt' : x && this.vorHalt(x) ? 'vor Halt' : x && x.v > 0 ? 'fährt' : x ? 'steht' : 'kommt' }; }),
       stellen: [...this.nachbarn().map(s => ({ art: 'stelle', id: s.id, name: `Fdl ${s.nachbar}`, text: 'Nachbarstellwerk', ruf: this.partnerStelle(s).ruf })), { art: 'extern', id: 'instandhaltung', name: 'Instandhaltung', text: 'Entstörer rufen', ruf: '71200' }] };
   }

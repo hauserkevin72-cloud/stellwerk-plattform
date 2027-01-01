@@ -1,7 +1,9 @@
 /** Sprechweise und Verstehen: Ziffern einzeln, „zwo“ statt „zwei“. Kennt das Stellwerk nicht. */
 const ZIFFERN = ['null', 'eins', 'zwo', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
-/** Macht aus einem angezeigten Text den gesprochenen: 22801 wird zu „zwo zwo acht null eins“, 2P3 zu „zwo P drei“. */
-export const sprechform = (t: string) => t.replace(/(\d\d):(\d\d)/g, '$1 Uhr $2').replace(/\bN(?=\d)/g, 'Nordpol ').replace(/\bP(?=\d)/g, 'Paula ').replace(/(\d)N(?=\d)/g, '$1 Nordpol ').replace(/(\d)P(?=\d)/g, '$1 Paula ').replace(/(\d)A\b/g, '$1 Anton').replace(/(\d)F\b/g, '$1 Friedrich').replace(/\d/g, d => ` ${ZIFFERN[Number(d)]} `).replace(/ +/g, ' ').replace(/ ([.,?!:])/g, '$1').trim();
+const TAFEL: Record<string, string> = { A: 'Alpha', B: 'Bravo', C: 'Charlie', D: 'Delta', E: 'Echo', F: 'Foxtrot', G: 'Golf', H: 'Hotel', I: 'India', J: 'Juliet', K: 'Kilo', L: 'Lima', M: 'Mike', N: 'November', O: 'Oscar', P: 'Papa', Q: 'Quebec', R: 'Romeo', S: 'Sierra', T: 'Tango', U: 'Uniform', V: 'Victor', W: 'Whisky', X: 'X-Ray', Y: 'Yankee', Z: 'Zulu' };
+const KURZ: [RegExp, string][] = [[/\bEsig\b/g, 'Einfahrsignal'], [/\bAsig\b/g, 'Ausfahrsignal'], [/\bZsig\b/g, 'Zwischensignal'], [/\bSperrsig\b/g, 'Sperrsignal'], [/\bBf\b/g, 'Bahnhof'], [/BÜ\/RÜ/g, 'Bahnübergang'], [/\bBÜ(?![\wÄÖÜäöü])/g, 'Bahnübergang'], [/km\/h/g, 'Kilometer pro Stunde'], [/\bkm\b/g, 'Kilometer'], [/(\d),(?=\d)/g, '$1 Komma '], [/(\d)\.(?=\d)/g, '$1 Punkt ']];
+/** Macht aus einem angezeigten Text den gesprochenen: Ziffern einzeln, Signale und Kennungen mit der Buchstabiertafel (Ril 408.0056). 2P3 wird zu „zwo Papa drei“. */
+export const sprechform = (t: string) => KURZ.reduce((s, [a, b]) => s.replace(a, b), t.replace(/(\d\d):(\d\d)/g, '$1 Uhr $2').replace(/\b([A-Z]{2,5})-(\d{3})-(?=\d)/g, (_, k: string, n: string) => `${[...k].map(c => TAFEL[c]).join(' ')}, ${n}, `)).replace(/(\d)([A-Z])(?![A-Za-zÄÖÜäöüß])/g, (_, z: string, b: string) => `${z} ${TAFEL[b]} `).replace(/\b([A-Z])(?=\d)/g, (_, b: string) => `${TAFEL[b]} `).replace(/\d/g, d => ` ${ZIFFERN[Number(d)]} `).replace(/ +/g, ' ').replace(/ ([.,?!:])/g, '$1').trim();
 
 const EINER: Record<string, number> = { null: 0, ein: 1, eins: 1, zwei: 2, zwo: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12, sechzehn: 16, siebzehn: 17 };
 const ZEHNER: Record<string, number> = { zwanzig: 20, dreissig: 30, vierzig: 40, fünfzig: 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90 };
@@ -11,6 +13,7 @@ function zahlwort(w: string): number | null {
   const z = /^(.+)zehn$/.exec(w); if (z && z[1]! in EINER) return EINER[z[1]!]! + 10;
   const u = /^(.+?)und(.+)$/.exec(w); return u && u[1]! in EINER && u[2]! in ZEHNER ? EINER[u[1]!]! + ZEHNER[u[2]!]! : null;
 }
+const zahlwort2 = (w?: string) => !!w && (/^\d+$/.test(w) || (w !== 'ein' && zahlwort(w) !== null));
 const ROEMISCH: Record<string, string> = { i: '1', ii: '2', iii: '3', iv: '4', v: '5' };
 /** Hörfehler der Spracherkennung für „zwo“ direkt nach „Gleis“. */
 const ZWO = new Set(['zu', 'zo', 'zwoh', 'zow', 'zwow', 'zot', 'zog', 'wo', 'wow', 'bow', 'so', 'zug', 'two']);
@@ -19,7 +22,10 @@ export interface Gehoert { text: string; worte: string[]; zahlen: string[]; glei
 /** Zerlegt Gesprochenes oder Getipptes. Einzeln gesprochene Ziffern werden zu einer Zahl verbunden. */
 export function hoere(roh: string): Gehoert {
   const worte: string[] = [];
-  for (const w0 of roh.toLowerCase().replaceAll('ß', 'ss').replace(/gleis(?=[a-zäöü0-9]{2,})(?!e\b|es\b|en\b|wechsel|änderung)/g, 'gleis ').replace(/([a-zäöü])(?=\d)/g, '$1 ').replace(/[^a-zäöü0-9]+/g, ' ').trim().split(' ')) {
+  const teile = roh.toLowerCase().replaceAll('ß', 'ss').replace(/gleis(?=[a-zäöü0-9]{2,})(?!e\b|es\b|en\b|wechsel|änderung)/g, 'gleis ').replace(/([a-zäöü])(?=\d)/g, '$1 ').replace(/[^a-zäöü0-9]+/g, ' ').trim().split(' ');
+  for (const [i, w0] of teile.entries()) {
+    // „Zug zu 358“ war „Zug zwo drei fünf acht“.
+    if (/^(zu|zwoh|zo|zow)$/.test(w0) && (worte.at(-1) === 'zug' || /^\d+$/.test(worte.at(-1) ?? '')) && zahlwort2(teile[i + 1])) { worte.push('2'); continue; }
     const vor = worte.at(-1), nachGleis = vor === 'gleis', n = w0 === 'ein' && !nachGleis ? null : zahlwort(w0);
     if (w0) worte.push(nachGleis && w0 in ROEMISCH ? ROEMISCH[w0]! : nachGleis && ZWO.has(w0) ? '2' : nachGleis && w0 === 'ins' ? '1' : n === null ? w0 : String(n));
   }

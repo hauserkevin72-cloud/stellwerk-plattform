@@ -1,3 +1,4 @@
+import type { Ausgabe, Entwurf } from './befehle.ts';
 export type Richtung = 'ost' | 'west';
 export type Lage = 'plus' | 'minus';
 export type Punkt = [number, number];
@@ -102,11 +103,17 @@ export interface ZugZustand {
   nr: string; art: 'zug' | 'rangier'; richtung: Richtung; laenge: number; achsen: number; vmax: number; vzul: number; v: number;
   spur: string[]; pos: number; haltIn: string | null; haltBis: number; steht: boolean; plan: string | null; haltNr?: number;
   /** Hält unabhängig vom Signal: Nothaltauftrag oder fehlende Zustimmung beim Rangieren. */
-  wartet?: 'nothalt' | 'zustimmung' | 'fertig';
+  wartet?: 'nothalt' | 'zustimmung' | 'fertig' | 'befehl';
   /** Kennung des Lokführers. Bleibt beim Wenden gleich, damit auch die Stimme bleibt. */
   tf?: string;
   /** Halt zeigendes Signal, an dem der Zug auf Befehl vorbeifahren darf. */
   vorbei?: string;
+  /** Weitere Signale aus demselben Befehl 1, in der Reihenfolge der Fahrt. */
+  vorbeiWeiter?: string[];
+  /** Geschwindigkeit in bestimmten Abschnitten, aus Befehl 5 oder 6. */
+  langsam?: { v: number; orte: string[]; kennung: string }[];
+  /** Abschnitte mit Bahnübergang, vor denen der Zug nach Befehl 8 hält und selbst sichert. */
+  bueHalt?: string[]; bueRest?: number;
 }
 export interface BahnuebergangZustand { zu: boolean; rest: number; hand: boolean; dauer: boolean; frei: boolean; autoAus: boolean; seit: number; zeit: boolean; gestoert?: boolean }
 export interface Meldung { nr: number; zeit: number; art: 'bedienung' | 'abgelehnt' | 'stoerung' | 'betrieb'; text: string; quittiert: boolean }
@@ -132,18 +139,27 @@ export interface Zustand {
 export interface FunkPartner { art: 'zug' | 'stelle' | 'extern' | 'gruppe' | 'notruf'; id: string; name: string; ruf: string; person: string; stimme: Stimme }
 export interface Stimme { nr: number; tempo: number; hoehe: number }
 export interface FunkWort { nr: number; wer: 'fdl' | 'partner'; name: string; text: string; sprich?: string; stimme?: Stimme }
-export type Anliegen = { typ: 'halt' | 'tafel' | 'weiche' | 'fertig' } | { typ: 'gleis'; ist: string; soll: string } | { typ: 'erlaubnis'; zug: string } | { typ: 'meldung'; text: string };
+export type Anliegen = { typ: 'halt' | 'tafel' | 'weiche' | 'fertig' } | { typ: 'gleis'; ist: string; soll: string } | { typ: 'erlaubnis' | 'jetzt'; zug: string } | { typ: 'meldung'; text: string };
 export interface Rangierauftrag { von: string; ziel: string; start: string; tafel: string; phase: 'hin' | 'kehrt' | 'rueck' | 'fertig'; richtung: Richtung; vmax: number; seit?: number }
 export interface Gespraech {
   nr: number; partner: FunkPartner; richtung: 'an' | 'ab'; phase: 'ruft' | 'spricht'; seit: number; zuletzt: number; worte: FunkWort[]; anliegen: Anliegen | null;
   /** Wiederholter Auftrag, den der Fahrdienstleiter noch bestätigen soll. */
-  frage: { typ: 'gleis'; halt: number; gleis: string } | { typ: 'rangieren'; auftrag: Rangierauftrag } | { typ: 'vorbeifahrt'; signal: string } | null;
+  frage: { typ: 'gleis'; halt: number; gleis: string } | { typ: 'rangieren'; auftrag: Rangierauftrag } | { typ: 'hinweis' } | { typ: 'zustimmung' } | { typ: 'zugmeldung'; zug: string; minute: number | null } | null;
+  /** Ankommende Zugmeldung: Der Nachbar hat angeboten oder abgemeldet und wartet auf die Antwort. */
+  meldung?: { zug: string; minute: number; stufe: 'angeboten' | 'abgemeldet' };
+  /** Zug, um den es in den letzten Zugmeldungen ging. */
+  zuletztZug?: string;
+  /** Stand beim Verfahren Befehlsübermittlung. */
+  befehl?: { phase: 'angekuendigt' | 'wartet' | 'bereit' | 'diktat' | 'schluss' | 'beendet'; gehoert: string; entwurf?: Entwurf };
   schluss: number; erinnert: boolean;
 }
 export interface FunkZustand {
   nr: number; anrufe: { nr: number; partner: FunkPartner; anliegen: Anliegen; seit: number; dringend: boolean }[]; gespraech: Gespraech | null;
   verlauf: { zeit: number; name: string; art: 'an' | 'ab' | 'verpasst'; ruf?: string; dauer?: number; partner: { art: string; id: string } }[];
   rang: Record<string, Rangierauftrag>; steht: Record<string, number>; naechster: Record<string, number>; gemeldet: string[]; nummern: Record<string, string>;
+  /** Abgehende Züge: angeboten und abgelehnt, angenommen oder mit Minute abgemeldet. */
+  zugmeldungen?: Record<string, { stand: 'wartet' | 'gerufen' | 'angenommen' | 'abgemeldet'; minute?: number }>;
+  entwurf?: Entwurf; befehle?: Ausgabe[]; befehlNr?: number;
 }
 /** Eingaben in LeiDis. `ursachen` ist nach Zug, Betriebsstelle und Fahrstatus geordnet: 32514/TRT/4. `durch` nennt dazu den verursachenden Zug. */
 export interface LeidisZustand { ursachen: Record<string, number>; durch?: Record<string, string>; bemerkungen: { zug: string; zeit: number; text: string }[] }
