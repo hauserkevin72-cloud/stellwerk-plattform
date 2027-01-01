@@ -55,7 +55,7 @@ export class Flaeche {
 export function zwlBilder(b: LeidisBild) {
   // Bei mehr als zwei Richtungen nennt das Stellwerk jeden Streckenverlauf selbst, mit eigenen Kilometern.
   if (b.verlaeufe) return b.verlaeufe.map(v => ({ name: v.name, strecke: v.strecke, stellen: v.stellen.map(q => ({ ...b.stellen.find(x => x.id === q.id)!, km: q.km })) }));
-  const s = b.stellen, n = s.length, k = s.findIndex(x => x.gleise.length > 2), g = (von: number, bis: number) => ({ name: `${s[von]!.name} – ${s[bis]!.name}`, strecke: '4600', stellen: s.slice(von, bis + 1) });
+  const s = b.stellen, n = s.length, k = s.findIndex(x => x.gleise.length > 2), g = (von: number, bis: number) => ({ name: `${s[von]!.name} – ${s[bis]!.name}`, strecke: b.nummer, stellen: s.slice(von, bis + 1) });
   return k > 1 && k < n - 2 ? [g(0, n - 1), g(0, k), g(k, n - 1)] : [g(0, n - 1)];
 }
 

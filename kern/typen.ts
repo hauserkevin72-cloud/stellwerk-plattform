@@ -82,6 +82,8 @@ export interface Stellwerkspaket {
   abschnitte: AbschnittDaten[]; weichen: WeichenDaten[]; signale: SignalDaten[]; halttafeln: HalttafelDaten[];
   strecken: StreckenDaten[]; fahrstrassen: FahrstrassenDaten[]; dwegAufloesezeit: number;
   fahrplan: FahrplanEintrag[]; ansichten: { lupe: Ansicht; bereichsuebersicht: Ansicht } | { lupe: Lupenbild; lupen: Lupenbild[]; bereichsuebersicht: Lupenbild };
+  /** Nummer der Strecke für die Titelzeile der Zeit-Weg-Linien. */
+  streckennummer?: string;
   /** Uhrzeit, Datum und Züge folgen der echten Zeit in Deutschland. `fahrplan` ist dann ein gewöhnlicher Werktag, `fahrplanjahr` nennt die Züge je Datum. */
   echtzeit?: boolean; fahrplanjahr?: { zuege: FahrplanEintrag[]; plaene: number[][]; kalender: Record<string, number> };
   bahnhoefe?: { id: string; name: string }[];

@@ -41,7 +41,7 @@ export interface LeidisZug {
   stand: '' | 'f' | 'x' | 'a'; delta?: number; meldungen: LeidisMeldung[]; verspaetungen: LeidisVerspaetung[]; bemerkungen: { zeit: number; text: string }[];
 }
 export interface LeidisSperre { art: 'strecke' | 'gleis' | 'weiche' | 'signal'; element: string; von: string; bis: string; gleis?: string }
-export interface LeidisBild { tag: string; stellen: (BetriebsstelleDaten & { gleise: string[] })[]; zuege: LeidisZug[]; stoerfaelle: { nr: number; stoerung: boolean; titel: string; text: string }[]; sperren: LeidisSperre[]; verlaeufe?: StreckenverlaufDaten[] }
+export interface LeidisBild { tag: string; nummer: string; stellen: (BetriebsstelleDaten & { gleise: string[] })[]; zuege: LeidisZug[]; stoerfaelle: { nr: number; stoerung: boolean; titel: string; text: string }[]; sperren: LeidisSperre[]; verlaeufe?: StreckenverlaufDaten[] }
 
 /** Betriebsstellen des Pakets. Ohne Angabe entstehen sie aus den Strecken und der Gleislänge. */
 export function betriebsstellen(p: Stellwerkspaket): BetriebsstelleDaten[] {
@@ -96,7 +96,7 @@ export function leidisBild(k: Kern): LeidisBild {
   for (const w of p.weichen) if (k.befahrGesperrt(w.id)) da('weiche', w.id, stelle(w.id));
   for (const s of p.signale) if (k.z.signale[s.id]!.gesperrt) { const a = p.abschnitte.find(q => q.id === s.abschnitt)!, b = a.art === 'gleis' ? a.id : a[s.richtung]; if (b) da('signal', s.id, stelle(b)); }
   const gleise = (b?: string) => b === undefined ? [] : p.abschnitte.filter(a => (a.bahnhof ?? '') === b && a.art === 'gleis' && !a.vorfeld && p.signale.some(s => s.art === 'ausfahr' && s.abschnitt === a.id)).map(a => nummer(a.id)).sort();
-  return { tag: k.z.tag ?? '', stellen: stellen.map(s => ({ ...s, gleise: gleise(s.bahnhof) })), zuege: p.fahrplan.map(x => fertig.get(x.nr)!), stoerfaelle: zeigeEreignisse(k).liste.map(({ nr, stoerung, titel, text }) => ({ nr, stoerung, titel, text })), sperren, ...(p.verlaeufe ? { verlaeufe: p.verlaeufe } : {}) };
+  return { tag: k.z.tag ?? '', nummer: p.streckennummer ?? '', stellen: stellen.map(s => ({ ...s, gleise: gleise(s.bahnhof) })), zuege: p.fahrplan.map(x => fertig.get(x.nr)!), stoerfaelle: zeigeEreignisse(k).liste.map(({ nr, stoerung, titel, text }) => ({ nr, stoerung, titel, text })), sperren, ...(p.verlaeufe ? { verlaeufe: p.verlaeufe } : {}) };
 }
 
 /** Schreibt die letzte Meldung jedes Zuges bis zum Ziel fort: planmäßige Fahrzeiten, kürzester Aufenthalt, kürzeste Wende.

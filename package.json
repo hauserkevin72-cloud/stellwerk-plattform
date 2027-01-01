@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "paket": "node werkzeuge/testbahnhof.ts && node werkzeuge/rottenburg.ts && node werkzeuge/rottweil.ts",
+    "paket": "node werkzeuge/testbahnhof.ts && node werkzeuge/rottenburg.ts && node werkzeuge/rottweil.ts && node werkzeuge/uebung.ts",
     "test": "node --test test/*.test.ts",
     "typen": "tsc --noEmit",
     "bauen": "vite build",
