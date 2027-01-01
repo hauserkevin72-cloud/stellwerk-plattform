@@ -10,6 +10,7 @@ import { versand } from './post.ts';
 import { Base44, type Base44Zugang } from './base44.ts';
 import { Fern } from './fern.ts';
 import { KATALOG, VERSION } from './katalog.ts';
+import { ENTWURF, Werkstatt, darfErstellen } from './werkstatt.ts';
 import { KONTOFRAGEN, LokaleQuelle, nein, txt, type Antwort, type Ich, type Quelle, type W } from './quelle.ts';
 import { oeffneBrowser } from './browser.ts';
 import { Spiel } from './spiel.ts';
@@ -44,13 +45,21 @@ interface Platz { ws: WebSocket; ip: string; sitzung: string; ich: Ich | null; s
 const plaetze = new Set<Platz>(), spiele = new Map<KontoId, Spiel>();
 const sende = (p: Platz, x: object | string) => { if (p.ws.readyState === WebSocket.OPEN) p.ws.send(typeof x === 'string' ? x : JSON.stringify(x)); };
 const eigenerOrdner = (id: KontoId) => resolve(ordner, dienst ? 'spieler' : 'konten', String(id).replace(/[^\w-]/g, '_'));
-const darf = (i: Ich, stellwerk: string) => i.stellwerke.some(s => s.id === stellwerk && s.meins);
+const istEntwurf = (id: string) => id.startsWith(ENTWURF);
+/** Eigene Entwürfe darf jeder Ersteller probespielen. Fremde liegen nicht in seinem Ordner. */
+const darf = (i: Ich, stellwerk: string) => istEntwurf(stellwerk) ? darfErstellen(i.konto.rolle) : i.stellwerke.some(s => s.id === stellwerk && s.meins);
+/** Liegt nicht im Programm und muss vor dem Öffnen geholt oder errechnet werden. */
+const holen = (i: Ich, stellwerk: string) => istEntwurf(stellwerk) || !!i.stellwerke.find(s => s.id === stellwerk)?.geladen;
+/** Probespielen zählt nicht zur Spielzeit. */
+const zaehle = (p: Platz, stellwerk: string, sekunden: number, zuege: number) => { if (!istEntwurf(stellwerk)) quelle.zaehle(p.ich!.konto, p.sitzung, stellwerk, sekunden, zuege); };
+const aufbau = (p: Platz, s: Spiel) => s.aufbau([...p.ich!.stellwerke.filter(x => x.meins), ...(istEntwurf(s.paket.id) ? [{ id: s.paket.id, name: `Entwurf ${s.paket.name}` }] : [])].map(x => ({ id: x.id, name: x.name })));
 const zuletzt = (i: Ich) => [i.nutzung[0]?.stellwerk, process.env.STELLWERK, 'rottenburg', ...KATALOG.map(s => s.id)].find(s => s && darf(i, s));
 const GESPERRT = { typ: 'gesperrt', text: 'Dieses Stellwerk ist für dein Konto noch nicht freigeschaltet.' };
 
 /** Holt ein Stellwerk, das nicht im Programm liegt, für dieses Konto. Ohne Berechtigung gibt es der Dienst nicht heraus. */
 const geladen = new Map<string, string>();
 async function bereit(p: Platz, id: string | undefined): Promise<boolean> {
+  if (p.ich && id && istEntwurf(id) && darf(p.ich, id)) { const e = new Werkstatt(eigenerOrdner(p.ich.konto.id)).probe(id.slice(ENTWURF.length)); if ('paket' in e) { geladen.set(id, e.paket); return true; } sende(p, { typ: 'gesperrt', text: `Der Entwurf lässt sich noch nicht spielen. ${e.fehler}` }); return false; }
   if (!p.ich || !id || !darf(p.ich, id) || existsSync(resolve(wurzel, `stellwerke/${id}.json`))) return true;
   const d = await quelle.datei?.(p.sitzung, p.ich.konto, id).catch(() => null); if (d) { geladen.set(id, d); return true; }
   sende(p, { typ: 'gesperrt', text: 'Das Stellwerk konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und versuche es noch einmal.' }); return false;
@@ -58,7 +67,7 @@ async function bereit(p: Platz, id: string | undefined): Promise<boolean> {
 
 /** Das RIS-Bild geht nur an Fenster, die es angefordert haben, und nur nach einer Änderung. */
 function sendeRis(s: Spiel) { const offen = [...plaetze].filter(p => p.spiel === s && p.ris !== null); if (!offen.length) return; const l = s.risLage(); for (const p of offen) if (p.ris !== l && p.ws.bufferedAmount < 1e6) { p.ris = l; sende(p, l); } }
-function buche(p: Platz, s: Spiel) { if (p.ich && (s.sekunden >= 1 || s.gefahren)) { quelle.zaehle(p.ich.konto, p.sitzung, s.paket.id, s.sekunden, s.gefahren); s.sekunden = s.gefahren = 0; } }
+function buche(p: Platz, s: Spiel) { if (p.ich && (s.sekunden >= 1 || s.gefahren)) { zaehle(p, s.paket.id, s.sekunden, s.gefahren); s.sekunden = s.gefahren = 0; } }
 function sichere(p: Platz, s: Spiel) { s.speichere(); buche(p, s); }
 function betrete(p: Platz, wunsch: unknown) {
   const i = p.ich!, id = i.konto.id, ziel = typeof wunsch === 'string' ? wunsch : undefined, erstes = ziel ?? zuletzt(i); let s = spiele.get(id);
@@ -69,11 +78,12 @@ function betrete(p: Platz, wunsch: unknown) {
     for (const { id: x } of KATALOG) { const alt = resolve(ordner, x + '.json'), neu = resolve(eigen, x + '.json'); if (existsSync(alt) && !existsSync(neu)) renameSync(alt, neu); }
     s = new Spiel(wurzel, eigen, erstes!, undefined, geladen); spiele.set(id, s);
   }
-  p.spiel = s; if (ziel) wechsle(p, s, ziel); quelle.zaehle(i.konto, p.sitzung, s.paket.id, 0, 0); sende(p, s.aufbau()); sende(p, s.lage(sprache.lage));
+  p.spiel = s; if (ziel) wechsle(p, s, ziel); zaehle(p, s.paket.id, 0, 0); sende(p, aufbau(p, s)); sende(p, s.lage(sprache.lage));
 }
 function wechsle(p: Platz, s: Spiel, wunsch: string) {
-  if (wunsch === s.paket.id || !KATALOG.some(x => x.id === wunsch)) return; if (!darf(p.ich!, wunsch)) { sende(p, GESPERRT); return; }
-  sichere(p, s); s.oeffne(wunsch); quelle.zaehle(p.ich!.konto, p.sitzung, wunsch, 0, 0); for (const q of plaetze) if (q.spiel === s) sende(q, s.aufbau());
+  // Ein geänderter Entwurf wird neu geöffnet, auch wenn er noch in einem anderen Fenster läuft.
+  if (wunsch === s.paket.id && !(istEntwurf(wunsch) && JSON.parse(geladen.get(wunsch)!).version !== s.paket.version)) return; if (!darf(p.ich!, wunsch)) { sende(p, GESPERRT); return; }
+  sichere(p, s); s.oeffne(wunsch); zaehle(p, wunsch, 0, 0); for (const q of plaetze) if (q.spiel === s) sende(q, aufbau(q, s));
 }
 /** Ohne Fenster ruht die Simulation, der Stand ist gespeichert. */
 function verlasse(p: Platz) { const s = p.spiel, id = p.ich?.konto.id; p.spiel = null; if (s && id !== undefined && spiele.get(id) === s && ![...plaetze].some(q => q.spiel === s)) { sichere(p, s); spiele.delete(id); } }
@@ -122,7 +132,7 @@ wss.on('connection', (ws, q) => {
   ws.on('message', (roh, binaer) => {
     // Binär kommt nur Gesprochenes: 16 kHz, 16 Bit, ein Kanal, höchstens 30 Sekunden. Es wird nicht gespeichert.
     if (binaer) { const d = roh as Buffer, s = p.spiel; if (s?.funk.aktiv && p.wartend < 3 && d.length > 3200) { p.wartend++; const g = s.funk.z.gespraech!.nr, pcm = new Int16Array(d.buffer.slice(d.byteOffset, d.byteOffset + (d.length & ~1))); void sprache.hoere(pcm).then(t => { p.wartend--; if (t && s.funk.z.gespraech?.nr === g) { s.funk.sage(t); verteile(s); } else sende(p, { typ: 'nichtGehoert' }); }); } return; }
-    if ((roh as Buffer).length > (p.ich?.konto.rolle === 'administrator' ? 1_000_000 : 16_384)) return;
+    if ((roh as Buffer).length > (darfErstellen(p.ich?.konto.rolle) ? 1_000_000 : 16_384)) return;
     let m: unknown; try { m = JSON.parse(roh.toString()); } catch { return; } if (!m || typeof m !== 'object') return;
     const { typ, wert, nr } = m as { typ?: unknown; wert?: unknown; nr?: unknown }; if (typeof typ !== 'string') return;
     if (KONTOFRAGEN.has(typ) || typ === 'anbieterBeginn') {
@@ -130,21 +140,22 @@ wss.on('connection', (ws, q) => {
       p.kette = p.kette.then(() => kontoAnfrage(p, typ, w, typeof nr === 'number' ? nr : 0)).finally(() => { p.wartend--; }); return;
     }
     if (!p.ich) return;
-    if (typ === 'spiel') { if (p.spiel) verlasse(p); const ziel = typeof wert === 'string' ? wert : zuletzt(p.ich); if (!ziel || !KATALOG.find(s => s.id === ziel)?.geladen) { betrete(p, wert); return; } p.kette = p.kette.then(async () => { if (await bereit(p, ziel) && p.ich && !p.spiel) betrete(p, ziel); }); return; }
+    if (typ === 'spiel') { if (p.spiel) verlasse(p); const ziel = typeof wert === 'string' ? wert : spiele.has(p.ich.konto.id) ? undefined : zuletzt(p.ich); if (!ziel || !holen(p.ich, ziel)) { betrete(p, wert); return; } p.kette = p.kette.then(async () => { if (await bereit(p, ziel) && p.ich && !p.spiel) betrete(p, ziel); }); return; }
+    if (typ === 'werkstatt') { let r: W = nein('Dafür fehlt dir die Berechtigung.'); if (darfErstellen(p.ich.konto.rolle) && wert && typeof wert === 'object') try { r = new Werkstatt(eigenerOrdner(p.ich.konto.id)).frage(wert as W); } catch (e) { console.error('Werkstatt:', (e as Error).message); r = nein('Der Entwurf ließ sich nicht speichern oder lesen.'); } sende(p, { typ: 'antwort', nr, ...r }); return; }
     if (typ === 'verlassen') { verlasse(p); return; }
     const s = p.spiel; if (!s) return;
     if (typ === 'leidis') { if (wert && typeof wert === 'object') sende(p, { typ: 'antwort', nr, ...s.leidis(wert as W) }); else p.leidis = ''; sendeLeidis(s); return; }
     if (typ === 'sprachpaketLaden') { void sprache.lade(); return; }
     if (typ === 'ton') { const w = typeof wert === 'number' ? s.funk.wort(wert) : null; if (w) void sprache.sprich(w.sprich!, w.stimme!.nr, w.stimme!.tempo / w.stimme!.hoehe).then(t => sende(p, { typ: 'ton', nr: wert, ...t })); return; }
     if (typ === 'ris') { if (wert && typeof wert === 'object') sende(p, { typ: 'antwort', nr, ...s.ris(wert as W) }); else p.ris ??= ''; sendeRis(s); return; }
-    if (typ === 'stellwerk') { if (typeof wert === 'string' && KATALOG.find(x => x.id === wert)?.geladen) { p.kette = p.kette.then(async () => { if (await bereit(p, wert) && p.ich && p.spiel === s) wechsle(p, s, wert); }); return; } if (typeof wert === 'string') wechsle(p, s, wert); } else s.handle(typ, wert);
+    if (typ === 'stellwerk') { if (typeof wert === 'string' && holen(p.ich, wert)) { p.kette = p.kette.then(async () => { if (await bereit(p, wert) && p.ich && p.spiel === s) wechsle(p, s, wert); }); return; } if (typeof wert === 'string') wechsle(p, s, wert); } else s.handle(typ, wert);
     verteile(s);
   });
 });
 
 let vorher = performance.now();
 setInterval(() => { const t = performance.now(), d = Math.min(1, (t - vorher) / 1000); vorher = t; for (const s of spiele.values()) s.laufe(d); }, 50);
-setInterval(() => { for (const s of spiele.values()) { if (s.neuerTag) { s.neuerTag = false; for (const p of plaetze) if (p.spiel === s) sende(p, s.aufbau()); } const l = s.lage(sprache.lage); for (const p of plaetze) if (p.spiel === s && p.ws.bufferedAmount < 1e6) sende(p, l); } }, 250);
+setInterval(() => { for (const s of spiele.values()) { if (s.neuerTag) { s.neuerTag = false; for (const p of plaetze) if (p.spiel === s) sende(p, aufbau(p, s)); } const l = s.lage(sprache.lage); for (const p of plaetze) if (p.spiel === s && p.ws.bufferedAmount < 1e6) sende(p, l); } }, 250);
 setInterval(() => { for (const s of spiele.values()) sendeLeidis(s); }, 1000);
 const alles = () => { for (const s of spiele.values()) { const p = [...plaetze].find(q => q.spiel === s); if (p) sichere(p, s); else s.speichere(); } };
 const schluss = async () => { alles(); sprache.ende(); await quelle.ende(); process.exit(0); };

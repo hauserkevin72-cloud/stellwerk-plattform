@@ -1,5 +1,6 @@
 // Koppelt ein Stellwerk an die echte Uhrzeit in Deutschland.
 import { fahreBis } from './automatik.ts';
+import { lenke } from './lenker.ts';
 import { Kern, TAKTE_JE_SEKUNDE } from './kern.ts';
 import type { Bauartprofil, FahrplanEintrag, RisZustand, Stellwerkspaket } from './typen.ts';
 
@@ -25,5 +26,5 @@ export function uebernimm(p: Stellwerkspaket, profil: Bauartprofil, tag: string,
   for (const x of k.paket.fahrplan) if (x.einbruch < von) vorbei.add(x.nr);
   for (const nr of vorbei) { const w = k.paket.fahrplan.find(x => x.nr === nr)!.wird; if (w) vorbei.add(w); }
   if (ris) k.z.ris = ris; k.z.tag = tag; k.z.takt = Math.round((von - p.beginn) * TAKTE_JE_SEKUNDE); k.z.offen = k.z.offen.filter(nr => !vorbei.has(nr)); k.z.laeufe = Object.fromEntries([...vorbei].map(nr => [nr, { halte: [], fertig: true }]));
-  fahreBis(k, zeit); k.z.meldungen = k.z.meldungen.filter(m => m.art === 'betrieb'); k.meldung('betrieb', 'Dienst übernommen'); return k;
+  (p.werkstatt ? lenke : fahreBis)(k, zeit); k.z.meldungen = k.z.meldungen.filter(m => m.art === 'betrieb'); k.meldung('betrieb', 'Dienst übernommen'); return k;
 }

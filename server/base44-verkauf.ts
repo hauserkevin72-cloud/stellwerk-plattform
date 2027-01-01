@@ -108,7 +108,7 @@ export class Verkauf {
   async datei(token: string, nutzer: string, admin: boolean, stellwerk: string): Promise<string | null> {
     const ablage = resolve(this.ordner, `${stellwerk.replace(/[^\w-]/g, '_')}.stw`), schluessel = createHash('sha256').update(`stw ${stellwerk} ${nutzer} ${token}`).digest();
     try {
-      const d = (await this.weich<Dateisatz>('Stellwerksdatei', token, { stellwerk, nutzer_id: admin ? VORLAGE : nutzer }, 'created_date', 1))?.[0]; if (!d) return null; const klar = gunzipSync(Buffer.from(d.daten, 'base64')), iv = Buffer.from(Array.from({ length: 12 }, () => randomInt(256))), c = createCipheriv('aes-256-gcm', schluessel, iv), rumpf = Buffer.concat([c.update(klar), c.final()]);
+      const d = (await this.weich<Dateisatz>('Stellwerksdatei', token, { stellwerk, nutzer_id: admin ? VORLAGE : nutzer }, 'created_date', 1))?.[0] ?? (await this.weich<Dateisatz>('Freidatei', token, { stellwerk }, 'created_date', 1))?.[0]; if (!d) return null; const klar = gunzipSync(Buffer.from(d.daten, 'base64')), iv = Buffer.from(Array.from({ length: 12 }, () => randomInt(256))), c = createCipheriv('aes-256-gcm', schluessel, iv), rumpf = Buffer.concat([c.update(klar), c.final()]);
       writeFileSync(ablage, Buffer.concat([iv, c.getAuthTag(), rumpf]), { mode: 0o600 }); return klar.toString('utf8');
     } catch (e) {
       if ((e as { status?: number }).status !== 0 || !existsSync(ablage)) return null;

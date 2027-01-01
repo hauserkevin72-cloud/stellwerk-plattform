@@ -9,7 +9,6 @@ import { zuglage } from '../kern/zuglage.ts';
 import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
 import { Funk, leererFunk } from '../kern/funk.ts';
-import { KATALOG } from './katalog.ts';
 import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten, Zustand } from '../kern/typen.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
@@ -88,8 +87,8 @@ export class Spiel {
       funk: { ...this.funk.lage(), sprache }, platz: { eingabe: platz.eingabe, kf: platz.kf, antwort: platz.antwort },
     });
   }
-  aufbau() {
+  aufbau(auswahl: { id: string; name: string }[]) {
     const p = this.paket;
-    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, echtzeit: p.echtzeit ?? false, tag: this.kern.z.tag ?? '', gleisorte: Object.fromEntries(p.abschnitte.filter(a => a.bahnhof).map(a => [a.id, p.bahnhoefe?.find(b => b.id === a.bahnhof)?.name ?? p.name])), bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: KATALOG });
+    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, echtzeit: p.echtzeit ?? false, tag: this.kern.z.tag ?? '', gleisorte: Object.fromEntries(p.abschnitte.filter(a => a.bahnhof).map(a => [a.id, p.bahnhoefe?.find(b => b.id === a.bahnhof)?.name ?? p.name])), bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl });
   }
 }

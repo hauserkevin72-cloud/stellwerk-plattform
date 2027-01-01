@@ -17,6 +17,8 @@ export interface FahrstrassenDaten {
   id: string; art: 'zug' | 'rangier'; start: string; ziel: string; vmax: number;
   fahrweg: string[]; durchrutschweg: string[]; lagen: Record<string, Lage>;
   flankenschutz: string[]; zwischensignale: string[]; strecke?: string;
+  /** Weichen neben dem Fahrweg, die abweisend liegen müssen. */
+  schutzweichen?: Record<string, Lage>;
 }
 /** Bahnübergang in Signalabhängigkeit (HP): das deckende Signal kommt erst bei geschlossenem Übergang in Fahrt. */
 export interface BahnuebergangDaten { id: string; name: string; abschnitt: string; schliesszeit: number; oeffnungszeit: number; hoechstzeit: number }
@@ -81,6 +83,8 @@ export interface Stellwerkspaket {
   bahnhoefe?: { id: string; name: string }[];
   betriebsstellen?: BetriebsstelleDaten[];
   schluessel?: SchluesselDaten[]; bahnuebergaenge?: BahnuebergangDaten[]; quelle?: string; annahmen?: string[];
+  /** Aus dem Bauplan eines Erstellers errechnet. */
+  werkstatt?: boolean;
 }
 export interface Bauartprofil {
   id: string; name: string; trennerZug: string; trennerRangier: string;

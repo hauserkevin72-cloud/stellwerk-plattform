@@ -1,6 +1,7 @@
 // Anmeldung, Hauptmenü und Verwaltung. Alle Rechte prüft der Server, hier wird nur angezeigt.
 import type { Konto, Rolle } from '../server/konten.ts';
 import type { Anfrage, Ich as Spielerstand, Stand } from '../server/quelle.ts';
+import { ZURUECK, creatorSeite } from './creator.ts';
 import { BEDINGUNGEN, datenschutz } from './recht.ts';
 
 export type Antwort = { ok: boolean; text: string; feld?: string; vorgang?: string; sitzung?: string; neu?: boolean; url?: string; name?: string; perLink?: boolean; daten?: object; testmail?: { an: string; betreff: string; text: string } } & Partial<Ich>;
@@ -9,12 +10,12 @@ export type Nutzerzeile = Konto & { besitz: string[]; loeschen?: boolean };
 interface Verkaufsbild { paypal: string; offen: boolean; bestellungen: (Anfrage & { nutzer: string })[]; schluessel: { id: string; code: string; stellwerk: string; notiz: string; nutzer: string }[]; dateien: string[] }
 export type Frage = (typ: string, wert?: object) => Promise<Antwort & { nutzer?: Nutzerzeile[]; anzahl?: number; verkauf?: Verkaufsbild | Spielerstand['verkauf']; codes?: string[]; pruefung?: { text: string; ok: boolean }[]; sicher?: boolean }>;
 
-const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...kinder: (Node | string)[]): HTMLElementTagNameMap[K] => { const e = document.createElement(t); Object.assign(e, o); e.append(...kinder); return e; };
-const p = (textContent: string, className = '') => el('p', { textContent, className });
-const ROLLE: Record<Rolle, string> = { administrator: 'Administrator', entwickler: 'Stellwerksentwickler', moderator: 'Moderator', benutzer: 'Benutzer' };
+export const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...kinder: (Node | string)[]): HTMLElementTagNameMap[K] => { const e = document.createElement(t); Object.assign(e, o); e.append(...kinder); return e; };
+export const p = (textContent: string, className = '') => el('p', { textContent, className });
+const ROLLE: Record<Rolle, string> = { administrator: 'Administrator', entwickler: 'Ersteller', moderator: 'Moderator', benutzer: 'Benutzer' };
 const rolle = (k: Konto) => k.haupt ? 'Hauptadministrator' : ROLLE[k.rolle];
-const tag = (t: number) => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const euro = (cent: number) => (cent / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+export const tag = (t: number) => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+export const euro = (cent: number) => (cent / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 const dauer = (s: number) => s < 60 ? 'unter 1 min' : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.floor(s / 60 % 60)} min`;
 
 export function dialog(titel: string, ...inhalt: Node[]) { const d = el('dialog', { className: 'blatt' }, el('h2', { textContent: titel }), ...inhalt), zu = el('button', { className: 'haupt', textContent: 'Schließen', onclick: () => d.close() }); d.append(zu); d.onclose = () => d.remove(); document.body.append(d); d.showModal(); return d; }
@@ -114,7 +115,7 @@ const SEITEN = ['Dashboard', 'Simulation starten', 'Multiplayer', 'Stellwerksaus
 /** Hauptmenü nach der Anmeldung. */
 export function hauptmenue(ort: HTMLElement, frage: Frage, stand: Stand, anfang: Ich, starte: (id?: string) => void, merkeHinweis: (t: string) => void): (r: Antwort) => void {
   let ich = anfang; const inhalt = el('main', { className: 'inhalt' }), nav = el('nav', { ariaLabel: 'Hauptmenü' }), verwalter = ich.konto.rolle === 'administrator' || (ich.konto.rolle === 'moderator' && stand.art !== 'base44');
-  const seiten: string[] = [...SEITEN, ...(verwalter ? ['Verwaltung'] : [])];
+  const seiten: string[] = [...SEITEN, ...(ich.konto.rolle === 'administrator' || ich.konto.rolle === 'entwickler' ? ['Stellwerks-Creator'] : []), ...(verwalter ? ['Verwaltung'] : [])];
   const uhr = el('time', { className: 'mzeit' }), stelle = () => { uhr.textContent = new Date().toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }; stelle(); const takt = setInterval(() => uhr.isConnected ? stelle() : clearInterval(takt), 5000);
   ort.replaceChildren(el('div', { className: 'k menueseite' }, el('header', {}, el('strong', { textContent: 'Stellbezirk' }), uhr, el('span', { textContent: `${ich.konto.name}, ${rolle(ich.konto)}` }), el('button', { textContent: 'Abmelden', onclick: () => void frage('abmelden') })), nav, inhalt));
   const block = (titel: string, ...x: (Node | string)[]) => el('section', { className: 'block' }, el('h2', { textContent: titel }), ...x);
@@ -162,6 +163,7 @@ export function hauptmenue(ort: HTMLElement, frage: Frage, stand: Stand, anfang:
     },
     'Nachrichten': () => spaeter('Nachrichten zwischen Spielern gibt es noch nicht.'),
     'Hilfe und Dokumentation': () => [block('Bedienung', werte(['Zugfahrstraße', 'Startsignal anklicken, Zielsignal anklicken, Verarbeiten'], ['Rangierfahrstraße', 'Unteres Lichtfeld des Startsignals anklicken, Ziel anklicken, Verarbeiten'], ['Weitere Befehle', 'Rechte Maustaste auf Weiche, Signal, Gleis, Strecke oder Titelfeld'], ['Bild wechseln', 'Pfeil hoch und runter, oder in der Bereichsübersicht ein Titelfeld anklicken'], ['Mehrere Monitore', 'Lupen, Bereichsübersicht und Kommunikationsanzeige oben als eigene Fenster öffnen'])), block('Daten', p('Gleise, Signale und Kilometer von Rottenburg: © OpenStreetMap-Mitwirkende, ODbL 1.0. Ein Teil der Angaben ist angenommen und in der Stellwerksdatei gekennzeichnet.')), block('Nutzungsbedingungen', ...BEDINGUNGEN.map(x => p(x))), block('Datenschutz', ...datenschutz(stand.art).map(x => p(x)))],
+    'Stellwerks-Creator': () => creatorSeite(ort, frage, ich, stand.art === 'base44', starte, async r => { await oeffne('Stellwerks-Creator'); if (r) { const m = inhalt.querySelector('.meldung'); if (m) { m.textContent = r.text; m.className = 'meldung' + (r.ok ? ' gut' : ''); } } }),
     'Verwaltung': async () => {
       const r = await frage('nutzer', { suche }); if (!r.nutzer) return [p(r.text)]; const admin = ich.konto.rolle === 'administrator', meldung = el('p', { className: 'meldung', role: 'alert' });
       const tu = async (typ: string, w: object) => { const a = await frage(typ, w); await oeffne('Verwaltung'); const m = inhalt.querySelector('.meldung'); if (m) { m.textContent = a.text; m.className = 'meldung' + (a.ok ? ' gut' : ''); } };
@@ -197,10 +199,10 @@ export function hauptmenue(ort: HTMLElement, frage: Frage, stand: Stand, anfang:
   async function oeffne(s: string) {
     if (s === 'Simulation starten') { starte(ich.nutzung[0]?.stellwerk); return; } offen = s;
     nav.querySelectorAll('button').forEach(b => b.textContent === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-    if (['Dashboard', 'Einstellungen', 'Profil', 'Meine Stellwerke', 'Stellwerksauswahl', 'Stellwerks-Shop', 'Verwaltung'].includes(s)) { const r = await frage('ich'); if (r.konto) ich = r as unknown as Ich; }
+    if (['Dashboard', 'Einstellungen', 'Profil', 'Meine Stellwerke', 'Stellwerksauswahl', 'Stellwerks-Shop', 'Stellwerks-Creator', 'Verwaltung'].includes(s)) { const r = await frage('ich'); if (r.konto) ich = r as unknown as Ich; }
     const x = await bau[s]!(); if (offen === s) inhalt.replaceChildren(el('h1', { textContent: s }), ...x);
   }
-  nav.append(...seiten.map(s => el('button', { textContent: s, onclick: () => void oeffne(s) }))); void oeffne('Dashboard');
+  nav.append(...seiten.map(s => el('button', { textContent: s, onclick: () => void oeffne(s) }))); void oeffne(sessionStorage.getItem(ZURUECK) && seiten.includes('Stellwerks-Creator') ? 'Stellwerks-Creator' : 'Dashboard');
   // Ein Anbieter wurde in den Einstellungen verbunden.
   return r => { void oeffne('Einstellungen').then(() => { const m = inhalt.querySelector('.wege'); if (m) { m.textContent = r.text; m.className = 'wege meldung' + (r.ok ? ' gut' : ''); } }); };
 }

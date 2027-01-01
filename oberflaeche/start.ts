@@ -3,6 +3,7 @@ import { GleisbildL90 } from './gleisbild-l90.ts';
 import { ereignisleiste, ereignisschalter } from './ereignisse.ts';
 import { messung } from './messung.ts';
 import { dialog, hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.ts';
+import { ENTWURF } from './creator.ts';
 import type { Stand } from '../server/quelle.ts';
 import { tonKnopf, tonLage, tonStart, type TonAufbau } from './ton.ts';
 import { befehlsfenster } from './befehl.ts';
@@ -211,7 +212,7 @@ const frage: Frage = (typ, wert = {}) => new Promise(gut => {
 });
 const neuLaden = () => { ws.onclose = ws.onmessage = null; ws.close(); location.reload(); };
 const hinweis = () => { const h = sessionStorage.getItem('hinweis') ?? ''; sessionStorage.removeItem('hinweis'); return h; };
-function starteSpiel(id?: string) { sessionStorage.setItem('imSpiel', '1'); app.replaceChildren(); sende('spiel', id); }
+function starteSpiel(id?: string) { sessionStorage.setItem('imSpiel', id ?? '1'); app.replaceChildren(); sende('spiel', id); }
 /** Nach jedem Verbindungsaufbau: gemerkte Sitzung vorlegen, sonst Anmeldung zeigen. */
 let stand: Stand = { art: 'test', anbieter: [] }, vomAnbieter: ((r: Antwort) => void) | null = null;
 async function begruesse() {
@@ -225,7 +226,7 @@ async function begruesse() {
   sessionStorage.removeItem('imSpiel'); if (!app.querySelector('.zugang')) vomAnbieter = zugang(app, frage, stand, hinweis() || r?.text || '', a => { localStorage.setItem('sitzung', a.sitzung!); angemeldet(a); });
 }
 function angemeldet(r: Antwort) {
-  if (gebaut || fenster !== 'gesamt' || sessionStorage.getItem('imSpiel')) sende('spiel');
+  if (gebaut || fenster !== 'gesamt' || sessionStorage.getItem('imSpiel')) { const s = sessionStorage.getItem('imSpiel'); sende('spiel', s?.startsWith(ENTWURF) && fenster === 'gesamt' ? s : undefined); }
   else if (!app.querySelector('.menueseite')) vomAnbieter = hauptmenue(app, frage, stand, r as unknown as Ich, starteSpiel, t => sessionStorage.setItem('hinweis', t));
 }
 // Zusatzfenster folgen der Anmeldung im Hauptfenster.

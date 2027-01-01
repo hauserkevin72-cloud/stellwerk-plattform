@@ -1,5 +1,6 @@
 // Reisendeninformation nach dem Vorbild des RIS-Eingabetools: Fahrten suchen, Abweichungen erfassen.
 // Ausfälle und Haltausfälle ändern den Lauf der Züge, alles andere ist Information für die Reisenden.
+import { gleisnummer } from './gleisnummer.ts';
 import type { Kern } from './kern.ts';
 import type { Antwort, FahrplanEintrag, RisFahrt, RisHalt, RisMeldung, RisNachricht, RisStoerung } from './typen.ts';
 
@@ -90,7 +91,7 @@ export function risEingabe(k: Kern, w: Record<string, unknown>): Antwort {
   if (art === 'gleis') {
     if (nrn.length !== 1) return nein('Bitte wähle für den Gleiswechsel genau einen Halt aus.');
     const n = nrn[0]!, g = String(w.gleis), plan = halte[n]!.gleis; if (!bahnsteige(k, plan).includes(g)) return nein('Dieses Gleis gibt es an diesem Halt nicht.');
-    setze(n, { gleis: g === plan ? undefined : g }); return fertig(g === plan ? `${namen} wieder Gleis ${g.at(-1)}` : `${namen} heute Gleis ${g.at(-1)} statt ${plan.at(-1)}`);
+    setze(n, { gleis: g === plan ? undefined : g }); return fertig(g === plan ? `${namen} wieder Gleis ${gleisnummer(g)}` : `${namen} heute Gleis ${gleisnummer(g)} statt ${plan.at(-1)}`);
   }
   return nein('Unbekannte Eingabe.');
 }
