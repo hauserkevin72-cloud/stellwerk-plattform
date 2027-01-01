@@ -101,7 +101,7 @@ export function risEingabe(k: Kern, w: Record<string, unknown>): Antwort {
 }
 
 /** IST-Meldung: Der Zug ist an einer Betriebsstelle wirklich angekommen, abgefahren oder durchgefahren. `spaet` in Minuten, negativ heißt zu früh. */
-export interface RisIst { zeit: number; ort: string; art: 'Ankunft' | 'Abfahrt' | 'Durchfahrt'; spaet: number }
+export interface RisIst { zeit: number; ort: string; code: string; art: 'Ankunft' | 'Abfahrt' | 'Durchfahrt'; spaet: number }
 /** `spaetAn` und `spaetAb` in Minuten. `von` nennt die Herkunft: IST-Meldung, automatische Prognose, Prognose von Hand oder noch nichts. */
 export interface RisZeile {
   nr: number; name: string; code: string; an?: number; ab?: number; istAn?: number; istAb?: number; spaetAn: number; spaetAb: number; von: 'ist' | 'auto' | 'hand' | '';
@@ -131,7 +131,7 @@ export function risBild(k: Kern): RisBild {
     const f = r?.fahrten[p.nr] ?? {}, l = k.z.laeufe?.[p.nr], faehrt = k.z.zuege.some(z => z.plan === p.nr), plan = halteVon(p), ab = offenAb(k, p), vonGleis = istGleis(k, p.von), nachGleis = istGleis(k, p.nach), sa = strecke(p.von), sz = strecke(p.nach), aus = !!f.ausfall;
     // Züge von vor dem Dienstbeginn haben keine Aufzeichnung und deshalb keine IST-Meldungen.
     const ohne = !!l?.fertig && !l.halte.length && !l.durch?.length, ist: (Omit<RisIst, 'spaet'> & { sek: number })[] = [];
-    const melde = (art: RisIst['art'], name: string, zeit: number, soll: number) => { ist.push({ zeit, ort: name, art, sek: zeit - soll }); return zeit - soll; };
+    const melde = (art: RisIst['art'], name: string, zeit: number, soll: number) => { ist.push({ zeit, ort: name, code: kuerzel(k, name), art, sek: zeit - soll }); return zeit - soll; };
     const leer = { spaetAn: 0, spaetAb: 0, von: '' as RisZeile['von'], gleis: '', gleise: [], ausfall: aus, vorbei: false, fest: true, durch: false, nr: -1 };
     const zeilen: RisZeile[] = plan.map((h, n) => {
       const i = l?.halte[n], e = f.halte?.[n], ziel = nachGleis && n === plan.length - 1, name = nameVon(k, h), an = h.ankunft ?? (ziel ? h.abfahrt : undefined), istAn = n === 0 && vonGleis ? undefined : i?.an; haltestellen.add(name);
