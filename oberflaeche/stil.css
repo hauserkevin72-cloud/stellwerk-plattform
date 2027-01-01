@@ -125,3 +125,4 @@ body > .funk { display: none; position: fixed; top: 0; right: 0; bottom: 0; widt
 .fahrplan th { position: sticky; top: 0; background: #24303c; text-align: left; font-weight: 600; } .fahrplan th, .fahrplan td { padding: 3px 8px; white-space: nowrap; border-bottom: 1px solid #26323e; }
 .fahrplan small { margin-left: 6px; color: #9fb0c0; } .fahrplan .nr { font-weight: 700; } .fahrplan .durch { color: #9fb0c0; }
 .fahrplan tr.da { background: #1d3a2a; } .fahrplan tr.spaet .lage { color: #ffb347; font-weight: 700; } .fahrplan tr.weg { opacity: .55; }
+.funk header .f-fenster { padding: 3px 8px; font-size: 12px; }

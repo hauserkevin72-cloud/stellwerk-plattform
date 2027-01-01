@@ -124,16 +124,16 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const wahl = el('select', { ariaLabel: 'Stellwerk', onchange: () => sende('stellwerk', wahl.value) }, ...auswahl.map(x => el('option', { value: x.id, textContent: x.name }))); wahl.value = stellwerk;
   const neu = el('span', { className: 'neu' }); zeigen.push(l => { const x = l.meldungen.findLast(q => q.art === 'betrieb'); neu.textContent = x ? `${uhr(x.zeit)}  ${x.text}` : ''; });
   const zurueck = el('button', { textContent: 'Hauptmenü', title: 'Speichert und beendet die Simulation in diesem Fenster', onclick: () => { sessionStorage.removeItem('imSpiel'); neuLaden(); } });
-  const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]), tonKnopf(), funkKnopf(), ereignisschalter(sende, zeigen));
+  const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]), tonKnopf(), funkKnopf(name), ereignisschalter(sende, zeigen));
   const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
   for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation'], ['Funkgerät', 'funk']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
   d.append(el('button', { textContent: 'Fahrplan', title: 'Fahrplan ein- und ausblenden', onclick: () => { tafel.hidden = !tafel.hidden; } }));
   if (bauart!.id === 'l90') d.append(neu); else d.append(z, u); return d;
 }
 /** Blinkt bei einem ankommenden Anruf und klappt das Funkgerät neben dem Gleisbild auf. */
-function funkKnopf() {
+function funkKnopf(name: string) {
   const zeige = (an: boolean) => { document.body.classList.toggle('funkoffen', an); k.setAttribute('aria-pressed', String(an)); localStorage.setItem('funkOffen', an ? '1' : '0'); };
-  const k = el('button', { className: 'funkknopf', textContent: 'Funk', onclick: () => zeige(!document.body.classList.contains('funkoffen')) }); document.body.append(funk.d); zeige(localStorage.getItem('funkOffen') === '1');
+  const k = el('button', { className: 'funkknopf', textContent: 'Funk', onclick: () => zeige(!document.body.classList.contains('funkoffen')) }); funk.d.querySelector('header')!.append(el('button', { className: 'f-fenster', textContent: 'Fenster', title: 'Als eigenes Fenster öffnen, zum Beispiel auf einem anderen Monitor', onclick: () => { zeige(false); void oeffne('funk', `Funkgerät ${name}`); } })); document.body.append(funk.d); zeige(localStorage.getItem('funkOffen') === '1');
   zeigen.push(l => { const f = (l as Lage & { funk: FunkLage }).funk, a = f.anrufe[0]; k.textContent = a && !f.gespraech ? `Funk: ${a.name} ruft` : f.gespraech ? `Funk: ${f.gespraech.name}` : 'Funk'; k.classList.toggle('ruft', !!a && !f.gespraech); }); return k;
 }
 const zeigeFahrplan = zeigen as unknown as ((l: FahrplanLage) => void)[];
@@ -143,7 +143,8 @@ function fahrplanTafel(p: Paket) { tafel = fahrplan(p as unknown as FahrplanPake
 /** Im Programm als eigenes Fenster, im Browser als Aufklappfenster. */
 async function oeffne(f: string, titel: string) {
   const ziel = f === 'lupe2' ? 'lupe&bild=1' : f;
-  const tauri = (window as unknown as { __TAURI__?: { webviewWindow: { WebviewWindow: new (label: string, o: object) => unknown } } }).__TAURI__;
+  const tauri = (window as unknown as { __TAURI__?: { webviewWindow: { WebviewWindow: { new (label: string, o: object): unknown; getByLabel(label: string): Promise<{ setFocus(): Promise<void> } | null> } } } }).__TAURI__;
+  const offen = await tauri?.webviewWindow.WebviewWindow.getByLabel(f); if (offen) { await offen.setFocus(); return; }
   if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: f === 'funk' ? 420 : 1200, height: f === 'funk' ? 820 : 600 });
   else window.open(`?fenster=${ziel}`, f, f === 'funk' ? 'popup,width=420,height=820' : 'popup,width=1200,height=600');
 }
