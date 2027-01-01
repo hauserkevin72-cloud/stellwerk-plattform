@@ -6,7 +6,10 @@ import { KATALOG, type Katalogeintrag } from './katalog.ts';
 export type W = Record<string, unknown>;
 export type Antwort = W & { ok: boolean; text: string; sitzung?: string; konto?: Konto; abgemeldet?: boolean; geloescht?: boolean };
 export interface Nutzung { stellwerk: string; sekunden: number; zuege: number; zuletzt: number }
-export interface Ich { konto: Konto; nutzung: Nutzung[]; stellwerke: (Katalogeintrag & { frei: boolean; cent: number; meins: boolean })[]; offline?: boolean }
+export interface Ich { konto: Konto; nutzung: Nutzung[]; stellwerke: (Katalogeintrag & { frei: boolean; cent: number; meins: boolean })[]; offline?: boolean; verkauf?: Verkaufsstand }
+/** Bestellung oder eingegebener Schlüssel eines Spielers. */
+export interface Anfrage { id: string; art: 'kauf' | 'schluessel'; stellwerk: string; nummer: string; cent: number; zustand: 'offen' | 'erledigt' | 'abgelehnt'; grund: string; seit: number }
+export interface Verkaufsstand { offen: boolean; anfragen: Anfrage[] }
 export interface Stand { art: 'test' | 'mail' | 'zentral' | 'base44'; anbieter: string[] }
 export interface Quelle {
   stand: Stand;
@@ -17,9 +20,11 @@ export interface Quelle {
   /** Anmeldung im Browser über Google und andere. `zustand` und `port` führen auf diesen Rechner zurück. */
   anbieterBeginn?(anbieter: string, zustand: string, port: number): Promise<Antwort & { url?: string; geheim?: string }>;
   anbieterAbschluss?(rueck: URLSearchParams, geheim: string, w: W, sitzung: string): Promise<Antwort>;
+  /** Inhalt eines Stellwerks, das nicht im Programm liegt, oder `null` ohne Berechtigung. */
+  datei?(sitzung: string, k: Konto, stellwerk: string): Promise<string | null>;
   ende(): Promise<void>;
 }
-export const KONTOFRAGEN = new Set(['registrieren', 'bestaetigen', 'erneut', 'anmelden', 'vergessen', 'neuesPasswort', 'sitzung', 'benutzername', 'anbieterTrennen', 'ich', 'abmelden', 'ueberallAbmelden', 'passwortAendern', 'kontoLoeschen', 'meineDaten', 'nutzer', 'rolle', 'sperren', 'angebot', 'freischalten']);
+export const KONTOFRAGEN = new Set(['registrieren', 'bestaetigen', 'erneut', 'anmelden', 'vergessen', 'neuesPasswort', 'sitzung', 'benutzername', 'anbieterTrennen', 'ich', 'abmelden', 'ueberallAbmelden', 'passwortAendern', 'kontoLoeschen', 'meineDaten', 'nutzer', 'rolle', 'sperren', 'angebot', 'freischalten', 'kaufen', 'einloesen', 'verkauf', 'kasse', 'bestellung', 'schluesselErzeugen', 'schluesselLoeschen', 'hochladen', 'schutz']);
 export const txt = (w: W, k: string) => typeof w[k] === 'string' ? (w[k] as string).slice(0, 300) : '';
 export const nein = (text: string, feld?: string) => ({ ok: false, text, ...(feld ? { feld } : {}) });
 export const kennt = (stellwerk: string) => KATALOG.some(s => s.id === stellwerk);

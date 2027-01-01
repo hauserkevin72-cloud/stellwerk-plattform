@@ -1,0 +1,20 @@
+{
+  "name": "Anfrage",
+  "type": "object",
+  "properties": {
+    "art": { "type": "string", "enum": ["kauf", "schluessel"] },
+    "stellwerk": { "type": "string" },
+    "code": { "type": "string", "description": "Eingegebener Schlüssel" },
+    "nummer": { "type": "string", "description": "Bestellnummer, steht auch in der PayPal-Zahlung" },
+    "cent": { "type": "number", "description": "Preis bei der Bestellung in Cent" },
+    "zustand": { "type": "string", "enum": ["erledigt", "abgelehnt"], "rls": { "write": { "user_condition": { "role": "admin" } } } },
+    "grund": { "type": "string", "rls": { "write": { "user_condition": { "role": "admin" } } } }
+  },
+  "required": ["art"],
+  "rls": {
+    "create": true,
+    "read": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

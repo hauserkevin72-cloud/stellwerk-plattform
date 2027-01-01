@@ -1,0 +1,10 @@
+{
+  "name": "Kasse",
+  "type": "object",
+  "properties": {
+    "paypal": { "type": "string", "description": "Händler-ID bei PayPal, kein Geheimnis" },
+    "offen": { "type": "boolean", "description": "Verkauf geöffnet" }
+  },
+  "required": ["paypal", "offen"],
+  "rls": { "create": { "user_condition": { "role": "admin" } }, "read": true, "update": { "user_condition": { "role": "admin" } }, "delete": { "user_condition": { "role": "admin" } } }
+}

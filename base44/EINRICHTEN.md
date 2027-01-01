@@ -82,3 +82,88 @@ Create an app named "Stellbezirk". It is the account backend for a desktop progr
   }
 }
 ```
+
+## Zweiter Text: Tabellen für Kaufen und Schlüssel
+
+Diesen Text ebenso in den Chat von Base44 kopieren.
+
+Add exactly the four entities below to the app, including every `rls` rule at entity level and at field level, without changes. Do not change the existing entities, the User entity, the page or any setting. Do not add sample data, other entities, pages or backend functions.
+
+```json
+{
+  "name": "Anfrage",
+  "type": "object",
+  "properties": {
+    "art": { "type": "string", "enum": ["kauf", "schluessel"] },
+    "stellwerk": { "type": "string" },
+    "code": { "type": "string", "description": "Eingegebener Schlüssel" },
+    "nummer": { "type": "string", "description": "Bestellnummer, steht auch in der PayPal-Zahlung" },
+    "cent": { "type": "number", "description": "Preis bei der Bestellung in Cent" },
+    "zustand": { "type": "string", "enum": ["erledigt", "abgelehnt"], "rls": { "write": { "user_condition": { "role": "admin" } } } },
+    "grund": { "type": "string", "rls": { "write": { "user_condition": { "role": "admin" } } } }
+  },
+  "required": ["art"],
+  "rls": {
+    "create": true,
+    "read": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}
+```
+
+```json
+{
+  "name": "Schluessel",
+  "type": "object",
+  "properties": {
+    "code": { "type": "string" },
+    "stellwerk": { "type": "string" },
+    "notiz": { "type": "string" },
+    "nutzer_id": { "type": "string", "description": "id des Nutzers, der den Schlüssel eingelöst hat" }
+  },
+  "required": ["code", "stellwerk"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}
+```
+
+```json
+{
+  "name": "Kasse",
+  "type": "object",
+  "properties": {
+    "paypal": { "type": "string", "description": "Händler-ID bei PayPal, kein Geheimnis" },
+    "offen": { "type": "boolean", "description": "Verkauf geöffnet" }
+  },
+  "required": ["paypal", "offen"],
+  "rls": { "create": { "user_condition": { "role": "admin" } }, "read": true, "update": { "user_condition": { "role": "admin" } }, "delete": { "user_condition": { "role": "admin" } } }
+}
+```
+
+```json
+{
+  "name": "Stellwerksdatei",
+  "type": "object",
+  "properties": {
+    "stellwerk": { "type": "string" },
+    "nutzer_id": { "type": "string", "description": "id des Nutzers, dem diese Kopie gehört, oder vorlage" },
+    "daten": { "type": "string" }
+  },
+  "required": ["stellwerk", "nutzer_id", "daten"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "$or": [{ "data.nutzer_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}
+```
+
+## Danach
+
+Im Hauptmenü unter „Verwaltung“ mit einem zweiten, normalen Konto „Schutz prüfen“ ausführen. Erst wenn alle Versuche abgewiesen werden, den Verkauf öffnen.

@@ -48,6 +48,14 @@ const darf = (i: Ich, stellwerk: string) => i.stellwerke.some(s => s.id === stel
 const zuletzt = (i: Ich) => [i.nutzung[0]?.stellwerk, process.env.STELLWERK, 'rottenburg', ...KATALOG.map(s => s.id)].find(s => s && darf(i, s));
 const GESPERRT = { typ: 'gesperrt', text: 'Dieses Stellwerk ist für dein Konto noch nicht freigeschaltet.' };
 
+/** Holt ein Stellwerk, das nicht im Programm liegt, für dieses Konto. Ohne Berechtigung gibt es der Dienst nicht heraus. */
+const geladen = new Map<string, string>();
+async function bereit(p: Platz, id: string | undefined): Promise<boolean> {
+  if (!p.ich || !id || !darf(p.ich, id) || existsSync(resolve(wurzel, `stellwerke/${id}.json`))) return true;
+  const d = await quelle.datei?.(p.sitzung, p.ich.konto, id).catch(() => null); if (d) { geladen.set(id, d); return true; }
+  sende(p, { typ: 'gesperrt', text: 'Das Stellwerk konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und versuche es noch einmal.' }); return false;
+}
+
 /** Das RIS-Bild geht nur an Fenster, die es angefordert haben, und nur nach einer Änderung. */
 function sendeRis(s: Spiel) { const offen = [...plaetze].filter(p => p.spiel === s && p.ris !== null); if (!offen.length) return; const l = s.risLage(); for (const p of offen) if (p.ris !== l && p.ws.bufferedAmount < 1e6) { p.ris = l; sende(p, l); } }
 function buche(p: Platz, s: Spiel) { if (p.ich && (s.sekunden >= 1 || s.gefahren)) { quelle.zaehle(p.ich.konto, p.sitzung, s.paket.id, s.sekunden, s.gefahren); s.sekunden = s.gefahren = 0; } }
@@ -59,7 +67,7 @@ function betrete(p: Platz, wunsch: unknown) {
     const eigen = eigenerOrdner(id); mkdirSync(eigen, { recursive: true });
     // Spielstände aus der Zeit vor der Anmeldung gehen an das erste Konto auf diesem Rechner.
     for (const { id: x } of KATALOG) { const alt = resolve(ordner, x + '.json'), neu = resolve(eigen, x + '.json'); if (existsSync(alt) && !existsSync(neu)) renameSync(alt, neu); }
-    s = new Spiel(wurzel, eigen, erstes!); spiele.set(id, s);
+    s = new Spiel(wurzel, eigen, erstes!, undefined, geladen); spiele.set(id, s);
   }
   p.spiel = s; if (ziel) wechsle(p, s, ziel); quelle.zaehle(i.konto, p.sitzung, s.paket.id, 0, 0); sende(p, s.aufbau()); sende(p, s.lage(sprache.lage));
 }
@@ -79,7 +87,7 @@ async function pruefeSitzungen() {
 function sendeLeidis(s: Spiel) { const an = [...plaetze].filter(p => p.spiel === s && p.leidis !== undefined); if (!an.length) return; const l = s.leidisLage(); for (const p of an) if (p.leidis !== l && p.ws.bufferedAmount < 1e6) { p.leidis = l; sende(p, l); } }
 const verteile = (s: Spiel) => { const l = s.lage(sprache.lage); for (const x of plaetze) if (x.spiel === s) sende(x, l); };
 const amServer = (i: Ich) => ({ ...i, server: { seit: start, version: VERSION, spieler: spiele.size } });
-function willkommen(p: Platz, r: Antwort): W { if (!r.ok || !r.sitzung || !r.konto) return r; p.sitzung = r.sitzung; p.ich = { konto: r.konto, nutzung: r.nutzung, stellwerke: r.stellwerke } as Ich; return { ...r, ...amServer(p.ich) }; }
+function willkommen(p: Platz, r: Antwort): W { if (!r.ok || !r.sitzung || !r.konto) return r; p.sitzung = r.sitzung; p.ich = { konto: r.konto, nutzung: r.nutzung, stellwerke: r.stellwerke, verkauf: r.verkauf } as Ich; return { ...r, ...amServer(p.ich) }; }
 
 /** Anmeldung über einen Anbieter: Der Browser kommt auf diesen Rechner zurück. Nur wer hier begonnen hat, kennt Zustand und Geheimnis. */
 const unterwegs = new Map<string, { p: Platz; geheim: string; w: W; bis: number }>();
@@ -97,8 +105,8 @@ async function kontoAnfrage(p: Platz, typ: string, w: W, nr: unknown) {
   try {
     if (typ === 'anbieterBeginn') r = await anbieterBeginn(p, w);
     else {
-      const a = await quelle.frage(typ, w, p.sitzung, p.ip); r = willkommen(p, a);
-      if (typ === 'ich' && a.ok && a.konto) { p.ich = { konto: a.konto, nutzung: a.nutzung, stellwerke: a.stellwerke } as Ich; r = { ...a, ...amServer(p.ich) }; }
+      const a = await quelle.frage(typ, w, p.sitzung, p.ip); r = willkommen(p, a); if (typ === 'kaufen' && a.ok && typeof a.url === 'string') oeffneBrowser(a.url);
+      if (typ === 'ich' && a.ok && a.konto) { p.ich = { konto: a.konto, nutzung: a.nutzung, stellwerke: a.stellwerke, verkauf: a.verkauf } as Ich; r = { ...a, ...amServer(p.ich) }; }
       // Nach dem Löschen darf der laufende Spielstand nicht noch einmal geschrieben werden.
       if (a.geloescht && id !== undefined) { spiele.delete(id); for (const q of plaetze) if (q.ich?.konto.id === id) q.spiel = null; rmSync(eigenerOrdner(id), { recursive: true, force: true }); }
       if (a.abgemeldet && id !== undefined) { const sitzung = p.sitzung; sende(p, { typ: 'antwort', nr, ...r }); for (const q of plaetze) if (q.ich?.konto.id === id && (typ !== 'abmelden' || q.sitzung === sitzung)) wirfRaus(q); return; }
@@ -114,7 +122,7 @@ wss.on('connection', (ws, q) => {
   ws.on('message', (roh, binaer) => {
     // Binär kommt nur Gesprochenes: 16 kHz, 16 Bit, ein Kanal, höchstens 30 Sekunden. Es wird nicht gespeichert.
     if (binaer) { const d = roh as Buffer, s = p.spiel; if (s?.funk.aktiv && p.wartend < 3 && d.length > 3200) { p.wartend++; const g = s.funk.z.gespraech!.nr, pcm = new Int16Array(d.buffer.slice(d.byteOffset, d.byteOffset + (d.length & ~1))); void sprache.hoere(pcm).then(t => { p.wartend--; if (t && s.funk.z.gespraech?.nr === g) { s.funk.sage(t); verteile(s); } else sende(p, { typ: 'nichtGehoert' }); }); } return; }
-    if ((roh as Buffer).length > 4096) return;
+    if ((roh as Buffer).length > (p.ich?.konto.rolle === 'administrator' ? 1_000_000 : 4096)) return;
     let m: unknown; try { m = JSON.parse(roh.toString()); } catch { return; } if (!m || typeof m !== 'object') return;
     const { typ, wert, nr } = m as { typ?: unknown; wert?: unknown; nr?: unknown }; if (typeof typ !== 'string') return;
     if (KONTOFRAGEN.has(typ) || typ === 'anbieterBeginn') {
@@ -122,14 +130,14 @@ wss.on('connection', (ws, q) => {
       p.kette = p.kette.then(() => kontoAnfrage(p, typ, w, typeof nr === 'number' ? nr : 0)).finally(() => { p.wartend--; }); return;
     }
     if (!p.ich) return;
-    if (typ === 'spiel') { if (p.spiel) verlasse(p); betrete(p, wert); return; }
+    if (typ === 'spiel') { if (p.spiel) verlasse(p); const ziel = typeof wert === 'string' ? wert : zuletzt(p.ich); if (!ziel || !KATALOG.find(s => s.id === ziel)?.geladen) { betrete(p, wert); return; } p.kette = p.kette.then(async () => { if (await bereit(p, ziel) && p.ich && !p.spiel) betrete(p, ziel); }); return; }
     if (typ === 'verlassen') { verlasse(p); return; }
     const s = p.spiel; if (!s) return;
     if (typ === 'leidis') { if (wert && typeof wert === 'object') sende(p, { typ: 'antwort', nr, ...s.leidis(wert as W) }); else p.leidis = ''; sendeLeidis(s); return; }
     if (typ === 'sprachpaketLaden') { void sprache.lade(); return; }
     if (typ === 'ton') { const w = typeof wert === 'number' ? s.funk.wort(wert) : null; if (w) void sprache.sprich(w.sprich!, w.stimme!.nr, w.stimme!.tempo / w.stimme!.hoehe).then(t => sende(p, { typ: 'ton', nr: wert, ...t })); return; }
     if (typ === 'ris') { if (wert && typeof wert === 'object') sende(p, { typ: 'antwort', nr, ...s.ris(wert as W) }); else p.ris ??= ''; sendeRis(s); return; }
-    if (typ === 'stellwerk') { if (typeof wert === 'string') wechsle(p, s, wert); } else s.handle(typ, wert);
+    if (typ === 'stellwerk') { if (typeof wert === 'string' && KATALOG.find(x => x.id === wert)?.geladen) { p.kette = p.kette.then(async () => { if (await bereit(p, wert) && p.ich && p.spiel === s) wechsle(p, s, wert); }); return; } if (typeof wert === 'string') wechsle(p, s, wert); } else s.handle(typ, wert);
     verteile(s);
   });
 });

@@ -42,7 +42,14 @@ Zentral läuft das Programm, wenn `dienst.json` im Hauptordner liegt. Zurzeit ze
 
 Bei Base44 entscheiden allein die Regeln in `base44/entities`, was jemand lesen und ändern darf. Dort lässt sich nicht prüfen, ob ein Benutzername schon vergeben ist, Moderatoren haben noch keine eigenen Rechte, und weitere Administratoren ernennt man in Base44. Zugangsdaten gehören nur auf den Server, nie in das Programm oder in dieses Repository.
 
-Grenzen: Gekauft werden kann noch nichts. Beide Stellwerke liegen im Programm. Ein Stellwerk, das Geld kostet, darf später nicht mitgeliefert werden, sondern muss nach der Prüfung des Kontos vom Dienst geladen werden. Mit der echten App bei Base44 sind Erreichbarkeit, abgelehnte Anmeldung und der Schreibschutz ohne Konto geprüft, Registrierung, Codes, Google und Verwaltung bisher nur gegen Nachbauten.
+### Kaufen und Schlüssel (nur mit Base44)
+
+- **Kaufen:** „Kaufen“ legt eine Bestellung mit Nummer an und öffnet PayPal im Browser. Der Administrator schaltet nach dem Zahlungseingang frei. Der Verkauf ist zu, bis er in der Verwaltung mit der Händler-ID geöffnet wird.
+- **Schlüssel:** Die Verwaltung erzeugt sie, jeder gilt einmal und bindet das Stellwerk an das Konto. Geprüft werden sie vom Programm des Administrators (`server/base44-verkauf.ts`), weil die kostenlose Version von Base44 keinen eigenen Code ausführt. Kein Spieler darf sich selbst freischalten.
+- **Dateien:** Ein Stellwerk mit `geladen: true` in `server/katalog.ts` kommt nicht ins Programmpaket. Die Verwaltung lädt seine Datei hoch, jedes berechtigte Konto bekommt eine eigene Kopie. Auf dem Rechner liegt sie nur verschlüsselt.
+- **Schutz prüfen:** `server/base44-schutz.ts` versucht mit einem normalen Konto alles, was nur der Administrator darf.
+
+Grenzen: Zurzeit liegen beide Stellwerke im Programm. Wer ein Stellwerk kosten lassen will, setzt `geladen`. Wer berechtigt ist und sich auskennt, kann den Inhalt aus dem laufenden Programm kopieren. Mehrere Leute mit einem gemeinsamen Konto werden nicht erkannt. Kaufen ist noch nicht mit dem echten PayPal geprüft. Mit der echten App bei Base44 sind Erreichbarkeit, abgelehnte Anmeldung und der Schreibschutz ohne Konto geprüft, Registrierung, Codes, Google und Verwaltung bisher nur gegen Nachbauten.
 
 ## Funk und Telefon
 

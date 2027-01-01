@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } fro
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VERSION } from '../server/katalog.ts';
+import { KATALOG, VERSION } from '../server/katalog.ts';
 const w = fileURLToPath(new URL('..', import.meta.url)), ziel = resolve(w, 'paket/Stellwerk'), exe = process.platform === 'win32' ? '.exe' : '';
 rmSync(ziel, { recursive: true, force: true }); mkdirSync(resolve(ziel, 'server'), { recursive: true });
 execFileSync(process.execPath, [resolve(w, 'node_modules/rolldown/bin/cli.mjs'), 'server/server.ts', '-p', 'node', '-f', 'esm', '-o', resolve(ziel, 'server/server.mjs')], { cwd: w, stdio: 'inherit' });
@@ -13,6 +13,8 @@ for (const m of readdirSync(resolve(w, 'node_modules')).filter(x => x.startsWith
 cpSync(resolve(w, `huelle/target/release/stellwerk${exe}`), resolve(ziel, `stellwerk${exe}`));
 cpSync(process.execPath, resolve(ziel, `node${exe}`));
 for (const o of ['stellwerke', 'profile']) cpSync(resolve(w, o), resolve(ziel, o), { recursive: true });
+// Was Geld kostet, liegt nicht im Programm, sondern kommt nach der Prüfung des Kontos vom Dienst.
+for (const s of KATALOG) if (s.geladen) rmSync(resolve(ziel, 'stellwerke', s.id + '.json'), { force: true });
 // Zugang zu den zentralen Konten. Enthält kein Geheimnis. Ohne diese Datei läuft das Programm im Testbetrieb.
 const zentral = existsSync(resolve(w, 'dienst.json')); if (zentral) cpSync(resolve(w, 'dienst.json'), resolve(ziel, 'dienst.json'));
 const lizenz = [resolve(dirname(process.execPath), 'LICENSE'), resolve(dirname(process.execPath), '../LICENSE')].find(existsSync);

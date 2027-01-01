@@ -1,12 +1,13 @@
 // Anmeldung, Hauptmenü und Verwaltung. Alle Rechte prüft der Server, hier wird nur angezeigt.
 import type { Konto, Rolle } from '../server/konten.ts';
-import type { Ich as Spielerstand, Stand } from '../server/quelle.ts';
+import type { Anfrage, Ich as Spielerstand, Stand } from '../server/quelle.ts';
 import { BEDINGUNGEN, datenschutz } from './recht.ts';
 
 export type Antwort = { ok: boolean; text: string; feld?: string; vorgang?: string; sitzung?: string; neu?: boolean; url?: string; name?: string; perLink?: boolean; daten?: object; testmail?: { an: string; betreff: string; text: string } } & Partial<Ich>;
 export interface Ich extends Spielerstand { server: { seit: number; version: string; spieler: number } }
 export type Nutzerzeile = Konto & { besitz: string[]; loeschen?: boolean };
-export type Frage = (typ: string, wert?: object) => Promise<Antwort & { nutzer?: Nutzerzeile[]; anzahl?: number }>;
+interface Verkaufsbild { paypal: string; offen: boolean; bestellungen: (Anfrage & { nutzer: string })[]; schluessel: { id: string; code: string; stellwerk: string; notiz: string; nutzer: string }[]; dateien: string[] }
+export type Frage = (typ: string, wert?: object) => Promise<Antwort & { nutzer?: Nutzerzeile[]; anzahl?: number; verkauf?: Verkaufsbild | Spielerstand['verkauf']; codes?: string[]; pruefung?: { text: string; ok: boolean }[]; sicher?: boolean }>;
 
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...kinder: (Node | string)[]): HTMLElementTagNameMap[K] => { const e = document.createElement(t); Object.assign(e, o); e.append(...kinder); return e; };
 const p = (textContent: string, className = '') => el('p', { textContent, className });
@@ -54,17 +55,17 @@ function strecke() {
 /** Anmeldung, Registrierung, Code und neues Passwort. */
 export function zugang(ort: HTMLElement, frage: Frage, stand: Stand, hinweis: string, fertig: (r: Antwort) => void): (r: Antwort) => void {
   const test = stand.art === 'test';
-  const karte = el('section', { className: 'karte' }); let bleiben = false;
+  const karte = el('section', { className: 'karte' }); let bleiben = true;
   ort.replaceChildren(el('main', { className: 'k zugang' }, el('div', { className: 'vorn' }, el('h1', { textContent: 'Stellbezirk' }), p('Simulation elektronischer Stellwerke'), strecke(), p('Trainings- und Unterhaltungssoftware. Keine Verbindung zur Deutschen Bahn oder zu Stellwerksherstellern.', 'klein')), karte));
   const link = (textContent: string, onclick: () => void) => el('button', { type: 'button', className: 'link', textContent, onclick });
-  const haken = (text: string, an: (b: boolean) => void, ...mehr: Node[]) => { const i = el('input', { type: 'checkbox', onchange: () => an(i.checked) }); return el('div', { className: 'haken' }, el('label', {}, i, el('span', { textContent: text })), ...mehr); };
+  const haken = (text: string, an: (b: boolean) => void, checked: boolean, ...mehr: Node[]) => { const i = el('input', { type: 'checkbox', checked, onchange: () => an(i.checked) }); return el('div', { className: 'haken' }, el('label', {}, i, el('span', { textContent: text })), ...mehr); };
   const zeige = (titel: string, ...x: (Node | string)[]) => { karte.replaceChildren(el('h2', { textContent: titel }), ...x); karte.querySelector('input')?.focus(); };
   const post = (r: Antwort) => r.testmail ? [el('aside', { className: 'testmail' }, el('strong', { textContent: 'Testbetrieb: Diese E-Mail wurde nicht verschickt' }), p(`An: ${r.testmail.an}\nBetreff: ${r.testmail.betreff}`), p(r.testmail.text))] : [];
 
   function anmelden(text = '', gut = true) {
-    bleiben = false; const { f, meldung } = formular([{ name: 'mail', text: 'E-Mail-Adresse', art: 'email', auto: 'username' }, { name: 'passwort', text: 'Passwort', art: 'password', auto: 'current-password', laenge: 128 }], 'Anmelden', async w => {
+    bleiben = true; const { f, meldung } = formular([{ name: 'mail', text: 'E-Mail-Adresse', art: 'email', auto: 'username' }, { name: 'passwort', text: 'Passwort', art: 'password', auto: 'current-password', laenge: 128 }], 'Anmelden', async w => {
       const r = await frage('anmelden', { ...w, bleiben }); if (r.sitzung) { fertig(r); return null; } if (r.neu) { benutzername(r); return null; } if (r.ok && r.vorgang) { code(r, w.mail!); return null; } return r;
-    }, [haken('Angemeldet bleiben', b => { bleiben = b; })]);
+    }, [haken('Angemeldet bleiben', b => { bleiben = b; }, true, el('small', { textContent: 'Nur auf fremden Rechnern abwählen' }))]);
     meldung.textContent = text; meldung.className = 'meldung' + (gut ? ' gut' : '');
     zeige('Anmelden', f, el('div', { className: 'links' }, link('Konto erstellen', registrieren), link('Passwort vergessen', vergessen)), ...anbieter(), ...(test ? [p('Testbetrieb: Konten gelten nur auf diesem Rechner, E-Mails werden noch nicht verschickt.', 'klein')] : []));
   }
@@ -80,7 +81,7 @@ export function zugang(ort: HTMLElement, frage: Frage, stand: Stand, hinweis: st
     eingaben.get('name')!.value = r.name ?? '';
     zeige('Benutzernamen wählen', p('So sehen dich andere Spieler.'), f, el('div', { className: 'links' }, link('Zurück', () => anmelden())));
   }
-  const zustimmung = (an: (b: boolean) => void) => haken('Ich bin mindestens 16 Jahre alt oder habe die Zustimmung meiner Eltern und stimme den Nutzungsbedingungen zu.', an, link('Nutzungsbedingungen', () => void dialog('Nutzungsbedingungen', ...BEDINGUNGEN.map(x => p(x)))), link('Datenschutz', () => void dialog('Datenschutz', ...datenschutz(stand.art).map(x => p(x)))));
+  const zustimmung = (an: (b: boolean) => void) => haken('Ich bin mindestens 16 Jahre alt oder habe die Zustimmung meiner Eltern und stimme den Nutzungsbedingungen zu.', an, false, link('Nutzungsbedingungen', () => void dialog('Nutzungsbedingungen', ...BEDINGUNGEN.map(x => p(x)))), link('Datenschutz', () => void dialog('Datenschutz', ...datenschutz(stand.art).map(x => p(x)))));
   const weiter = (r: Antwort) => { if (r.sitzung) fertig(r); else if (r.neu) benutzername(r); else anmelden(r.text, r.ok); };
   function registrieren() {
     let zu = false; const { f } = formular([{ name: 'name', text: 'Benutzername', auto: 'nickname', laenge: 20 }, { name: 'mail', text: 'E-Mail-Adresse', art: 'email', auto: 'username' }, { name: 'passwort', text: 'Passwort', art: 'password', auto: 'new-password', hinweis: 'Mindestens 10 Zeichen', laenge: 128 }, { name: 'wiederholung', text: 'Passwort wiederholen', art: 'password', auto: 'new-password', laenge: 128 }], 'Konto erstellen', async w => {
@@ -134,7 +135,23 @@ export function hauptmenue(ort: HTMLElement, frage: Frage, stand: Stand, anfang:
     },
     'Multiplayer': () => spaeter('Mit anderen zu spielen ist noch nicht möglich. Laufende Sitzungen gibt es daher nicht.'),
     'Stellwerksauswahl': () => [alle()],
-    'Stellwerks-Shop': () => [el('ul', { className: 'liste' }, ...ich.stellwerke.map(s => el('li', {}, el('div', {}, el('b', { textContent: s.name }), el('span', { textContent: s.art }), p(s.text)), el('span', { className: 'preis', textContent: s.frei ? 'Kostenlos' : s.meins ? 'Gehört dir' : preis(s.id) })))), p('Bezahlen ist noch nicht möglich. Was du freigeschaltet hast, bleibt mit deinem Konto verbunden und ist auf jedem Rechner da.', 'klein')],
+    'Stellwerks-Shop': () => {
+      const v = ich.verkauf, meldung = el('p', { className: 'meldung', role: 'alert' }), melde = (r: Antwort) => { const m = inhalt.querySelector('.meldung'); if (m) { m.textContent = r.text; m.className = 'meldung' + (r.ok ? ' gut' : ''); } };
+      const bestelle = async (id: string, zustimmung: boolean) => { const r = await frage('kaufen', { stellwerk: id, zustimmung }); await oeffne('Stellwerks-Shop'); melde(r); };
+      const kaufe = (s: Ich['stellwerke'][number]) => {
+        const ja = el('input', { type: 'checkbox' }), hinweis = el('p', { className: 'meldung', role: 'alert' }), d = dialog(`${s.name} kaufen`, werte(['Stellwerk', s.name], ['Preis', `${euro(s.cent)} (Endpreis, einmalig)`], ['Bezahlung', 'PayPal, im Browser']), p('Nach dem Zahlungseingang wird das Stellwerk für dein Konto freigeschaltet. Das geschieht von Hand und kann etwas dauern.'),
+          el('label', { className: 'besitz' }, ja, el('span', { textContent: 'Das Stellwerk soll sofort freigeschaltet werden. Ich weiß, dass damit mein Widerrufsrecht erlischt.' })), hinweis, el('button', { className: 'haupt', textContent: 'Zahlungspflichtig bestellen', onclick: () => { if (!ja.checked) { hinweis.textContent = 'Bitte bestätige den Hinweis zum Widerruf.'; return; } d.close(); void bestelle(s.id, true); } }));
+        d.lastElementChild!.textContent = 'Abbrechen'; d.lastElementChild!.className = '';
+      };
+      const rechts = (s: Ich['stellwerke'][number]): Node[] => {
+        const text = el('span', { className: 'preis', textContent: s.frei ? 'Kostenlos' : s.meins ? 'Gehört dir' : preis(s.id) }); if (s.frei || s.meins || !v?.offen || !s.cent) return [text];
+        return [text, v.anfragen.some(a => a.art === 'kauf' && a.stellwerk === s.id && a.zustand === 'offen') ? el('button', { textContent: 'Bei PayPal bezahlen', onclick: () => void bestelle(s.id, false) }) : el('button', { textContent: 'Kaufen', ariaLabel: `${s.name} kaufen`, onclick: () => kaufe(s) })];
+      };
+      const ZUSTAND = { offen: 'Wird geprüft', erledigt: 'Freigeschaltet', abgelehnt: 'Abgelehnt' }, teile: Node[] = [meldung, el('ul', { className: 'liste' }, ...ich.stellwerke.map(s => el('li', {}, el('div', {}, el('b', { textContent: s.name }), el('span', { textContent: s.art }), p(s.text)), el('div', { className: 'kauf' }, ...rechts(s)))))];
+      if (v) teile.push(block('Schlüssel einlösen', p('Ein Schlüssel gilt genau einmal. Das Stellwerk gehört danach fest zu deinem Konto.'), formular([{ name: 'code', text: 'Schlüssel', hinweis: '20 Zeichen, zum Beispiel aus einer E-Mail', laenge: 40 }], 'Einlösen', async w => { const r = await frage('einloesen', w); if (!r.ok) return r; await oeffne('Stellwerks-Shop'); melde(r); return null; }).f));
+      if (v?.anfragen.length) teile.push(block('Deine Bestellungen und Schlüssel', el('ul', { className: 'liste' }, ...v.anfragen.map(a => el('li', {}, el('div', {}, el('b', { textContent: a.art === 'kauf' ? `Bestellung ${a.nummer}` : 'Schlüssel' }), el('span', { textContent: [a.stellwerk ? name(a.stellwerk) : '', a.art === 'kauf' ? euro(a.cent) : '', tag(a.seit)].filter(Boolean).join(', ') }), ...(a.grund ? [p(a.grund)] : [])), el('span', { className: 'preis', textContent: a.art === 'kauf' && a.zustand === 'offen' ? 'Wartet auf Zahlung' : ZUSTAND[a.zustand] }))))));
+      return [...teile, p(`${v?.offen ? '' : 'Bezahlen ist noch nicht möglich. '}Was du freigeschaltet hast, bleibt mit deinem Konto verbunden und ist auf jedem Rechner da.`, 'klein')];
+    },
     'Meine Stellwerke': () => [el('ul', { className: 'liste' }, ...ich.stellwerke.filter(s => s.meins).map(s => { const n = ich.nutzung.find(x => x.stellwerk === s.id); return reihe(s.id, s.name, `${s.frei ? 'Kostenlos' : 'Gehört dir'}${n ? `, ${dauer(n.sekunden)} gespielt, ${n.zuege} Züge` : ''}`, ''); }))],
     'Profil': () => { const s = summe(), k = ich.konto; return [el('div', { className: 'person' }, el('span', { className: 'kuerzel', textContent: k.name.slice(0, 2).toUpperCase() }), el('div', {}, el('b', { textContent: k.name }), el('span', { textContent: rolle(k) }))), werte(['E-Mail-Adresse', k.mail || 'keine'], ['Registriert am', tag(k.seit)], ['Spielzeit', dauer(s.zeit)], ['Zugfahrten', String(s.zuege)], ['Bediente Stellwerke', ich.nutzung.map(n => name(n.stellwerk)).join(', ') || 'noch keine'])]; },
     'Einstellungen': () => {
@@ -158,7 +175,22 @@ export function hauptmenue(ort: HTMLElement, frage: Frage, stand: Stand, anfang:
       const feld = el('input', { type: 'search', value: suche, placeholder: admin ? 'Name oder E-Mail-Adresse' : 'Name', ariaLabel: 'Spieler suchen' }), sucher = el('form', { className: 'suche', onsubmit: (e: Event) => { e.preventDefault(); suche = feld.value.trim(); void oeffne('Verwaltung'); } }, feld, el('button', { textContent: 'Suchen' }));
       const heute = r.nutzer.filter(n => new Date(n.seit).toDateString() === new Date().toDateString()).length;
       const preise = ich.stellwerke.map(s => { const frei = el('input', { type: 'checkbox', checked: s.frei }), betrag = el('input', { type: 'text', inputMode: 'decimal', value: (s.cent / 100).toFixed(2).replace('.', ','), ariaLabel: `Preis von ${s.name} in Euro` }); return el('li', {}, el('div', {}, el('b', { textContent: s.name })), el('label', { className: 'besitz' }, frei, el('span', { textContent: 'Kostenlos' })), el('label', { className: 'betrag' }, betrag, el('span', { textContent: '€' })), el('button', { textContent: 'Speichern', ariaLabel: `${s.name} speichern`, onclick: () => void tu('angebot', { stellwerk: s.id, frei: frei.checked, cent: Math.round(Number(betrag.value.trim().replace(',', '.')) * 100) }) })); });
-      return [meldung, block('Registrierte Spieler', p(`${r.anzahl ?? r.nutzer.length} Konten, davon ${heute} heute neu. Die neuesten stehen oben.`), sucher, el('div', { className: 'rollen' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Benutzername', ...(admin ? ['E-Mail-Adresse'] : []), 'Rolle', 'Registriert', ...(admin && kostet.length ? ['Freigeschaltet'] : []), 'Zustand', ''].map(x => el('th', { textContent: x })))), el('tbody', {}, ...zeilen)))), ...(admin ? [block('Stellwerke und Preise', el('ul', { className: 'liste preise' }, ...preise))] : [])];
+      const verkauf: Node[] = []; if (admin && stand.art === 'base44') {
+        const vr = await frage('verkauf'), v = vr.verkauf as Verkaufsbild | undefined, wer = (id: string) => { const n = r.nutzer!.find(x => x.id === id); return n ? n.name || n.mail : 'Anderes Konto'; }, knopf = (textContent: string, onclick: () => void, ariaLabel = textContent) => el('button', { textContent, ariaLabel, onclick });
+        if (v) {
+          const offen = v.bestellungen.filter(b => b.zustand === 'offen'), soll = (b: Anfrage) => ich.stellwerke.find(s => s.id === b.stellwerk)?.cent ?? 0;
+          verkauf.push(block('Bestellungen', p('Schalte erst frei, wenn der Betrag mit dieser Bestellnummer bei PayPal eingegangen ist.'), offen.length ? el('ul', { className: 'liste' }, ...offen.map(b => el('li', {}, el('div', {}, el('b', { textContent: `${b.nummer}, ${euro(b.cent)}` }), el('span', { textContent: `${wer(b.nutzer)}, ${name(b.stellwerk)}, ${tag(b.seit)}` }), ...(b.cent !== soll(b) ? [p(`Achtung: Dein Preis ist ${euro(soll(b))}.`, 'zu')] : [])), el('div', { className: 'kauf' }, knopf('Bezahlt, freischalten', () => void tu('bestellung', { id: b.id, bezahlt: true }), `${b.nummer} bezahlt, freischalten`), knopf('Ablehnen', () => void tu('bestellung', { id: b.id, bezahlt: false }), `${b.nummer} ablehnen`))))) : p('Keine offenen Bestellungen.')));
+          const wahl = el('select', { ariaLabel: 'Stellwerk für den Schlüssel' }, ...ich.stellwerke.map(s => el('option', { value: s.id, textContent: s.name }))), anzahl = el('input', { type: 'text', inputMode: 'numeric', value: '1', ariaLabel: 'Anzahl Schlüssel' }), notiz = el('input', { type: 'text', placeholder: 'Notiz, zum Beispiel für wen', ariaLabel: 'Notiz', maxLength: 100 });
+          verkauf.push(block('Schlüssel', p('Jeder Schlüssel gilt einmal und bindet das Stellwerk an das Konto, das ihn einlöst. Geprüft wird er, solange dein Programm läuft und du angemeldet bist.'), el('div', { className: 'zeile' }, wahl, el('label', { className: 'betrag' }, anzahl, el('span', { textContent: 'Stück' })), notiz, knopf('Erzeugen', () => void tu('schluesselErzeugen', { stellwerk: wahl.value, anzahl: Number(anzahl.value), notiz: notiz.value }))),
+            ...(v.schluessel.length ? [el('ul', { className: 'liste schluessel' }, ...v.schluessel.map(s => el('li', {}, el('div', {}, el('b', { textContent: s.code }), el('span', { textContent: [name(s.stellwerk), s.notiz, s.nutzer ? `eingelöst von ${wer(s.nutzer)}` : 'noch frei'].filter(Boolean).join(', ') })), ...(s.nutzer ? [] : [knopf('Löschen', () => void tu('schluesselLoeschen', { id: s.id }), `Schlüssel ${s.code} löschen`)]))))] : [])));
+          const an = el('input', { type: 'text', value: v.paypal, placeholder: '13 Zeichen', ariaLabel: 'Händler-ID bei PayPal', maxLength: 20 }), auf = el('input', { type: 'checkbox', checked: v.offen });
+          verkauf.push(block('Verkauf über PayPal', p('Trage deine Händler-ID ein. Sie ist kein Geheimnis. Passwörter oder geheime Schlüssel von PayPal gehören nicht hierher.'), el('div', { className: 'zeile' }, an, el('label', { className: 'besitz' }, auf, el('span', { textContent: 'Verkauf geöffnet' })), knopf('Speichern', () => void tu('kasse', { paypal: an.value, offen: auf.checked }), 'Verkauf speichern'))));
+          const extern = ich.stellwerke.filter(s => s.geladen); if (extern.length) verkauf.push(block('Stellwerksdateien', p('Diese Stellwerke liegen nicht im Programm. Nur berechtigte Konten können sie laden.'), el('ul', { className: 'liste' }, ...extern.map(s => { const datei = el('input', { type: 'file', accept: '.json', ariaLabel: `Datei für ${s.name}`, onchange: async () => { const f = datei.files?.[0]; if (f) void tu('hochladen', { stellwerk: s.id, inhalt: JSON.stringify(JSON.parse(await f.text().catch(() => 'null'))) }); } }); return el('li', {}, el('div', {}, el('b', { textContent: s.name }), el('span', { textContent: v.dateien.includes(s.id) ? 'Hochgeladen' : 'Noch nicht hochgeladen' })), datei); }))));
+        } else verkauf.push(block('Verkauf', p(vr.text)));
+        const ergebnis = el('div', { role: 'status' });
+        verkauf.push(block('Schutz prüfen', p('Das Programm versucht mit einem normalen Spielerkonto alles, was nur du darfst. Lege dafür ein zweites Konto mit E-Mail und Passwort an. Das Passwort wird nicht gespeichert.'), formular([{ name: 'mail', text: 'E-Mail-Adresse des zweiten Kontos', art: 'email' }, { name: 'passwort', text: 'Passwort des zweiten Kontos', art: 'password', laenge: 128 }], 'Schutz prüfen', async w => { ergebnis.replaceChildren(); const a = await frage('schutz', w); if (!a.ok) return a; ergebnis.replaceChildren(p(a.text, 'meldung' + (a.sicher ? ' gut' : '')), el('ul', { className: 'liste' }, ...(a.pruefung ?? []).map(x => el('li', {}, el('span', { textContent: x.text }), el('b', { textContent: x.ok ? 'Abgewiesen' : 'Möglich!', className: x.ok ? 'gut' : 'zu' }))))); return null; }).f, ergebnis));
+      }
+      return [meldung, block('Registrierte Spieler', p(`${r.anzahl ?? r.nutzer.length} Konten, davon ${heute} heute neu. Die neuesten stehen oben.`), sucher, el('div', { className: 'rollen' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Benutzername', ...(admin ? ['E-Mail-Adresse'] : []), 'Rolle', 'Registriert', ...(admin && kostet.length ? ['Freigeschaltet'] : []), 'Zustand', ''].map(x => el('th', { textContent: x })))), el('tbody', {}, ...zeilen)))), ...(admin ? [block('Stellwerke und Preise', el('ul', { className: 'liste preise' }, ...preise))] : []), ...verkauf];
     },
   };
   let offen = '', suche = '';

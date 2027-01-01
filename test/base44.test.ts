@@ -62,3 +62,9 @@ test('Base44: Anmeldung über Google führt über diesen Rechner zurück', async
   const { k, b } = await bau(t); assert.deepEqual(k.stand.anbieter, ['Google']); const u = new URL((await k.anbieterBeginn('Google', 'z', 5000)).url!); assert.equal(u.searchParams.get('app_id'), 'app1'); assert.equal(u.searchParams.get('from_url'), 'http://127.0.0.1:5000/angemeldet?zustand=z'); assert.equal((await k.anbieterBeginn('Apple', 'x', 5000)).ok, false);
   const x = b.anlegen('g@beispiel.test'), r = await k.mitToken('token-' + x.id, true); assert.ok(r.neu); assert.ok((await k.frage('benutzername', { vorgang: r.vorgang, name: 'Gerd', zustimmung: true, bleiben: true }, '')).sitzung);
 });
+test('Base44: Eine Störung meldet niemanden ab, ein abgelaufener Zugang schon', async t => {
+  const { b, k, u, neu, rein } = await bau(t), a = await rein('Anna'); k.pause = 5; const spaeter = () => { u.t += 301_000; };
+  spaeter(); b.stoere(1); assert.notEqual(await k.pruefe(a.sitzung), null); b.stoere(1); assert.ok(!(await k.frage('ich', {}, a.sitzung)).abgemeldet);
+  const n = neu(); n.pause = 5; b.stoere(1); assert.equal((await n.frage('sitzung', { sitzung: a.sitzung }, '')).sitzung, a.sitzung, 'nach einem Neustart'); b.schalte(false); assert.ok((await neu().frage('sitzung', { sitzung: a.sitzung }, '')).ok); b.schalte(true);
+  b.daten.Spieler!.length = 0; spaeter(); assert.equal(await k.pruefe(a.sitzung), undefined); b.beende(a.sitzung); spaeter(); assert.equal(await k.pruefe(a.sitzung), null); assert.equal((await k.frage('sitzung', { sitzung: a.sitzung }, '')).text, '', 'ohne Text vergisst das Fenster die Anmeldung');
+});

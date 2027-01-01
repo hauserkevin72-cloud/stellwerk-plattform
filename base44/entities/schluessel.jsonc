@@ -1,0 +1,17 @@
+{
+  "name": "Schluessel",
+  "type": "object",
+  "properties": {
+    "code": { "type": "string" },
+    "stellwerk": { "type": "string" },
+    "notiz": { "type": "string" },
+    "nutzer_id": { "type": "string", "description": "id des Nutzers, der den Schlüssel eingelöst hat" }
+  },
+  "required": ["code", "stellwerk"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

@@ -1,13 +1,14 @@
 // Zentrale Konten bei Base44. Das Programm spricht die Schnittstelle direkt an, mit dem Zugang des angemeldeten Spielers.
 // Im Programm liegt kein Geheimnis: Was jemand lesen und ändern darf, entscheiden allein die Regeln in base44/entities.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { mailForm, pruefeAngaben, pruefeName, pruefePasswort, pruefePreis, streu, type Konto, type Rolle } from './konten.ts';
+import { Verkauf, type Satz } from './base44-verkauf.ts';
+import { schutz } from './base44-schutz.ts';
 import { angabenAus, katalog, kennt, nein, txt, type Antwort, type Ich, type Nutzung, type Quelle, type Stand, type W } from './quelle.ts';
 
 export interface Base44Zugang { app: string; /** Adresse der App, zum Beispiel https://stellbezirk.base44.app */ adresse: string; anbieter: string[]; schnittstelle?: string }
-interface Satz { id: string; created_date: string; created_by_id: string }
 interface Nutzer extends Satz { email: string; role: string; disabled?: boolean | null }
 interface Spieler extends Satz { name: string; rolle?: Rolle; gesperrt?: boolean; loeschen?: boolean }
 interface Besitz extends Satz { nutzer_id: string; stellwerk: string }
@@ -24,33 +25,36 @@ const zeit = (s: string | undefined) => Date.parse(s && !/(Z|[+-]\d\d:?\d\d)$/.t
 const sicher = (u: string) => { const x = new URL(u); if (x.protocol !== 'https:' && x.hostname !== '127.0.0.1') throw new Error('Der Anmeldeserver braucht https'); return u.replace(/\/$/, ''); };
 
 export class Base44 implements Quelle {
-  stand: Stand; private z: Base44Zugang; private api: string; private merkDatei: string; private offenDatei: string; private jetzt: () => number;
+  /** Wartezeit vor der zweiten Nachfrage. */ pause = 1500; stand: Stand; private verkauf: Verkauf; private z: Base44Zugang; private api: string; private merkDatei: string; private offenDatei: string; private jetzt: () => number;
   private vorgaenge = new Map<string, { mail: string; name: string; token?: string; bis: number }>(); private geprueft = new Map<string, number>(); private token = new Map<string, string>();
   private merk: Record<string, { ich: Ich; bis: number; bleiben: boolean }>; private offen: Record<string, Record<string, { sekunden: number; zuege: number }>>; private gebucht = 0; private laeuft: Promise<void> | null = null;
   constructor(z: Base44Zugang, ordner: string, jetzt = Date.now) {
     if (!/^[\w-]+$/.test(z.app)) throw new Error('Kennung der Base44-App fehlt'); this.z = { ...z, adresse: sicher(z.adresse) }; this.api = sicher(z.schnittstelle ?? 'https://base44.app'); this.jetzt = jetzt;
     this.stand = { art: 'base44', anbieter: z.anbieter.filter(a => WEGE[a]) }; this.merkDatei = resolve(ordner, 'anmeldung.json'); this.offenDatei = resolve(ordner, 'nutzung-offen.json');
-    const lies = (f: string) => { try { return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}; } catch { return {}; } }; this.merk = Object.fromEntries(Object.entries(lies(this.merkDatei) as Base44['merk']).filter(([, m]) => m.bleiben)); this.offen = lies(this.offenDatei);
+    this.verkauf = new Verkauf(this, ordner); const lies = (f: string) => { try { return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}; } catch { return {}; } }; this.merk = Object.fromEntries(Object.entries(lies(this.merkDatei) as Base44['merk']).filter(([, m]) => m.bleiben)); this.offen = lies(this.offenDatei);
   }
 
   private async ruf<T>(art: string, pfad: string, token = '', inhalt?: object): Promise<T> {
     let r: Response; try { r = await fetch(`${this.api}/api${pfad}`, { method: art, headers: { accept: 'application/json', 'content-type': 'application/json', 'x-app-id': this.z.app, ...(token ? { authorization: `Bearer ${token}` } : {}) }, ...(inhalt ? { body: JSON.stringify(inhalt) } : {}), signal: AbortSignal.timeout(15_000) }); } catch { throw new Fehler(0, NETZ); }
     const d = await r.json().catch(() => null); if (!r.ok) throw new Fehler(r.status, String(d?.message ?? d?.detail ?? d?.error ?? r.status)); return d as T;
   }
-  private liste<T>(was: string, token: string, filter?: object, sort = 'created_date', limit = 1000) { return this.ruf<T[]>('GET', `/apps/${this.z.app}/entities/${was}?${new URLSearchParams({ ...(filter ? { q: JSON.stringify(filter) } : {}), sort, limit: String(limit) })}`, token); }
-  private satz(art: 'POST' | 'PUT' | 'DELETE', was: string, token: string, id: string, inhalt?: object) { return this.ruf<Satz>(art, `/apps/${this.z.app}/entities/${was}${id ? '/' + encodeURIComponent(id) : ''}`, token, inhalt); }
+  liste<T>(was: string, token: string, filter?: object, sort = 'created_date', limit = 1000) { return this.ruf<T[]>('GET', `/apps/${this.z.app}/entities/${was}?${new URLSearchParams({ ...(filter ? { q: JSON.stringify(filter) } : {}), sort, limit: String(limit) })}`, token); }
+  satz(art: 'POST' | 'PUT' | 'DELETE', was: string, token: string, id: string, inhalt?: object) { return this.ruf<Satz>(art, `/apps/${this.z.app}/entities/${was}${id ? '/' + encodeURIComponent(id) : ''}`, token, inhalt); }
   private anmeldung<T>(was: string, inhalt: object, token = '') { return this.ruf<T>('POST', `/apps/${this.z.app}/auth/${was}`, token, inhalt); }
 
   private konto(u: Nutzer, s: Spieler | undefined): Konto { const admin = u.role === 'admin'; return { id: u.id, name: s?.name ?? '', mail: u.email, rolle: admin ? 'administrator' : s?.rolle && s.rolle !== 'administrator' ? s.rolle : 'benutzer', haupt: false, gesperrt: !admin && (!!s?.gesperrt || !!u.disabled), seit: zeit(u.created_date), passwort: true, anbieter: [] }; }
-  private schreibe() { writeFileSync(this.merkDatei, JSON.stringify(this.merk), { mode: 0o600 }); }
+  /** Erst daneben schreiben: Ein Abbruch mitten im Schreiben darf niemanden abmelden. */
+  private schreibe() { writeFileSync(this.merkDatei + '.neu', JSON.stringify(this.merk), { mode: 0o600 }); renameSync(this.merkDatei + '.neu', this.merkDatei); }
+  /** Erst wenn Base44 den Zugang zweimal abweist, ist er abgelaufen. Eine einzelne Störung meldet niemanden ab. */
+  private async abgelaufen(token: string) { for (let i = 0; i < 2; i++) { if (i) await new Promise(g => setTimeout(g, this.pause)); try { await this.ruf('GET', `/apps/${this.z.app}/entities/User/me`, token); return false; } catch (e) { if ((e as Fehler).status !== 401) return false; } } return true; }
   private vergiss(sitzung: string) { delete this.merk[streu(sitzung)]; this.geprueft.delete(sitzung); this.schreibe(); }
 
   private async hole(token: string, bleiben?: boolean): Promise<Ich | 'neu' | 'gesperrt'> {
     const u = await this.ruf<Nutzer>('GET', `/apps/${this.z.app}/entities/User/me`, token);
-    const [spieler, angebote, besitz, genutzt] = await Promise.all([this.liste<Spieler>('Spieler', token, { created_by_id: u.id }, 'created_date', 1), this.liste<Angebotssatz>('Angebot', token), this.liste<Besitz>('Besitz', token, { nutzer_id: u.id }), this.liste<Nutzungssatz>('Nutzung', token, { created_by_id: u.id })]);
+    const [spieler, angebote, besitz, genutzt, verkauf] = await Promise.all([this.liste<Spieler>('Spieler', token, { created_by_id: u.id }, 'created_date', 1), this.liste<Angebotssatz>('Angebot', token), this.liste<Besitz>('Besitz', token, { nutzer_id: u.id }), this.liste<Nutzungssatz>('Nutzung', token, { created_by_id: u.id }), this.verkauf.stand(token, u.id)]);
     const k = this.konto(u, spieler[0]); if (k.gesperrt) return 'gesperrt'; if (!spieler[0]) return 'neu';
     const nutzung = new Map<string, Nutzung>(); for (const n of genutzt) { const d = nutzung.get(n.stellwerk); nutzung.set(n.stellwerk, { stellwerk: n.stellwerk, sekunden: n.sekunden + (d?.sekunden ?? 0), zuege: n.zuege + (d?.zuege ?? 0), zuletzt: Math.max(zeit(n.updated_date), d?.zuletzt ?? 0) }); }
-    const ich: Ich = { konto: k, nutzung: [...nutzung.values()].sort((a, b) => b.zuletzt - a.zuletzt), stellwerke: katalog(k.rolle, id => { const a = angebote.find(x => x.stellwerk === id); return { stellwerk: id, frei: a?.frei ?? true, cent: a?.cent ?? 0 }; }, besitz.map(b => b.stellwerk)) };
+    const ich: Ich = { konto: k, nutzung: [...nutzung.values()].sort((a, b) => b.zuletzt - a.zuletzt), stellwerke: katalog(k.rolle, id => { const a = angebote.find(x => x.stellwerk === id); return { stellwerk: id, frei: a?.frei ?? true, cent: a?.cent ?? 0 }; }, besitz.map(b => b.stellwerk)), ...(verkauf ? { verkauf } : {}) };
     const t = this.jetzt(); for (const [x, m] of Object.entries(this.merk)) if (m.bis < t) delete this.merk[x]; this.merk[streu(token)] = { ich, bis: t + OHNE_NETZ, bleiben: bleiben ?? this.merk[streu(token)]?.bleiben ?? false }; this.geprueft.set(token, t); this.token.set(String(k.id), token); this.schreibe(); return ich;
   }
   private neuerVorgang(mail: string, name: string, token?: string) { const v = randomBytes(24).toString('base64url'), t = this.jetzt(); for (const [x, y] of this.vorgaenge) if (y.bis < t) this.vorgaenge.delete(x); this.vorgaenge.set(v, { mail, name, token, bis: t + 30 * MIN }); return v; }
@@ -67,8 +71,9 @@ export class Base44 implements Quelle {
   async anbieterAbschluss(rueck: URLSearchParams, _: string, w: W): Promise<Antwort> { const token = rueck.get('access_token'); if (!token) return nein('Die Anmeldung wurde abgebrochen.'); try { return await this.mitToken(token, w.bleiben === true); } catch (e) { return nein((e as Fehler).status ? 'Das hat nicht geklappt. Bitte versuche es noch einmal.' : NETZ); } }
 
   async pruefe(sitzung: string): Promise<Ich | null | undefined> {
-    const t = this.jetzt(); if (t - (this.geprueft.get(sitzung) ?? 0) < 5 * MIN) return undefined; this.geprueft.set(sitzung, t);
-    try { const i = await this.hole(sitzung); if (typeof i === 'object') return i; this.vergiss(sitzung); return null; } catch (e) { if ((e as Fehler).status === 401) { this.vergiss(sitzung); return null; } const m = this.merk[streu(sitzung)]; return m && m.bis < t ? null : undefined; }
+    const t = this.jetzt(); const i = this.merk[streu(sitzung)]?.ich, oft = i?.konto.rolle === 'administrator' || i?.verkauf?.anfragen.some(a => a.zustand === 'offen');
+    if (t - (this.geprueft.get(sitzung) ?? 0) < (oft ? 1 : 5) * MIN) return undefined; if (i?.konto.rolle === 'administrator') void this.verkauf.arbeite(sitzung).catch(e => console.error('Schlüssel nicht geprüft:', (e as Error).message)); this.geprueft.set(sitzung, t);
+    try { const n = await this.hole(sitzung); if (typeof n === 'object') return n; if (n === 'neu') return undefined; this.vergiss(sitzung); return null; } catch (e) { if ((e as Fehler).status === 401 && await this.abgelaufen(sitzung)) { this.vergiss(sitzung); return null; } const m = this.merk[streu(sitzung)]; return m && m.bis < t ? null : undefined; }
   }
 
   zaehle(k: Konto, sitzung: string, stellwerk: string, sekunden: number, zuege: number) {
@@ -88,12 +93,13 @@ export class Base44 implements Quelle {
       }
     })().finally(() => { this.laeuft = null; });
   }
+  datei(sitzung: string, k: Konto, stellwerk: string) { return this.verkauf.datei(sitzung, String(k.id), k.rolle === 'administrator', stellwerk); }
   async ende() { await Promise.race([this.buche(), new Promise(g => setTimeout(g, 3000))]); }
 
   async frage(typ: string, w: W, sitzung: string): Promise<Antwort> {
     try { return await this.offene(typ, w) ?? (sitzung ? await this.eigene(typ, w, sitzung) : nein('Bitte melde dich an.')); } catch (e) {
       const f = e as Fehler; if (f.status === 0) return nein(NETZ); if (f.status === 429) return nein('Zu viele Anfragen. Bitte warte einen Moment.');
-      if (f.status === 401 && sitzung) { this.vergiss(sitzung); return { ...nein('Bitte melde dich neu an.'), abgemeldet: true }; } if (f.status === 403 || f.status === 404) return nein('Dafür fehlt dir die Berechtigung.');
+      if (f.status === 401 && sitzung && await this.abgelaufen(sitzung)) { this.vergiss(sitzung); return { ...nein('Bitte melde dich neu an.'), abgemeldet: true }; } if (f.status === 403 || f.status === 404) return nein('Dafür fehlt dir die Berechtigung.');
       console.error('Base44:', typ, f.status, f.message); return nein('Das hat nicht geklappt. Bitte versuche es noch einmal.');
     }
   }
@@ -114,7 +120,7 @@ export class Base44 implements Quelle {
       case 'benutzername': { if (!gilt?.token) return abgelaufen; const name = txt(w, 'name').trim().normalize('NFKC'), n = pruefeName(name, w.zustimmung === true); if (n) return { ...n }; const r = await this.mitToken(gilt.token, bleiben, name); if (r.ok) this.vorgaenge.delete(id); return r; }
       case 'sitzung': {
         const s = txt(w, 'sitzung'); if (!s || !this.merk[streu(s)]) return nein(''); // unbekannt oder ohne „Angemeldet bleiben“
-        try { const r = await this.mitToken(s); return r.sitzung ? r : nein(r.text); } catch (e) { if ((e as Fehler).status === 401 || (e as Fehler).status === 403) { this.vergiss(s); return nein(''); } const m = this.merk[streu(s)]; return m && m.bis > this.jetzt() ? { ok: true, text: '', sitzung: s, ...m.ich, offline: true } : nein(NETZ); }
+        try { const r = await this.mitToken(s); return r.sitzung ? r : nein(r.text || 'Bitte melde dich an.'); } catch (e) { if ((e as Fehler).status === 401 && await this.abgelaufen(s)) { this.vergiss(s); return nein(''); } const m = this.merk[streu(s)]; return m && m.bis > this.jetzt() ? { ok: true, text: '', sitzung: s, ...m.ich, offline: true } : nein(NETZ); }
       }
       default: return null;
     }
@@ -122,8 +128,8 @@ export class Base44 implements Quelle {
   private async eigene(typ: string, w: W, t: string): Promise<Antwort> {
     const u = typ === 'abmelden' ? null : await this.ruf<Nutzer>('GET', `/apps/${this.z.app}/entities/User/me`, t), stellwerk = txt(w, 'stellwerk'), id = txt(w, 'id');
     // Base44 weist Unberechtigte selbst ab. Diese Prüfung sorgt nur für eine verständliche Antwort.
-    if (['nutzer', 'rolle', 'sperren', 'angebot', 'freischalten'].includes(typ) && u!.role !== 'admin') return nein('Dafür fehlt dir die Berechtigung.');
-    if (['angebot', 'freischalten'].includes(typ) && !kennt(stellwerk)) return nein('Dieses Stellwerk gibt es nicht.');
+    if (['nutzer', 'rolle', 'sperren', 'angebot', 'freischalten', 'verkauf', 'kasse', 'bestellung', 'schluesselErzeugen', 'schluesselLoeschen', 'hochladen', 'schutz'].includes(typ) && u!.role !== 'admin') return nein('Dafür fehlt dir die Berechtigung.');
+    if (['angebot', 'freischalten', 'schluesselErzeugen', 'hochladen'].includes(typ) && !kennt(stellwerk)) return nein('Dieses Stellwerk gibt es nicht.');
     const spielerVon = async (x: string) => (await this.liste<Spieler>('Spieler', t, { created_by_id: x }, 'created_date', 1))[0];
     const aendere = async (was: object, text: (n: string) => string) => { const s = await spielerVon(id); if (!s) return nein('Diese Person hat noch keinen Benutzernamen gewählt.'); await this.satz('PUT', 'Spieler', t, s.id, was); return { ok: true, text: text(s.name) }; };
     switch (typ) {
@@ -149,8 +155,20 @@ export class Base44 implements Quelle {
       case 'sperren': return id === u!.id ? nein('Das eigene Konto lässt sich hier nicht ändern.') : aendere({ gesperrt: w.zu === true }, n => `${n} wurde ${w.zu === true ? 'gesperrt' : 'entsperrt'}.`);
       case 'angebot': { const cent = Number(w.cent), n = pruefePreis(cent); if (n) return { ...n }; const da = (await this.liste<Angebotssatz>('Angebot', t, { stellwerk }))[0], x = { stellwerk, frei: w.frei === true, cent }; await this.satz(da ? 'PUT' : 'POST', 'Angebot', t, da?.id ?? '', x); return { ok: true, text: 'Gespeichert.' }; }
       case 'freischalten': {
-        const da = await this.liste<Besitz>('Besitz', t, { nutzer_id: id, stellwerk }); if (w.an === true) { if (!da.length) await this.satz('POST', 'Besitz', t, '', { nutzer_id: id, stellwerk, herkunft: 'freigeschaltet' }); } else for (const b of da) await this.satz('DELETE', 'Besitz', t, b.id);
+        if (w.an === true) await this.verkauf.gib(t, id, stellwerk, 'freigeschaltet'); else await this.verkauf.nimm(t, id, stellwerk);
         return { ok: true, text: `Stellwerk ${w.an === true ? 'freigeschaltet' : 'entzogen'}.` };
+      }
+      case 'kaufen': { const i = await this.hole(t); return typeof i === 'object' ? this.verkauf.kaufe(t, u!.id, i.stellwerke.find(s => s.id === stellwerk), w.zustimmung === true) : nein('Bitte melde dich neu an.'); }
+      case 'einloesen': return this.verkauf.loeseEin(t, u!.id, txt(w, 'code'));
+      case 'verkauf': return this.verkauf.uebersicht(t);
+      case 'kasse': return this.verkauf.setzeKasse(t, txt(w, 'paypal'), w.offen === true);
+      case 'bestellung': return this.verkauf.erledige(t, id, w.bezahlt === true);
+      case 'schluesselErzeugen': return this.verkauf.erzeuge(t, stellwerk, Number(w.anzahl), txt(w, 'notiz').trim());
+      case 'schluesselLoeschen': return this.verkauf.loescheSchluessel(t, id);
+      case 'hochladen': return this.verkauf.ladeHoch(t, stellwerk, typeof w.inhalt === 'string' ? w.inhalt : '');
+      case 'schutz': {
+        let p: string; try { p = (await this.anmeldung<{ access_token: string }>('login', { email: mailForm(txt(w, 'mail')), password: txt(w, 'passwort') })).access_token; } catch (e) { if (![400, 401, 403, 404, 422].includes((e as Fehler).status)) throw e; return nein('Die Anmeldung mit dem zweiten Konto hat nicht geklappt.', 'passwort'); }
+        return schutz(this, (art, was, token, inhalt) => this.ruf(art, `/apps/${this.z.app}/entities/${was}`, token, inhalt), t, p, u!.id);
       }
       default: return nein('Das geht hier nicht.');
     }
