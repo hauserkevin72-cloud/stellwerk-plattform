@@ -2,16 +2,17 @@ import { Gleisbild, type Aufbau, type Lage, type Treffer } from './gleisbild.ts'
 import { GleisbildL90 } from './gleisbild-l90.ts';
 import { messung } from './messung.ts';
 import { hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.ts';
+import { fahrplan, type FahrplanLage, type FahrplanPaket } from './fahrplan.ts';
 import type { Ansicht, Bauartprofil, Lupenbild } from '../kern/typen.ts';
 
-type Paket = Aufbau & { name: string; bezirk: string; stellwerk: string; quelle: string; bahnhoefe: { id: string; name: string }[]; ansichten: { lupen?: Lupenbild[]; lupe: Ansicht | Lupenbild; bereichsuebersicht: Ansicht | Lupenbild } };
+type Paket = Aufbau & { name: string; bezirk: string; stellwerk: string; echtzeit: boolean; tag: string; quelle: string; bahnhoefe: { id: string; name: string }[]; ansichten: { lupen?: Lupenbild[]; lupe: Ansicht | Lupenbild; bereichsuebersicht: Ansicht | Lupenbild } };
 type Auswahl = { id: string; name: string }[];
 const app = document.getElementById('app')!, adresse = new URLSearchParams(location.search), fenster = adresse.get('fenster') ?? 'gesamt', port = Number(adresse.get('port')) || 8080;
 const server = location.protocol === 'http:' && location.port ? `ws://${location.host}/spiel` : `ws://127.0.0.1:${port}/spiel`;
 let ws: WebSocket, lage: Lage | null = null;
 const sende = (typ: string, wert?: unknown) => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ typ, wert })); };
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...kinder: Node[]): HTMLElementTagNameMap[K] => { const e = document.createElement(t); Object.assign(e, o); e.append(...kinder); return e; };
-const uhr = (s: number) => [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
+const uhr = (s: number) => [s / 3600 % 24, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
 const zeigen: ((l: Lage) => void)[] = [];
 
 function menue(t: Treffer, x: number, y: number, profil: Bauartprofil, p: Paket) {
@@ -126,11 +127,16 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const wahl = el('select', { ariaLabel: 'Stellwerk', onchange: () => sende('stellwerk', wahl.value) }, ...auswahl.map(x => el('option', { value: x.id, textContent: x.name }))); wahl.value = stellwerk;
   const neu = el('span', { className: 'neu' }); zeigen.push(l => { const x = l.meldungen.findLast(q => q.art === 'betrieb'); neu.textContent = x ? `${uhr(x.zeit)}  ${x.text}` : ''; });
   const zurueck = el('button', { textContent: 'Hauptmenü', title: 'Speichert und beendet die Simulation in diesem Fenster', onclick: () => { sessionStorage.removeItem('imSpiel'); neuLaden(); } });
-  const d = el('div', { className: 'simulation' }, zurueck, wahl, tempo, pause);
+  const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]));
   const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
   for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
+  d.append(el('button', { textContent: 'Fahrplan', title: 'Fahrplan ein- und ausblenden', onclick: () => { tafel.hidden = !tafel.hidden; } }));
   if (bauart!.id === 'l90') d.append(neu); else d.append(z, u); return d;
 }
+const zeigeFahrplan = zeigen as unknown as ((l: FahrplanLage) => void)[];
+let tafel: HTMLElement;
+/** Fahrplan unter dem Gleisbild, zu Beginn ausgeblendet. */
+function fahrplanTafel(p: Paket) { tafel = fahrplan(p as unknown as FahrplanPaket, zeigeFahrplan, () => { tafel.hidden = true; void oeffne('fahrplan', `Fahrplan ${p.name}`); }, () => { tafel.hidden = true; }); tafel.hidden = true; return tafel; }
 /** Im Programm als eigenes Fenster, im Browser als Aufklappfenster. */
 async function oeffne(f: string, titel: string) {
   const ziel = f === 'lupe2' ? 'lupe&bild=1' : f;
@@ -180,9 +186,10 @@ function verbinde() {
     else if (m.typ === 'antwort') { wartend.get(m.nr)?.(m as Antwort); wartend.delete(m.nr); }
     else if (m.typ === 'abgemeldet') { localStorage.removeItem('sitzung'); sessionStorage.removeItem('imSpiel'); setTimeout(neuLaden, 0); }
     else if (m.typ === 'aufbau') {
-      document.querySelector('.getrennt')?.remove(); if (gebaut) { if ((m.paket as Paket).stellwerk !== paket!.stellwerk) neuLaden(); return; } gebaut = true;
+      document.querySelector('.getrennt')?.remove(); if (gebaut) { if ((m.paket as Paket).stellwerk !== paket!.stellwerk || (m.paket as Paket).tag !== paket!.tag) neuLaden(); return; } gebaut = true;
       const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.replaceChildren(); app.className = 'fenster-' + fenster;
-      if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk));
+      if (fenster === 'fahrplan') { app.append(fahrplan(p as unknown as FahrplanPaket, zeigeFahrplan)); return; }
+      if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), fahrplanTafel(p));
       if (profil.id === 'l90' && fenster !== 'kommunikation' && fenster !== 'messung') {
         document.body.classList.add('l90'); const lupen = p.ansichten.lupen ?? [p.ansichten.lupe as Lupenbild], alle = [...lupen, p.ansichten.bereichsuebersicht as Lupenbild], letztes = alle.length - 1;
         let akt = fenster === 'bereichsuebersicht' ? letztes : Math.min(Number(adresse.get('bild')) || 0, letztes - 1), vorher = Math.min(akt, letztes - 1);

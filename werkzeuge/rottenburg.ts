@@ -1,7 +1,8 @@
 // Erzeugt das Datenpaket Rottenburg (Neckar) mit den ferngesteuerten Bahnhöfen Kilchberg, Bieringen und Eyach.
 // Gleise, Signale und Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0. Annahmen stehen in `annahmen`.
 import { writeFileSync } from 'node:fs';
-import type { AbschnittDaten, BahnuebergangDaten, FahrplanEintrag, FahrstrassenDaten, Lage, Lupenbild, Punkt, SignalDaten, Stellwerkspaket, StreckenDaten, WeichenDaten } from '../kern/typen.ts';
+import { fahrplanRottenburg, fahrplanjahr } from './fahrplan-rottenburg.ts';
+import type { AbschnittDaten, BahnuebergangDaten, FahrstrassenDaten, HaltepunktDaten, Lage, Lupenbild, Punkt, SignalDaten, Stellwerkspaket, StreckenDaten, WeichenDaten } from '../kern/typen.ts';
 
 /** Kilometer nehmen nach Westen (Horb) zu. `ost` und `west` nennen Nachbar, Streckenabschnitt und Streckenkennzeichen. */
 interface Bahnhof {
@@ -22,11 +23,12 @@ const BF: Bahnhof[] = [
   { nr: '5', name: 'Eyach', ds: 'TEY', seite: -1, ...kopf(320, 550), gleise: [{ nr: '2', laenge: 520, v: 90, bahnsteig: true }, { nr: '1', laenge: 510, v: 60, bahnsteig: true }], weichen: { ost: ['1'], west: ['19'] },
     ost: { abschnitt: '491', kuerzel: 'TBIE', nachbar: 'Bieringen' }, west: { abschnitt: '591', kuerzel: 'TH', nachbar: 'Horb' }, fremdWest: ['74,6'], fremdOst: ['71,0'] },
 ];
+const HALTEPUNKT: Record<string, HaltepunktDaten> = { '191': { name: 'Kiebingen', meter: 2220 }, '291': { name: 'Bad Niedernau', meter: 3070 } };
 const LAENGE: Record<string, number> = { '181': 3000, '191': 4140, '291': 5240, '491': 4820, '591': 4000 };
 
 // ---------- Stellwerkslogik ----------
 const abschnitte: AbschnittDaten[] = [], weichen: WeichenDaten[] = [], signale: SignalDaten[] = [], strecken: StreckenDaten[] = [], fs: FahrstrassenDaten[] = [], uebergaenge: BahnuebergangDaten[] = [], halttafeln: Stellwerkspaket['halttafeln'] = [];
-for (const [id, laenge] of Object.entries(LAENGE)) abschnitte.push({ id, art: 'strecke', laenge, ost: BF.find(b => b.west.abschnitt === id)?.nr.concat('11') ?? null, west: BF.find(b => b.ost.abschnitt === id)?.nr.concat('21') ?? null });
+for (const [id, laenge] of Object.entries(LAENGE)) abschnitte.push({ id, art: 'strecke', laenge, ost: BF.find(b => b.west.abschnitt === id)?.nr.concat('11') ?? null, west: BF.find(b => b.ost.abschnitt === id)?.nr.concat('21') ?? null, ...(HALTEPUNKT[id] ? { haltepunkt: HALTEPUNKT[id] } : {}) });
 for (const b of BF) {
   const n = b.nr, W = b.weichen.west.map(x => `${n}W${x}`), O = b.weichen.ost.map(x => `${n}W${x}`), drei = b.gleise.length === 3;
   const g = (i: number) => `${n}0${b.gleise[i - 1]!.nr}`, an = (k: string[], i: number) => (i === 1 ? k[0]! : k.at(-1)!);
@@ -121,21 +123,11 @@ const l1 = leer('L_1', 278), l2 = leer('L_2', 278), bereich = leer('B_1', 278);
 zeichne(l1, KIL, 0, 95, 1); zeichne(l1, ROT, 0, 246, 1); zeichne(l2, BIE, 0, 56, 1); zeichne(l2, EYA, 0, 240, 1);
 zeichne(bereich, KIL, 250, 115, 0.5); zeichne(bereich, ROT, 0, 115, 0.5); zeichne(bereich, BIE, 250, 210, 0.5); zeichne(bereich, EYA, 0, 210, 0.5);
 
-// ---------- Fahrplan (erfunden) ----------
-const T = (h: number, m: number) => (h * 60 + m) * 60, fahrplan: FahrplanEintrag[] = [];
-const zug = (gattung: string, nr: number, west: boolean, ein: number, halte: [string, number][], laenge: number, vmax: number) => fahrplan.push({ nr: String(nr), gattung, von: west ? '1TT' : '5TH', nach: west ? '5TH' : '1TT', gleis: halte[0]![0], einbruch: ein, abfahrt: halte[0]![1], laenge, achsen: Math.round(laenge / 7) * 2, vmax, halte: halte.map(([gleis, abfahrt]) => ({ gleis, abfahrt })) });
-for (let h = 6; h < 22; h++) {
-  const n = (h - 6) * 2;
-  zug('RB', 22801 + n, true, T(h, 2), [['102', T(h, 6)], ['201', T(h, 13)], ['402', T(h, 20)], ['502', T(h, 26)]], 55, 120);
-  zug('RB', 22802 + n, false, T(h, 48), [['501', T(h, 53)], ['402', T(h, 59)], ['202', T(h + 1, 14)], ['102', T(h + 1, 21)]], 55, 120);
-  if (h % 2 === 0) zug('RE', 19001 + n, true, T(h, 28), [['201', T(h, 36)]], 100, 140); else zug('G', 61000 + n, false, T(h, 31), [['203', T(h, 46)]], 380, 90);
-}
-fahrplan.sort((a, b) => a.einbruch - b.einbruch);
-
+const T = (h: number, m: number) => (h * 60 + m) * 60;
 const paket: Stellwerkspaket = {
-  format: 1, id: 'rottenburg', name: 'Rottenburg (Neckar)', version: '3.0.0', bauart: 'l90', bezirk: '', beginn: T(6, 0), dwegAufloesezeit: 40, bahnhoefe: BF.map(b => ({ id: b.nr, name: b.name })),
-  abschnitte, weichen, signale, halttafeln, strecken, bahnuebergaenge: uebergaenge, fahrstrassen: fs, fahrplan, ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
-  quelle: 'Gleise, Signale, Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0, Stand 01.01.2027',
-  annahmen: ['Weichennummern, belegt sind nur 1 und 19 in Eyach', 'Signalnamen 1F, 2F, 2N1, 2P1, 2P2, 4P1, 4P2, 5P2', 'Freimeldeabschnitte und Gleisnummern', 'Durchrutschwege und Flankenschutz', 'Rangierfahrstraßen nach G221X', 'Geschwindigkeit in Gleis 1 in Rottenburg', 'Bahnsteige in Kilchberg', 'Länge der Strecken nach Tübingen und Horb', 'Ortsweichen 11 und 13 in Eyach sind nur gezeichnet, nicht überwacht und nicht bedienbar', 'Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5', 'Bahnübergänge der Strecke sind nicht überwacht dargestellt', 'Fahrplan und Zugnummern', 'Bauart L90 am Ort, belegt ist die Fernsteuerzentrale'],
+  format: 1, id: 'rottenburg', name: 'Rottenburg (Neckar)', version: '5.0.0', bauart: 'l90', bezirk: '', beginn: T(3, 30), dwegAufloesezeit: 40, bahnhoefe: BF.map(b => ({ id: b.nr, name: b.name })),
+  abschnitte, weichen, signale, halttafeln, strecken, bahnuebergaenge: uebergaenge, fahrstrassen: fs, fahrplan: fahrplanRottenburg(new Date('2027-01-14T00:00Z')), fahrplanjahr: fahrplanjahr(), echtzeit: true, ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
+  quelle: 'Gleise, Signale, Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0, Stand 01.01.2027. Fahrplan: Kursbuch 2027, Tabelle 774',
+  annahmen: ['Weichennummern, belegt sind nur 1 und 19 in Eyach', 'Signalnamen 1F, 2F, 2N1, 2P1, 2P2, 4P1, 4P2, 5P2', 'Freimeldeabschnitte und Gleisnummern', 'Durchrutschwege und Flankenschutz', 'Rangierfahrstraßen nach G221X', 'Geschwindigkeit in Gleis 1 in Rottenburg', 'Bahnsteige in Kilchberg', 'Länge der Strecken nach Tübingen und Horb', 'Ortsweichen 11 und 13 in Eyach sind nur gezeichnet, nicht überwacht und nicht bedienbar', 'Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5', 'Bahnübergänge der Strecke sind nicht überwacht dargestellt', 'Gleise einzelner Züge bei Kreuzungen, für die die Abfahrtstafeln zweimal dasselbe Gleis nennen', 'Gleise und Durchfahrzeiten in Kilchberg', 'Lage der Haltepunkte Kiebingen und Bad Niedernau, aus Kursbuchkilometern', 'Länge und Achszahl der Züge', 'Bauart L90 am Ort, belegt ist die Fernsteuerzentrale'],
 };
 writeFileSync(new URL('../stellwerke/rottenburg.json', import.meta.url), JSON.stringify(paket, null, 1) + '\n');

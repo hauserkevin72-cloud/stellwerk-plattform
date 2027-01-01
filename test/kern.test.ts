@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Kern } from '../kern/kern.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
+import { fahreBis } from '../kern/automatik.ts';
 import { pruefePaket } from '../kern/pruefung.ts';
 import type { Stellwerkspaket, Bauartprofil } from '../kern/typen.ts';
 
@@ -244,20 +245,13 @@ test('Bahnübergang: Handeinschaltung, Dauereinschaltung, Automatik aus und Hilf
   ok(k, 'UHF,BU59.6', true); k.laufe(2); assert.equal(k.z.signale['2N1']!.begriff, 'Ks1');
 });
 
-test('Rottenburg: Fahrplan der ersten drei Stunden läuft durch alle Bahnhöfe ohne Störung', () => {
-  const k = rottenburg(false), plan = k.paket.fahrplan, ist: Record<string, string[]> = {}, gegen = (id: string) => k.paket.strecken.find(s => s.id === id)?.gegen;
-  const stelle = (f: string) => { if (k.z.fahrstrassen.some(q => q.id === f)) return; const a = k.bediene(f); if (/Erlaubnis fehlt/.test(a.text)) { const g = gegen(f.split('.')[1]!); if (g) k.bediene('EA,' + g); } };
-  for (let i = 0; i < 3 * 3600; i++) {
-    k.laufe(1);
-    for (const p of plan) if (k.z.offen.includes(p.nr) && p.einbruch - k.zeit < 60 && k.z.strecken[p.von]!.erlaubnis === 'eigen') k.bediene('EA,' + p.von);
-    for (const x of k.z.zuege) {
-      const p = plan.find(q => q.nr === x.plan)!, west = p.nach === '5TH', ort = x.spur.at(-1)!, gleisIn = (b: string) => p.halte!.find(h => h.gleis[0] === b)?.gleis.at(-1) ?? '1';
-      const s = k.paket.strecken.find(q => q.abschnitt === ort && q.seite === (west ? 'ost' : 'west')); // Ende der Strecke in Fahrtrichtung
-      if (s) stelle(west ? `${s.bahnhof}A.${s.bahnhof}N${gleisIn(s.bahnhof!)}` : `${s.bahnhof}F.${s.bahnhof}P${gleisIn(s.bahnhof!)}`);
-      if (/^.0.$/.test(ort)) { const b = ort[0]!, h = p.halte!.find(q => q.gleis[0] === b); if (h && x.steht) (ist[p.nr] ??= []).includes(ort) || ist[p.nr]!.push(ort); if (!h || k.zeit >= h.abfahrt - 60) stelle(`${b}${west ? 'N' : 'P'}${ort.at(-1)}.${k.paket.strecken.find(q => q.bahnhof === b && q.seite === (west ? 'west' : 'ost'))!.id}`); }
-    }
+test('Rottenburg: der echte Fahrplan läuft den ganzen Tag pünktlich durch, mit Wenden und Haltepunkten', () => {
+  const k = rottenburg(false), plan = k.paket.fahrplan; fahreBis(k, 25.5 * 3600);
+  assert.equal(plan.length, 79); assert.deepEqual(k.z.zuege, []); assert.deepEqual(k.z.offen, []);
+  for (const p of plan) {
+    const l = k.z.laeufe![p.nr]!; assert.ok(l.fertig, `Zug ${p.nr} ist nicht durchgefahren`); assert.deepEqual(l.halte.map(h => h.gleis), p.halte!.map(h => h.gleis), `Halte von ${p.nr}`);
+    if (process.env.ZEITEN) console.log(p.nr, p.start, p.halte!.map((h, i) => `${h.halt ?? h.gleis} an ${h.ankunft ? Math.round(l.halte[i]!.an! - h.ankunft) : '(' + Math.round(l.halte[i]!.an! - h.abfahrt) + ')'} ab ${Math.round((l.halte[i]!.ab ?? NaN) - h.abfahrt)}`).join(', '));
+    p.halte!.forEach((h, i) => { const ab = l.halte[i]!.ab; if (ab !== undefined) assert.ok(ab >= h.abfahrt && ab - h.abfahrt < 180, `Zug ${p.nr} ab ${h.gleis}: ${Math.round(ab - h.abfahrt)} s`); });
   }
-  const da = plan.filter(p => p.einbruch < 8.2 * 3600); assert.ok(da.length >= 7);
-  for (const p of da) { assert.ok(!k.z.offen.includes(p.nr) && !k.z.zuege.some(z => z.plan === p.nr), `Zug ${p.nr} ist nicht durchgefahren: ${JSON.stringify(k.z.zuege.map(z => [z.nr, z.spur, z.v, z.steht]))}`); assert.deepEqual(ist[p.nr], p.halte!.map(h => h.gleis), `Halte von ${p.nr}`); }
   assert.deepEqual(k.z.meldungen.filter(m => m.art === 'stoerung').map(m => m.text), []);
 });

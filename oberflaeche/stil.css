@@ -89,3 +89,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid #0000a0; outline-
 .rollen { overflow-x: auto; } .k table { border-collapse: collapse; width: 100%; } .k th, .k td { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid #26323d; white-space: nowrap; } .k th { color: #9aa8b4; font-weight: normal; } .zu { color: #ff9a9a; }
 .sperrhinweis { margin: auto; padding: 24px; }
 @media (max-width: 860px) { .zugang { grid-template-columns: 1fr; align-content: start; } .vorn { padding: 24px; } .vorn svg { margin: 8px 0; } .menueseite { grid-template: auto auto 1fr / 1fr; } .menueseite nav { flex-direction: row; border-right: 0; border-bottom: 1px solid #34424f; padding: 0; } .menueseite nav button { white-space: nowrap; padding: 10px 16px; } .menueseite header { flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; } .inhalt { padding: 20px 16px; } }
+
+/* Fahrplan, gehört zur Simulation und nicht zum nachgebildeten Arbeitsplatz. */
+.fahrplan { display: flex; flex-direction: column; min-height: 0; background: #141b22; color: #d8e0e8; font-size: 13px; }
+.fenster-gesamt .fahrplan { flex: 0 0 36%; order: 9; border-top: 1px solid #4a5c6e; } .fenster-fahrplan .fahrplan { height: 100%; }
+.fp-kopf { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 4px 8px; background: #1c2630; }
+.fp-kopf button, .fp-kopf input:not([type]) { background: #2c3a48; color: #fff; border: 1px solid #4a5c6e; padding: 2px 8px; min-height: 26px; } .fp-kopf label { display: flex; gap: 4px; align-items: center; }
+.fp-tafel { flex: 1; min-height: 0; overflow: auto; } .fahrplan table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.fahrplan th { position: sticky; top: 0; background: #24303c; text-align: left; font-weight: 600; } .fahrplan th, .fahrplan td { padding: 3px 8px; white-space: nowrap; border-bottom: 1px solid #26323e; }
+.fahrplan small { margin-left: 6px; color: #9fb0c0; } .fahrplan .nr { font-weight: 700; } .fahrplan .durch { color: #9fb0c0; }
+.fahrplan tr.da { background: #1d3a2a; } .fahrplan tr.spaet .lage { color: #ffb347; font-weight: 700; } .fahrplan tr.weg { opacity: .55; }
