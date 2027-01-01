@@ -1,5 +1,4 @@
-/* Logo an Stelle des geschriebenen Namens. Der Text bleibt für Vorleseprogramme im Dokument. */
-.vorn h1, .menueseite > header strong, .ris .r-marke { flex: none; overflow: hidden; white-space: nowrap; text-indent: 100%; background: url('./logo/schriftzug.svg') left center / contain no-repeat; }
+/* Logo an Stelle des geschriebenen Namens, nur auf Anmeldeseite und Hauptmenü, nie im Spiel (Wunsch von Kevin). Der Text bleibt für Vorleseprogramme im Dokument. */
+.vorn h1, .menueseite > header strong { flex: none; overflow: hidden; white-space: nowrap; text-indent: 100%; background: url('./logo/schriftzug.svg') left center / contain no-repeat; }
 .vorn h1 { width: min(360px, 100%); aspect-ratio: 1184 / 260; }
 .menueseite > header strong { width: 164px; height: 36px; }
-.ris .r-marke { width: 30px; height: 30px; padding: 0; border: 0; background-image: url('./logo/symbol.svg'); }
