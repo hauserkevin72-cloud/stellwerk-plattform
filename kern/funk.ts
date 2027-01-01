@@ -52,7 +52,7 @@ export class Funk {
   private vorHalt(x: ZugZustand) { const s = this.signal(x); if (x.v > 0 || x.steht || x.wartet || !s) return null; const b = this.k.z.signale[s.id]!.begriff; return b === 'Halt' || (x.art === 'zug' && b === 'Sh1') || (x.art === 'rangier' && b !== 'Sh1') ? s.id : null; }
 
   // ---------- Partner und Stimmen ----------
-  private stimme(schluessel: string, nr: number) { const h = streu(schluessel); return { nr: nr % 5, tempo: 0.94 + h % 17 / 100, hoehe: 0.92 + (h >>> 8) % 17 / 100 }; }
+  private stimme(schluessel: string, nr: number) { const h = streu(schluessel); return { nr: nr % 10, tempo: 1 + h % 13 / 100, hoehe: 0.97 + (h >>> 8) % 7 / 100 }; }
   private partnerZug(nr: string): FunkPartner { const tf = this.zug(nr)?.tf ?? nr; return { art: 'zug', id: nr, name: `Zug ${nr}`, ruf: nr, person: NAMEN[streu(tf) % NAMEN.length]!, stimme: this.stimme(tf, Number(tf.replace(/\D/g, '').slice(-4) || 0)) }; }
   private partnerStelle(s: StreckenDaten): FunkPartner { return { art: 'stelle', id: s.id, name: `Fdl ${s.nachbar}`, ruf: '7' + String(streu(s.nachbar) % 9000 + 1000), person: NAMEN[streu(s.nachbar) % NAMEN.length]!, stimme: this.stimme(s.nachbar, streu(s.nachbar)) }; }
   private nachbarn() { return this.k.paket.strecken.filter(s => !s.gegen); }

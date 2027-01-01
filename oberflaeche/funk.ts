@@ -106,7 +106,7 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void) {
   }
   function spracheZeigen(s: FunkLage['sprache']) {
     const st = JSON.stringify(s); if (st === sprachStempel) return; sprachStempel = st; 
-    const text = s.zustand === 'bereit' ? 'Spracherkennung und Stimmen sind bereit.' : s.zustand === 'laedt' ? `Sprachpaket wird geladen: ${s.anteil} %` : s.zustand === 'startet' ? 'Spracherkennung startet' : s.zustand === 'fehler' ? `Das Sprachpaket konnte nicht geladen werden. ${s.grund}` : `Zum Sprechen über das Mikrofon und für die Stimmen wird einmalig ein kostenloses Sprachpaket geladen (${s.mb} MB). Danach läuft alles auf diesem Rechner.`;
+    const text = s.zustand === 'bereit' ? 'Spracherkennung und Stimmen sind bereit. Die Stimmen sind vom Computer erzeugt.' : s.zustand === 'laedt' ? `Sprachpaket wird geladen: ${s.anteil} %` : s.zustand === 'startet' ? 'Spracherkennung startet' : s.zustand === 'fehler' ? `Das Sprachpaket konnte nicht geladen werden. ${s.grund}` : `Zum Sprechen über das Mikrofon und für die Stimmen wird einmalig ein kostenloses Sprachpaket geladen (${s.mb} MB). Danach läuft alles auf diesem Rechner.`;
     sprache.replaceChildren(el('span', { textContent: text }), ...(s.zustand === 'laedt' ? [el('progress', { max: 100, value: s.anteil })] : s.zustand === 'startet' || s.zustand === 'bereit' ? [] : [el('button', { textContent: s.zustand === 'fehler' ? 'Noch einmal versuchen' : 'Sprachpaket laden', onclick: () => sende('sprachpaketLaden') })]));
   }
   async function mikrofon(g: FunkLage['gespraech'], bereit: boolean) {

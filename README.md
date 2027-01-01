@@ -37,10 +37,10 @@ Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehle
 Der Knopf „Funk“ öffnet das Funkgerät als eigenes Fenster, das sich auf jeden Monitor legen lässt. Alle Nebenfenster merken sich im Programm ihren Platz. Der Aufbau folgt dem Foto eines ortsfesten GSM-R-Fernsprechers (vermutlich Dicora-S), unleserliche Beschriftungen sind Annahmen. Lokführer, Nachbarstellwerke, Instandhaltung und Bauleitung antworten nach dem wirklichen Zustand im Stellwerk. Aufträge werden wiederholt und gelten erst nach der Bestätigung. Ohne Mikrofon gehen angeklickte oder getippte Sätze.
 
 - `kern/sprache.ts` versteht und bildet Sätze, `kern/funk.ts` führt Gespräche, `server/sprachdienst.ts` hört und spricht in einem eigenen Prozess.
-- Spracherkennung und Stimmen brauchen einmalig ein Sprachpaket (rund 590 MB), das das Programm auf Knopfdruck lädt und prüft. Danach läuft alles ohne Internet, Gesprochenes verlässt den Rechner nicht und wird nicht gespeichert.
+- Spracherkennung und Stimmen brauchen einmalig ein Sprachpaket (rund 620 MB, mit dem früheren Paket nur 129 MB), das das Programm auf Knopfdruck lädt und prüft. Danach läuft alles ohne Internet, Gesprochenes verlässt den Rechner nicht und wird nicht gespeichert.
 - Grundlage sind Ril 408 und 481, soweit öffentlich nachlesbar. Kurzwahlen der Nachbarn und Namen sind erfunden.
 
-Fremde Teile: sherpa-onnx (Apache 2.0, enthält eSpeak NG unter GPL 3.0), Spracherkennung NVIDIA Parakeet TDT 0.6b v3 (CC BY 4.0), Stimmen aus Piper: Thorsten und Kerstin (CC0), Karlsson, Ramona und Eva K. (M-AILABS). Vor einem Verkauf müssen die Lizenzen von eSpeak NG und den M-AILABS-Stimmen geprüft werden.
+Fremde Teile: sherpa-onnx (Apache 2.0, enthält eSpeak NG unter GPL 3.0), Spracherkennung NVIDIA Parakeet TDT 0.6b v3 (CC BY 4.0), zehn Stimmen von Supertonic 3 (Programm MIT, Modell BigScience OpenRAIL-M: gewerblich erlaubt, mit Nutzungsregeln, die an Nutzer weitergegeben werden müssen, unter anderem der Hinweis auf erzeugte Stimmen). Vor einem Verkauf müssen die Lizenzen von eSpeak NG und Supertonic geprüft werden.
 
 ## RIS-Eingabe
 
