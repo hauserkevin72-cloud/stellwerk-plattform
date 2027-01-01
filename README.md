@@ -11,6 +11,7 @@ Keine Verbindung zur Deutschen Bahn oder zu Stellwerksherstellern.
 | `werkzeuge/` | Erzeugt Rottenburg (Neckar) und den erfundenen Testbahnhof Lindental |
 | `server/` | Konten und Rollen, führt den Kern aus, prüft jeden Befehl, speichert den Spielstand |
 | `oberflaeche/` | Gleisbild und Bedienfenster |
+| `base44/` | Datentabellen und Regeln der zentralen Konten |
 | `huelle/` | Programm für Windows, Mac und Linux (Tauri) |
 | `test/` | Automatische Regeltests |
 
@@ -26,11 +27,20 @@ In der oberen Leiste schaltbar, zu Beginn aus (`kern/ereignisse.ts`). Der Modus 
 
 ## Anmeldung
 
-Registrierung mit 6-stelligem Code, Rollen und ein eigener Spielstand je Konto. Die Konten liegen in `konten.sqlite` im Spielstandordner.
+Ohne Konto gibt es kein Spiel. Rollen, Freischaltungen und Preise vergibt der Administrator im Hauptmenü unter „Verwaltung“. Es gibt zwei Betriebsarten (`server/quelle.ts`):
 
-Ohne Mailversand läuft der Server im Testbetrieb: Der Code wird angezeigt statt verschickt. Mit `SMTP_URL` und `SMTP_ABSENDER` verschickt er echte Mails, und im Testbetrieb bestätigte Adressen müssen neu bestätigt werden. Diese Zugangsdaten gehören nur auf den Server, nie in das Programm oder in dieses Repository. `HAUPTADMIN_SHA256` ist die Prüfsumme der Adresse des Hauptadministrators.
+- **Testbetrieb** (`server/konten.ts`): Die Konten liegen in `konten.sqlite` auf diesem Rechner, der 6-stellige Code wird angezeigt. Mit `SMTP_URL` und `SMTP_ABSENDER` verschickt der Server echte Mails. Diese Zugangsdaten gehören nie in das Programm oder in dieses Repository.
+- **Zentral bei Base44** (`server/base44.ts`): Ein Konto gilt auf jedem Rechner, den Code verschickt Base44. Dazu gehört auch die Anmeldung über Google, Microsoft, Facebook oder Apple im Browser. Wer angemeldet bleibt, kann 14 Tage ohne Internet spielen. Spielstände bleiben auf dem Rechner.
 
-Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehlen noch verschlüsselte Verbindung und Hosting.
+Zentral läuft das Programm, sobald `dienst.json` im Hauptordner liegt:
+
+```json
+{ "app": "KENNUNG_DER_APP", "adresse": "https://NAME.base44.app", "anbieter": ["Google"] }
+```
+
+Die Datei enthält kein Geheimnis. Was jemand lesen und ändern darf, entscheiden allein die Regeln in `base44/entities`. Einrichtung: [base44/EINRICHTEN.md](base44/EINRICHTEN.md).
+
+Grenzen: Ob ein Benutzername schon vergeben ist, lässt sich ohne eigene Serverfunktion nicht prüfen. Gekauft werden kann noch nichts. Beide Stellwerke liegen im Programm. Ein Stellwerk, das Geld kostet, darf später nicht mitgeliefert werden, sondern muss nach der Prüfung des Kontos geladen werden. Die Base44-Anbindung ist gegen einen Nachbau (`test/base44-nachbau.ts`) geprüft, noch nicht gegen die echte App.
 
 ## Funk und Telefon
 
@@ -68,4 +78,4 @@ Gleisdaten von Rottenburg (`stellwerke/rottenburg.json`): © OpenStreetMap-Mitwi
 
 Fahrplan von Rottenburg (`werkzeuge/fahrplan-rottenburg.ts`): Kursbuch der Deutschen Bahn 2027, Tabelle 774, 13.12.2026 bis 11.12.2027, ohne kurzfristige Bauarbeiten. Rottenburg läuft in Echtzeit: Uhrzeit und Datum wie in Deutschland, ohne Zeitraffer und Pause. War niemand am Platz, hat die Automatik den Dienst geführt. Die Weiterverarbeitung braucht laut Kursbuch eine Genehmigung. Vor einer Veröffentlichung klären oder auf offene Daten umstellen.
 
-Das Windows-Programm baut und prüft `.github/workflows/windows.yml`. Der Lasttest des Gleisbilds startet mit `?fenster=messung`.
+Das Windows-Programm und die Installationsdatei (`huelle/installation.iss`) baut und prüft `.github/workflows/windows.yml`. Beide sind noch nicht signiert, Windows warnt deshalb beim ersten Start. Der Lasttest des Gleisbilds startet mit `?fenster=messung`.

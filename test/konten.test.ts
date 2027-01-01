@@ -71,3 +71,8 @@ test('Im Testbetrieb bestätigte Adressen müssen mit echtem Mailversand neu bes
   const b = neu({ datei }).k; assert.equal(b.konto(s.sitzung!), null); const r = await b.anmelde(CHEF, PW, false, 'a'); assert.ok(r.ok && !r.sitzung && r.mail);
   const c = b.bestaetige(r.vorgang!, code(r), false); assert.ok(c.ok && c.konto!.haupt); b.db.close();
 });
+test('Freischaltung: nur Administratoren, gilt je Konto', async () => {
+  const { k } = neu(), chef = (await anlegen(k, 'Chef', CHEF)).konto!, anna = (await anlegen(k, 'Anna', 'anna@beispiel.test')).konto!;
+  assert.ok(k.angebot('lindental').frei); assert.equal(k.setzeAngebot(anna, 'lindental', false, 499).ok, false); assert.equal(k.setzeAngebot(chef, 'lindental', false, NaN).ok, false); assert.ok(k.setzeAngebot(chef, 'lindental', false, 499).ok); assert.deepEqual(k.angebot('lindental'), { stellwerk: 'lindental', frei: false, cent: 499 });
+  assert.equal(k.schalteFrei(anna, anna.id, 'lindental', true).ok, false); assert.ok(k.schalteFrei(chef, anna.id, 'lindental', true).ok); assert.deepEqual(k.besitz(anna.id), ['lindental']); assert.deepEqual(k.besitz(chef.id), []); assert.ok(k.schalteFrei(chef, anna.id, 'lindental', false).ok); assert.deepEqual(k.besitz(anna.id), []);
+});
