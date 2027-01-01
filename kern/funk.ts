@@ -259,7 +259,7 @@ export class Funk {
   private hindernis(s: StreckenDaten, zug?: string): string | null {
     // Der Zug selbst steht sich nicht im Weg, wenn er schon ausfährt.
     if (this.k.belegt(s.abschnitt) && !(zug && this.zug(zug)?.spur.includes(s.abschnitt) && !this.k.z.zuege.some(q => q.nr !== zug && q.spur.includes(s.abschnitt)))) return 'Die Strecke ist noch besetzt.'; if (this.k.z.strecken[s.id]!.erlaubnis === 'eigen') return null;
-    const p = this.k.paket.fahrplan.find(q => q.von === s.id && this.k.kommt(q.nr) && !this.k.z.zurueck?.includes(q.nr) && q.einbruch - this.k.zeit < 300); return p ? `Erst kommt Zug ${p.nr}.` : null;
+    const p = this.k.paket.fahrplan.find(q => q.von === s.id && this.k.kommt(q.nr) && !this.k.z.zurueck?.includes(q.nr) && q.einbruch - this.k.zeit < 240); return p ? `Erst kommt Zug ${p.nr}.` : null;
   }
   private zugmeldungGilt(zug: string, minute: number | null) {
     const z = this.z.zugmeldungen ??= {}, s = this.nachbarn().find(q => q.id === this.plan(zug)?.nach); if (minute === null) { delete z[zug]; this.k.meldung('betrieb', `Zugmeldung: Abmeldung für Zug ${zug} zurückgenommen`); return; }

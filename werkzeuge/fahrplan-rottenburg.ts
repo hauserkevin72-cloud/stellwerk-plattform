@@ -1,12 +1,13 @@
 // Echter Fahrplan der Kursbuchstrecke 774 (RB 74) vom 13.12.2026 bis 11.12.2027. Kurzfristige Bauarbeiten sind nicht enthalten.
 // Zeiten und Zugnummern: Kursbuch der Deutschen Bahn 2027, Tabelle 774, Stand 21.11.2026 (mein-move.de).
 // Gleise: Abfahrtstafeln Rottenburg, Bieringen und Eyach, Datenstand 14.12.2026 (bahnhof.de).
+// Durchgehende Züge nach Stuttgart und Pforzheim und die früheren Zeiten bis 29.1.: Abfahrtstafeln Tübingen und Stuttgart, Datenstand 14.12.2026.
 // Das Kursbuch erlaubt die Weiterverarbeitung nur mit Genehmigung. Vor einer Veröffentlichung klären oder auf offene Daten umstellen.
 import type { FahrplanEintrag } from '../kern/typen.ts';
 
 // Verkehrstage am Anfang jeder Zeile, Feiertage und Ausnahmen laut Kursbuch:
 // A täglich, W Montag bis Freitag, S Samstag und Sonntag, O Sonntag, M Montag bis Samstag, m/z wie M mit und ohne Halt in Bad Niedernau,
-// w/s wie W/S mit anderen Feiertagen, NW/NS/NL nach dem nächsten Tag, weil diese Züge um Mitternacht fahren.
+// V/X wie W bis und ab dem Zeitenwechsel am 30. Januar, w/s wie W/S mit anderen Feiertagen, NW/NS/NL nach dem nächsten Tag, weil diese Züge um Mitternacht fahren.
 // Dann Nr, Tübingen ab, Kiebingen, Rottenburg an, Rottenburg ab, Bad Niedernau, Bieringen, Eyach, Mühlen, Horb an, Gleis in Rottenburg, Bieringen, Eyach
 const NACH_HORB = `
 W 3851 5:05 5:12 5:16 5:20 5:24 5:27 5:32 5:37 5:41 1 2 2
@@ -16,11 +17,13 @@ W 32503 5:56 – 6:04 6:07 6:11 6:14 6:25 6:30 6:34 2 2 2
 S 32505 6:20 6:26 6:29 6:30 6:34 6:37 6:43 6:48 6:51 2 2 1
 W 32507 6:29 6:35 6:38 6:40 6:44 6:47 6:52 6:57 7:01 1 2 1
 S 32549 6:48 6:54 6:57 – – – – – – – – –
-W 3853 6:52 6:58 7:02 – – – – – – – – –
+V 3853 6:50 6:56 7:00 – – – – – – – – –
+X 3853 6:52 6:58 7:02 – – – – – – – – –
 S 32509 7:20 7:26 7:29 7:32 7:35 7:39 7:44 7:49 7:52 2 2 1
 W 32511 7:27 7:33 7:36 7:39 7:42 7:46 7:51 7:56 7:59 2 2 2
 S 32557 7:48 7:54 7:57 – – – – – – – – –
-W 3855 7:48 7:54 7:58 – – – – – – – – –
+V 3855 7:47 7:53 7:56 – – – – – – – – –
+X 3855 7:48 7:54 7:58 – – – – – – – – –
 A 32513 8:19 8:25 8:28 8:32 8:35 8:39 8:44 8:49 8:52 2 2 1
 A 32559 8:48 8:54 8:57 – – – – – – – – –
 A 32515 9:19 9:25 9:28 9:32 – 9:40 9:45 9:50 9:53 2 2 2
@@ -46,7 +49,8 @@ W 3861 17:02 – 17:14 – – – – – – – – –
 W 32535 17:18 17:29 17:32 17:34 – 17:41 17:46 17:51 17:54 1 1 2
 S 32565 17:19 17:25 17:28 17:32 – 17:39 17:44 17:49 17:52 1 1 2
 S 32581 17:48 17:54 17:57 – – – – – – – – –
-W 3863 17:48 17:54 17:57 – – – – – – – – –
+V 3863 17:46 17:52 17:55 – – – – – – – – –
+X 3863 17:48 17:54 17:57 – – – – – – – – –
 A 32537 18:19 18:25 18:28 18:32 18:35 18:39 18:44 18:49 18:52 1 2 2
 A 32583 18:48 18:54 18:57 – – – – – – – – –
 M 32539 19:19 19:25 19:28 19:32 19:35 19:39 19:44 19:49 19:52 1 1 2
@@ -118,10 +122,16 @@ NS 32592 – – – – – – 1:03 1:06 1:14 1 – –`;
 const TAG = 86_400_000, plus = (d: Date, n: number) => new Date(+d + n * TAG), md = (d: Date) => `${d.getUTCDate()}.${d.getUTCMonth() + 1}`;
 const FREI = ['24.12', '25.12', '31.12', '1.1', '6.1', '26.3', '29.3', '6.5', '17.5', '27.5', '1.11'], SONNTAG = ['25.12', '26.12', '1.1', '6.1', '26.3', '29.3', '1.5', '6.5', '17.5', '27.5', '1.11'];
 const we = (d: Date) => d.getUTCDay() % 6 === 0, frei = (d: Date) => we(d) || FREI.includes(md(d)), sonntag = (d: Date) => d.getUTCDay() === 0 || SONNTAG.includes(md(d)), ohneBad = (d: Date) => ['24.12', '31.12', '2.1', '9.12'].includes(md(d)), frei2 = (d: Date) => frei(d) && (we(d) || !['6.1', '27.5', '1.11'].includes(md(d)));
+const JANUAR = Date.UTC(2027, 0, 29);
 const REGEL: Record<string, (d: Date) => boolean> = {
   A: () => true, W: d => !frei(d), S: frei, O: sonntag, M: d => !sonntag(d), m: d => !sonntag(d) && !ohneBad(d), z: d => !sonntag(d) && ohneBad(d), w: d => !frei2(d), s: frei2,
+  V: d => !frei(d) && +d <= JANUAR, X: d => !frei(d) && +d > JANUAR,
   NW: d => !frei(plus(d, 1)), NS: d => frei(plus(d, 1)), NL: d => frei(plus(d, 1)) && !['2.1', '2.5'].includes(md(plus(d, 1))),
 };
+
+// Züge, die über Tübingen oder Horb hinaus fahren: erster oder letzter Bahnhof, Zeit dort, Verkehrstage des langen Laufs.
+const HERKUNFT: Record<string, [string, string, (d: Date) => boolean]> = { 3859: ['Stuttgart Hbf', '12:07', d => d.getUTCDay() === 5], 3861: ['Stuttgart Hbf', '16:07', () => true] };
+const ENDZIEL: Record<string, [string, string, (d: Date) => boolean]> = { 3852: ['Stuttgart Hbf', '7:53', () => true], 32509: ['Pforzheim Hbf', '9:23', () => true], 32515: ['Pforzheim Hbf', '11:23', d => !frei(d)], 32543: ['Pforzheim Hbf', '23:23', () => true] };
 
 interface Fahrt { nr: string; west: boolean; tue: number | null; kie: number | null; an: number | null; ab: number | null; bad: number | null; bie: number | null; eya: number | null; mue: number | null; horb: number | null; gleis: { rot: string; bie: string; eya: string } }
 /** Zeiten nach Mitternacht zählen zum Vortag weiter, 0:03 ist also 24:03. */
@@ -144,6 +154,7 @@ export function fahrplanRottenburg(tag: Date): FahrplanEintrag[] {
     if (w.ab !== null && o.an !== null && w.bie! < o.bie! && w.horb! > o.horb! && w.gleis.eya === o.gleis.eya) { w.gleis.eya = '1'; o.gleis.eya = '2'; }
     if (w.an! > o.ab! && w.tue! < o.tue!) kilchberg.add(w);
   }
+  const lauf = (t: typeof HERKUNFT, nr: string) => { const x = t[nr]; return x?.[2](tag) ? { ort: x[0], zeit: zeit(x[1])! } : undefined; };
   for (const z of [...W, ...O]) {
     const ganz = z.horb !== null, rot = '20' + z.gleis.rot, halte: NonNullable<FahrplanEintrag['halte']> = [];
     const kie = () => { if (z.kie !== null) halte.push({ gleis: '191', halt: 'Kiebingen', abfahrt: z.kie }); }, bad = () => { if (z.bad !== null) halte.push({ gleis: '291', halt: 'Bad Niedernau', abfahrt: z.bad }); };
@@ -151,13 +162,13 @@ export function fahrplanRottenburg(tag: Date): FahrplanEintrag[] {
     const bie = { gleis: '40' + z.gleis.bie, abfahrt: z.bie! }, eya = { gleis: '50' + z.gleis.eya, abfahrt: z.eya! };
     if (z.west) { kie(); halte.push({ gleis: rot, ankunft: z.an!, abfahrt: z.ab ?? z.an! }); if (ganz) { bad(); halte.push(bie, eya); mue(); } }
     else { if (ganz) { mue(); halte.push(eya, bie); bad(); } halte.push({ gleis: rot, ...(z.an === null ? {} : { ankunft: z.an }), abfahrt: z.ab! }); kie(); }
-    const folge = wird.get(z)?.nr;
+    const folge = wird.get(z)?.nr, herkunft = lauf(HERKUNFT, z.nr), endziel = lauf(ENDZIEL, z.nr);
     plan.push({
       nr: z.nr, gattung: 'RB', linie: 'RB 74', start: z.west ? 'Tübingen Hbf' : ganz ? 'Horb' : 'Rottenburg (Neckar)', ziel: z.west ? ganz ? 'Horb' : 'Rottenburg (Neckar)' : 'Tübingen Hbf',
       von: z.west ? '1TT' : ganz ? '5TH' : rot, nach: z.west ? ganz ? '5TH' : rot : '1TT', gleis: halte[0]!.gleis,
       startzeit: z.west ? z.tue! : ganz ? z.horb! : z.ab!, zielzeit: z.west ? ganz ? z.horb! : z.an! : z.tue!,
       einbruch: z.west ? z.tue! + 90 : ganz ? z.horb! + 60 : z.ab!, abfahrt: halte[0]!.abfahrt, laenge: 55, achsen: 16, vmax: 120, halte,
-      durchfahrten: [{ gleis: kilchberg.has(z) ? '101' : '102', zeit: z.west ? (z.kie ?? z.an! - 180) - 120 : (z.kie ?? z.ab! + 180) + 120 }], ...(folge ? { wird: folge } : {}),
+      durchfahrten: [{ gleis: kilchberg.has(z) ? '101' : '102', zeit: z.west ? (z.kie ?? z.an! - 180) - 120 : (z.kie ?? z.ab! + 180) + 120 }], ...(folge ? { wird: folge } : {}), ...(herkunft ? { herkunft } : {}), ...(endziel ? { endziel } : {}),
     });
   }
   return plan.sort((a, b) => a.einbruch - b.einbruch);

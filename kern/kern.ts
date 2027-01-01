@@ -424,8 +424,8 @@ export class Kern {
         const ausfahrend = this.z.zuege.some(x => x.spur.includes(d.abschnitt) && x.richtung === d.seite);
         if (ausfahrend) s.vorgeblockt = true; else if (s.vorgeblockt && frei) s.vorgeblockt = false;
       } else if (frei && !d.gegen) {
-        // Der Nachbar gibt die Erlaubnis zurück, wenn er in den nächsten fünf Minuten keinen Zug hat.
-        const eigener = this.paket.fahrplan.some(x => x.von === id && this.kommt(x.nr) && x.einbruch - this.zeit < 300);
+        // Der Nachbar gibt die Erlaubnis zurück, wenn er in den nächsten vier Minuten keinen Zug hat.
+        const eigener = this.paket.fahrplan.some(x => x.von === id && this.kommt(x.nr) && x.einbruch - this.zeit < 240);
         const gebraucht = this.paket.fahrplan.some(x => x.nach === id && this.z.zuege.some(q => q.plan === x.nr && (!d.bahnhof || this.bahnhofVon(q.spur.at(-1)!) === d.bahnhof)));
         if (!eigener && gebraucht) { s.erlaubnis = 'eigen'; this.meldung('betrieb', `Erlaubnis von ${d.nachbar} erhalten`); }
         const p = this.paket.fahrplan.find(x => x.von === id && this.kommt(x.nr) && x.einbruch <= this.zeit && !this.z.zurueck?.includes(x.nr));
