@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Kern } from '../kern/kern.ts';
 import { risBild, risEingabe } from '../kern/ris.ts';
 import { uebernimm } from '../kern/echtzeit.ts';
+import { fahreBis } from '../kern/automatik.ts';
 import { zuglage } from '../kern/zuglage.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -45,17 +46,30 @@ test('RIS: Ein ausgefallener Zug kommt nicht, sein Folgezug fällt mit aus, beid
 });
 test('RIS: Prognose wirkt auf folgende Halte, Störung begründet, Zustand übersteht das Speichern', () => {
   let k = neu(); const nr = '3851', n = plan(k, nr).halte!.findIndex(h => h.gleis === '201');
-  ok(k, { art: 'prognose', zug: nr, halte: [n], minuten: 12 }); const h = fahrt(k, nr).halte; assert.equal(h.find(x => x.nr === n - 1)!.spaet, 0); assert.ok(h.filter(x => x.nr >= n || x.name === 'Horb').every(x => x.spaet === 12 && x.von === 'hand'));
+  ok(k, { art: 'prognose', zug: nr, halte: [n], minuten: 12 }); const h = fahrt(k, nr).halte; assert.equal(h.find(x => x.nr === n - 1)!.spaetAb, 0); assert.ok(h.filter(x => x.nr >= n || x.name === 'Horb').every(x => x.von === 'hand')); assert.deepEqual(h.filter(x => x.nr >= n).map(x => [x.spaetAn, x.spaetAb]), [[12, 8], [8, 8], [8, 8], [8, 8]], 'Aufenthalt von vier Minuten baut Verspätung ab');
   ok(k, { art: 'gleis', zug: nr, halte: [n], gleis: '202' }); assert.equal(fahrt(k, nr).halte.find(x => x.nr === n)!.gleisNeu, '202'); nein(k, { art: 'gleis', zug: nr, halte: [n], gleis: '101' }, /gibt es an diesem Halt nicht/);
-  ok(k, { art: 'prognose', zug: nr, halte: [0], minuten: 4 }); ok(k, { art: 'stoerung', grund: 34, text: 'Signal 2A' }); assert.equal(fahrt(k, nr).stoerung, 34); ok(k, { art: 'grund', zug: nr, grund: 31 }); assert.equal(fahrt(k, nr).stoerung, undefined);
-  ok(k, { art: 'qualitaet', zug: nr, schluessel: [85, 85, 1234] }); assert.deepEqual(fahrt(k, nr).qualitaet, [85]); ok(k, { art: 'freitext', zug: nr, text: ' Hallo\n Welt ' }); assert.equal(fahrt(k, nr).freitext, 'Hallo Welt');
+  ok(k, { art: 'prognose', zug: nr, halte: [0], minuten: 4 }); ok(k, { art: 'stoerung', grund: 34, text: 'Signal 2A' }); assert.equal(fahrt(k, nr).grund, 34); ok(k, { art: 'grund', zug: nr, halte: [1, 2], grund: 31 }); assert.deepEqual(fahrt(k, nr).halte.filter(x => x.nr >= 0).map(x => x.grund), [34, 31, 31, 34, 34]);
+  ok(k, { art: 'qualitaet', zug: nr, schluessel: [85, 85, 1234] }); assert.deepEqual(fahrt(k, nr).qualitaet, [85]);
   const vorher = JSON.stringify(risBild(k)); k = new Kern(k.paket, k.profil, JSON.parse(JSON.stringify(k.z))); assert.equal(JSON.stringify(risBild(k)), vorher); ok(k, { art: 'stoerungEnde', nr: 1 }); assert.equal(risBild(k).stoerungen.length, 0);
 });
 test('RIS: Unsinnige Eingaben werden abgelehnt und ändern nichts', () => {
-  const k = neu(); for (const w of [{}, { art: 'x', zug: '3851' }, { art: 'ausfall', zug: '__proto__', an: true }, { art: 'prognose', zug: '3851', halte: [0], minuten: 1.5 }, { art: 'prognose', zug: '3851', halte: [99], minuten: 5 }, { art: 'grund', zug: '3851', grund: 'constructor' }, { art: 'stoerung', grund: 1 }, { art: 'haltausfall', zug: '32551', halte: [0], an: true }]) assert.equal(risEingabe(k, w).ok, false, JSON.stringify(w)); assert.deepEqual(k.z.ris!.fahrten, {});
+  const k = neu(); for (const w of [{}, { art: 'x', zug: '3851' }, { art: 'ausfall', zug: '__proto__', an: true }, { art: 'prognose', zug: '3851', halte: [0], minuten: 1.5 }, { art: 'prognose', zug: '3851', halte: [99], minuten: 5 }, { art: 'grund', zug: '3851', halte: [0], grund: 'constructor' }, { art: 'mitarbeiter', zug: '3851', an: ['toString'], text: 'x' }, { art: 'mitarbeiter', zug: '3851', an: ['tf'], text: ' ' }, { art: 'stoerung', grund: 1 }, { art: 'haltausfall', zug: '32551', halte: [0], an: true }]) assert.equal(risEingabe(k, w).ok, false, JSON.stringify(w)); assert.deepEqual(k.z.ris!.fahrten, {});
 });
 test('RIS: Eingaben gelten nach einer Pause am selben Tag weiter, auch für die Automatik', () => {
   const p = json('../stellwerke/rottenburg.json'), profil = json('../profile/l90.json'), k = uebernimm(p, profil, '2027-01-14', 9 * 3600), halt = plan(k, '32516').halte!.findIndex(h => h.gleis === '402');
   ok(k, { art: 'ausfall', zug: '32515', an: true }); ok(k, { art: 'haltausfall', zug: '32516', halte: [halt], an: true });
   const spaeter = uebernimm(p, profil, '2027-01-14', 11 * 3600, k.z.ris); assert.equal(spaeter.z.laeufe!['32515'], undefined); assert.ok(spaeter.z.laeufe!['32516']!.fertig); assert.equal(spaeter.z.laeufe!['32516']!.halte[halt]?.an, undefined); assert.deepEqual(spaeter.z.meldungen.filter(m => m.art === 'stoerung'), []);
+});
+test('RIS: IST-Meldungen an jeder Betriebsstelle, auch bei Durchfahrt, und danach gilt wieder die automatische Prognose', () => {
+  const k = neu(), nr = '32500'; assert.deepEqual([fahrt(k, nr).ist, fahrt(k, nr).halte.every(h => h.von === '')], [[], true]);
+  fahreBis(k, 17700); assert.deepEqual(fahrt(k, nr).ist, [{ zeit: 17640, ort: 'Horb', art: 'Abfahrt', spaet: 0 }]); assert.equal(fahrt(k, nr).halte[1]!.von, 'auto');
+  ok(k, { art: 'prognose', zug: nr, halte: [1], minuten: 20 }); const bier = () => fahrt(k, nr).halte.find(h => h.name === 'Bieringen')!; assert.deepEqual([bier().von, bier().spaetAb], ['hand', 20]);
+  fahreBis(k, 18400); assert.equal(fahrt(k, nr).ist[0]!.ort, 'Eyach'); assert.deepEqual([bier().von, bier().spaetAb], ['auto', 0]); nein(k, { art: 'gleis', zug: nr, halte: [0], gleis: '502' }, /hinter sich/);
+  fahreBis(k, 20400); const f = fahrt(k, nr); assert.equal(f.stand, 'x'); assert.deepEqual(f.ist.map(i => `${i.ort} ${i.art}`).reverse().filter(x => !/Ankunft/.test(x)), ['Horb Abfahrt', 'Eyach Abfahrt', 'Bieringen Abfahrt', 'Bad Niedernau Abfahrt', 'Rottenburg Abfahrt', 'Kiebingen Abfahrt', 'Kilchberg Durchfahrt']); assert.equal(f.ist[0]!.ort, 'Tübingen Hbf');
+});
+test('RIS: Gestellte Fahrstraße meldet den Gleiswechsel, Nachrichten an Mitarbeiter werden gelesen', () => {
+  const k = neu(), nr = '32500'; k.laufe(490); assert.ok(k.z.zuege.some(z => z.plan === nr)); const eyach = () => fahrt(k, nr).halte.find(h => h.name === 'Eyach')!.gleisNeu;
+  assert.equal(eyach(), undefined); assert.ok(k.bediene('5F.5P2').ok); assert.equal(eyach(), '502');
+  ok(k, { art: 'mitarbeiter', zug: nr, an: ['tf', 'tp'], text: 'Kreuzung in Eyach' }); ok(k, { art: 'gleis', zug: nr, halte: [3], gleis: '201', melden: true, intern: 'Bitte ansagen' }); const n = () => fahrt(k, nr).nachrichten;
+  assert.deepEqual(n().map(m => [m.text, m.gelesen.length, m.gelesen.every(x => x === null)]), [['Rottenburg heute Gleis 1 statt 2. Bitte ansagen', 3, true], ['Kreuzung in Eyach', 2, true]]); k.laufe(90); assert.ok(n().every(m => m.gelesen.every(x => x !== null)));
 });

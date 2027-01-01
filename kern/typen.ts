@@ -30,7 +30,7 @@ export interface FahrplanEintrag {
   linie?: string; start?: string; ziel?: string; startzeit?: number; zielzeit?: number; wird?: string;
 }
 /** Wahrer Lauf eines Zuges. `halte` folgt der Reihenfolge im Fahrplan. */
-export interface Zuglauf { halte: { an?: number; ab?: number; gleis?: string }[]; fertig?: boolean }
+export interface Zuglauf { halte: { an?: number; ab?: number; gleis?: string }[]; durch?: { gleis: string; zeit: number }[]; fertig?: boolean }
 export interface Ansicht {
   breite: number; hoehe: number;
   gleise: Record<string, Punkt[]>;
@@ -105,11 +105,13 @@ export interface Zustand {
   lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>; tag?: string; ris?: RisZustand;
   ereignisse?: EreignisZustand;
 }
-/** Eingaben der Reisendeninformation. `halte` ist nach der Nummer des Halts im Fahrplan geordnet, `grund` und `qualitaet` sind Schlüssel aus kern/ris.ts. */
-export interface RisHalt { ausfall?: boolean; prognose?: number; gleis?: string }
-export interface RisFahrt { ausfall?: boolean; grund?: number; qualitaet?: number[]; freitext?: string; halte?: Record<number, RisHalt> }
+/** Eingaben der Reisendeninformation. `halte` ist nach der Nummer des Halts im Fahrplan geordnet, `seit` ist die Uhrzeit der Prognose, `grund` und `qualitaet` sind Schlüssel aus kern/ris.ts. */
+export interface RisHalt { ausfall?: boolean; prognose?: number; seit?: number; gleis?: string; grund?: number }
+export interface RisFahrt { ausfall?: boolean; qualitaet?: number[]; halte?: Record<number, RisHalt> }
 export interface RisStoerung { nr: number; seit: number; grund: number; text: string }
 /** Zeile der TP-Meldungen: was wann zu einem Zug eingegeben wurde. */
 export interface RisMeldung { zug: string; zeit: number; text: string }
-export interface RisZustand { fahrten: Record<string, RisFahrt>; stoerungen: RisStoerung[]; nr: number; protokoll?: RisMeldung[] }
+/** Interne Meldung an Mitarbeiter. `gelesen` nennt je Empfänger die Uhrzeit der Lesebestätigung, sie kann in der Zukunft liegen. */
+export interface RisNachricht { nr: number; zug: string; zeit: number; an: string[]; text: string; gelesen: number[] }
+export interface RisZustand { fahrten: Record<string, RisFahrt>; stoerungen: RisStoerung[]; nr: number; protokoll?: RisMeldung[]; nachrichten?: RisNachricht[] }
 export interface Antwort { ok: boolean; text: string }
