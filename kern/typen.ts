@@ -65,6 +65,8 @@ export interface Stellwerkspaket {
   abschnitte: AbschnittDaten[]; weichen: WeichenDaten[]; signale: SignalDaten[]; halttafeln: HalttafelDaten[];
   strecken: StreckenDaten[]; fahrstrassen: FahrstrassenDaten[]; dwegAufloesezeit: number;
   fahrplan: FahrplanEintrag[]; ansichten: { lupe: Ansicht; bereichsuebersicht: Ansicht } | { lupe: Lupenbild; lupen: Lupenbild[]; bereichsuebersicht: Lupenbild };
+  /** Uhrzeit, Datum und Züge folgen der echten Zeit in Deutschland. `fahrplan` ist dann ein gewöhnlicher Werktag, `fahrplanjahr` nennt die Züge je Datum. */
+  echtzeit?: boolean; fahrplanjahr?: { zuege: FahrplanEintrag[]; plaene: number[][]; kalender: Record<string, number> };
   bahnhoefe?: { id: string; name: string }[];
   bahnuebergaenge?: BahnuebergangDaten[]; quelle?: string; annahmen?: string[];
 }
@@ -106,7 +108,7 @@ export interface Zustand {
   abschnitte: Record<string, AbschnittZustand>; weichen: Record<string, WeichenZustand>; signale: Record<string, SignalZustand>;
   strecken: Record<string, StreckenZustand>; fahrstrassen: FahrstrassenZustand[]; zuege: ZugZustand[]; offen: string[];
   meldungen: Meldung[]; meldungsNr: number; zaehlwerk: number;
-  lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>;
+  lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>; tag?: string;
   /** Mitgeteilte Gleiswechsel: Zugnummer, Nummer des Halts, neues Gleis. */
   umleitung?: Record<string, Record<number, string>>;
   /** Züge, die der Nachbar auf Wunsch zurückhält. */

@@ -2,22 +2,45 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
+import { betriebstag, tagesplan, uebernimm } from '../kern/echtzeit.ts';
 import { zuglage } from '../kern/zuglage.ts';
 import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
-import { Funk } from '../kern/funk.ts';
-import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten } from '../kern/typen.ts';
+import { Funk, leererFunk } from '../kern/funk.ts';
+import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten, Zustand } from '../kern/typen.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 export const STELLWERKE = [{ id: 'rottenburg', name: 'Rottenburg (Neckar)', art: 'Bauart L90', text: 'Vier Bahnhöfe zwischen Tübingen und Horb: Kilchberg, Rottenburg, Bieringen und Eyach' }, { id: 'lindental', name: 'Lindental (Testbahnhof)', art: 'Bauart Siemens', text: 'Erfundener kleiner Bahnhof zum Üben' }];
 
+/** Bis zu so vielen Sekunden Rückstand holt das Spiel nach. Danach hat die Automatik den Dienst geführt. */
+const NACHHOLEN = 120;
+
 export class Spiel {
   wurzel: string; ordner: string; datei = ''; tempo = 1; pause = false; gefahren = 0; sekunden = 0; private rest = 0;
   paket!: Stellwerkspaket; profil!: Bauartprofil; kern!: Kern; platz!: Bedienplatz; funk!: Funk;
-  constructor(wurzel: string, ordner: string, id: string) { this.wurzel = wurzel; this.ordner = ordner; mkdirSync(ordner, { recursive: true }); this.oeffne(id); }
+  /** Nach einem Datumswechsel brauchen die Fenster den neuen Fahrplan. */
+  neuerTag = false; private jetzt: () => Date;
+  constructor(wurzel: string, ordner: string, id: string, jetzt = () => new Date()) { this.jetzt = jetzt; this.wurzel = wurzel; this.ordner = ordner; mkdirSync(ordner, { recursive: true }); this.oeffne(id); }
   oeffne(id: string) {
     this.paket = json(resolve(this.wurzel, `stellwerke/${id}.json`)); this.profil = json(resolve(this.wurzel, `profile/${this.paket.bauart}.json`)); this.datei = resolve(this.ordner, id + '.json');
-    this.kern = this.lade(); this.funk = new Funk(this.kern); this.funk.z.gespraech = null; this.platz = new Bedienplatz(this.kern); this.tempo = 1; this.pause = false; this.rest = 0;
+    this.setze(this.paket.echtzeit ? this.ladeEchtzeit() : this.lade()); this.tempo = 1; this.pause = false; this.rest = 0;
+  }
+  private setze(k: Kern) { this.kern = k; this.paket = k.paket; this.platz = new Bedienplatz(k); this.funk = new Funk(k); this.funk.z.gespraech = null; }
+  /** Nach einer Übernahme gelten Ereignisschalter, Rufliste und laufende Nummern weiter, offene Gespräche und Ereignisse nicht. */
+  private uebergib(alt: Zustand | null, k: Kern) {
+    if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32));
+    if (alt?.funk) k.z.funk = { ...leererFunk(), nr: alt.funk.nr, verlauf: alt.funk.verlauf }; return k;
+  }
+  private ladeEchtzeit(): Kern {
+    const { tag, zeit } = betriebstag(this.paket, this.jetzt()); let alt = null; try { if (existsSync(this.datei)) alt = json(this.datei); } catch (e) { console.error('Spielstand nicht geladen:', (e as Error).message); }
+    if (alt?.version === this.paket.version && alt.tag === tag) { const k = new Kern({ ...this.paket, fahrplan: tagesplan(this.paket, tag) }, this.profil, alt); if (Math.abs(zeit - k.zeit) <= NACHHOLEN) return k; }
+    return this.uebergib(alt, uebernimm(this.paket, this.profil, tag, zeit));
+  }
+  /** Führt die Spieluhr der echten Uhr nach. */
+  private folgeUhr() {
+    const { tag, zeit } = betriebstag(this.paket, this.jetzt()), rest = zeit - this.kern.zeit;
+    if (tag !== this.kern.z.tag || Math.abs(rest) > NACHHOLEN) { this.neuerTag ||= tag !== this.kern.z.tag; const zw = this.kern.z.zaehlwerk; this.setze(this.uebergib(this.kern.z, uebernimm(this.paket, this.profil, tag, zeit))); this.kern.z.zaehlwerk = zw; return 0; }
+    return Math.max(0, Math.round(rest * TAKTE_JE_SEKUNDE));
   }
   private lade(): Kern {
     if (!existsSync(this.datei)) return new Kern(this.paket, this.profil);
@@ -26,11 +49,11 @@ export class Spiel {
   }
   speichere() { writeFileSync(this.datei + '.neu', JSON.stringify(this.kern.z)); renameSync(this.datei + '.neu', this.datei); }
   laufe(sekunden: number) {
-    if (this.pause) return; this.sekunden += sekunden; this.rest += sekunden * (this.funk.aktiv ? 1 : this.tempo) * TAKTE_JE_SEKUNDE; // Gespräche laufen in Echtzeit
+    if (this.paket.echtzeit) { this.sekunden += sekunden; this.rest = this.folgeUhr(); } else { if (this.pause) return; this.sekunden += sekunden; this.rest += sekunden * (this.funk.aktiv ? 1 : this.tempo) * TAKTE_JE_SEKUNDE; }
     while (this.rest >= 1) { const vorher = this.kern.z.zuege; this.kern.takt(); this.funk.takt(); this.rest--; if (this.kern.z.zuege !== vorher) this.gefahren += vorher.filter(z => !this.kern.z.zuege.includes(z)).length; }
   }
   handle(typ: string, w: unknown) {
-    const { platz, kern } = this;
+    const { platz, kern } = this; if (this.paket.echtzeit && (typ === 'tempo' || typ === 'pause')) return;
     switch (typ) {
       case 'eingabe': if (typeof w === 'string') platz.setze(w); break;
       case 'verarbeiten': platz.verarbeiten(); this.speichere(); break; case 'kf1': platz.kf1(); break; case 'kf2': platz.kf2(); this.speichere(); break;
@@ -61,6 +84,6 @@ export class Spiel {
   }
   aufbau() {
     const p = this.paket;
-    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, gleisorte: Object.fromEntries(p.abschnitte.filter(a => a.bahnhof).map(a => [a.id, p.bahnhoefe?.find(b => b.id === a.bahnhof)?.name ?? p.name])), bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: STELLWERKE });
+    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, echtzeit: p.echtzeit ?? false, tag: this.kern.z.tag ?? '', gleisorte: Object.fromEntries(p.abschnitte.filter(a => a.bahnhof).map(a => [a.id, p.bahnhoefe?.find(b => b.id === a.bahnhof)?.name ?? p.name])), bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: STELLWERKE });
   }
 }
