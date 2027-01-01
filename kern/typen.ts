@@ -158,7 +158,7 @@ export interface FunkZustand {
   verlauf: { zeit: number; name: string; art: 'an' | 'ab' | 'verpasst'; ruf?: string; dauer?: number; partner: { art: string; id: string } }[];
   rang: Record<string, Rangierauftrag>; steht: Record<string, number>; naechster: Record<string, number>; gemeldet: string[]; nummern: Record<string, string>;
   /** Abgehende Züge: angeboten und abgelehnt, angenommen oder mit Minute abgemeldet. */
-  zugmeldungen?: Record<string, { stand: 'wartet' | 'gerufen' | 'angenommen' | 'abgemeldet'; minute?: number }>;
+  zugmeldungen?: Record<string, { stand: 'wartet' | 'gerufen' | 'angenommen' | 'abgemeldet'; minute?: number; nach?: string; offen?: boolean }>;
   entwurf?: Entwurf; befehle?: Ausgabe[]; befehlNr?: number;
 }
 /** Eingaben in LeiDis. `ursachen` ist nach Zug, Betriebsstelle und Fahrstatus geordnet: 32514/TRT/4. `durch` nennt dazu den verursachenden Zug. */

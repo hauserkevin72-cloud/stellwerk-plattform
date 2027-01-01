@@ -109,6 +109,14 @@ test('Zugmeldung nach Ril 408.0221: anbieten, abmelden, wiederholen, richtig, zu
   f.sage('Berichtigte Zugmeldung, Abmeldung für Zug 2358 wird zurückgenommen'); f.sage('Richtig'); assert.equal(f.z.zugmeldungen!['2358'], undefined); laufe(5);
 });
 
+test('Wer den Zug annimmt, gibt die Erlaubnis: Tübingen und Horb', () => {
+  for (const [nach, von] of [['1TT', '5TH'], ['5TH', '1TT']] as const) {
+    const { k, f, ruf, letztes, laufe } = neu([G('2358', { von, nach, gleis: '102', halte: [] })]); steht(k, '102', { nr: '2358', laenge: 55 }); const s = k.z.strecken[nach]!;
+    ruf(nach, 'stelle'); s.erlaubnis = 'nachbar'; f.sage('Zugmeldung, wird Zug zwo drei fünf acht angenommen?'); assert.equal(letztes(), 'Zug 2358 ja.'); assert.equal(s.erlaubnis, 'eigen');
+    f.sage(f.lage().vorschlaege[0]!); f.sage('Ja, richtig'); laufe(2); assert.equal(f.z.zugmeldungen!['2358']!.stand, 'abgemeldet'); assert.equal(s.erlaubnis, 'eigen');
+  }
+});
+
 test('Nachbar bietet an: annehmen, Abmeldung wiederholen, ablehnen, jetzt ja', () => {
   const { k, f, letztes, bis, ruf } = neu([G('22801', { einbruch: 21720 })]); k.z.strecken['1TT']!.erlaubnis = 'eigen'; bis(() => f.z.anrufe.length, 30); f.annehmen(); f.sage('Hier ist Fahrdienstleiter Rottenburg'); assert.match(letztes(), /Zugmeldung\. Wird Zug 22801 angenommen\?$/);
   f.sage('Nein, warten'); assert.match(letztes(), /wiederhole: Nein warten/); f.auflegen(); assert.deepEqual(k.z.zurueck, ['22801']); ruf('1TT', 'stelle'); f.sage('Zugmeldung, jetzt Zug 22801 ja'); assert.equal(letztes(), 'Zug 22801 Tübingen voraussichtlich ab 02.');
