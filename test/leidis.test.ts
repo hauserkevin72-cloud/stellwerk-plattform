@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { tagesplan, uebernimm } from '../kern/echtzeit.ts';
 import { Kern } from '../kern/kern.ts';
-import { betriebsstellen, leidisBild, leidisEingabe } from '../kern/leidis.ts';
+import { URSACHEN, betriebsstellen, leidisBild, leidisEingabe } from '../kern/leidis.ts';
 import { risEingabe } from '../kern/ris.ts';
 import type { Stellwerkspaket } from '../kern/typen.ts';
 
@@ -32,6 +32,9 @@ test('LeiDis: Zusatzverspätung ab 90 Sekunden lässt sich begründen, falsche E
   const v = zug(k, '32519').verspaetungen; assert.equal(v.length, 1); assert.deepEqual([v[0]!.bst, v[0]!.fs, v[0]!.code], ['TRT', 4, undefined]); const w = { art: 'ursache', zug: '32519', bst: 'TRT', fs: 4 };
   for (const code of ['x', 999, {}, undefined, 'toString']) assert.equal(leidisEingabe(k, { ...w, code }).ok, false); assert.equal(leidisEingabe(k, { ...w, bst: 'THB', code: 64 }).ok, false); assert.equal(leidisEingabe(k, { ...w, zug: '1', code: 64 }).ok, false); assert.equal(leidisEingabe(k, { zug: '32519' }).ok, false);
   assert.ok(leidisEingabe(k, { ...w, code: 64 }).ok); assert.equal(zug(k, '32519').verspaetungen[0]!.code, 64); assert.ok(leidisEingabe(k, { ...w, code: null }).ok); assert.equal(zug(k, '32519').verspaetungen[0]!.code, undefined);
+  assert.equal(Object.keys(URSACHEN).length, 53); assert.equal(leidisEingabe(k, { ...w, code: 96 }).ok, false, '96 nicht als Erstkodierung'); assert.equal(leidisEingabe(k, { ...w, code: 27 }).ok, false, 'seit 13.12.2026 gestrichen');
+  for (const durch of [undefined, '', '32519', 'abc']) assert.equal(leidisEingabe(k, { ...w, code: 92, durch }).ok, false); assert.match(leidisEingabe(k, { ...w, code: 92, durch: '32518' }).text, /92 - Zugfolge - betroffener Zug war verspätet, Zug 32518$/);
+  assert.ok(leidisEingabe(k, { ...w, code: 64 }).ok); assert.equal(zug(k, '32519').verspaetungen[0]!.durch, undefined); assert.ok(leidisEingabe(k, { ...w, code: 96 }).ok);
   assert.equal(leidisEingabe(k, { art: 'bemerkung', zug: '32519', text: '  ' }).ok, false); assert.ok(leidisEingabe(k, { art: 'bemerkung', zug: '32519', text: ' Tür\n gestört ' + 'x'.repeat(400) }).ok); assert.match(zug(k, '32519').bemerkungen[0]!.text, /^Tür gestört x+$/); assert.equal(zug(k, '32519').bemerkungen[0]!.text.length, 200);
 });
 
