@@ -106,6 +106,30 @@
    "kf": true,
    "beleg": "Handbuch L90"
   },
+  "ANN": {
+   "text": "Zug annehmen",
+   "element": "zugnummer",
+   "kf": false,
+   "beleg": "Handbuch L90"
+  },
+  "ANB": {
+   "text": "Zug anbieten",
+   "element": "zugnummer",
+   "kf": false,
+   "beleg": "Handbuch L90"
+  },
+  "ERS": {
+   "text": "Zugnummer ersetzen",
+   "element": "zugnummer",
+   "kf": false,
+   "beleg": "Handbuch L90"
+  },
+  "LOE": {
+   "text": "Zugnummer löschen",
+   "element": "zugnummer",
+   "kf": false,
+   "beleg": "Handbuch L90"
+  },
   "EA": {
    "text": "Erlaubnis abgeben",
    "element": "strecke",

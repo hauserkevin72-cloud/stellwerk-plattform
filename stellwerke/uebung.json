@@ -1,0 +1,7551 @@
+{
+ "format": 1,
+ "id": "uebung",
+ "name": "Testhausen (Übungsstellwerk)",
+ "version": "1.0.0",
+ "bauart": "l90",
+ "bezirk": "",
+ "streckennummer": "9999",
+ "beginn": 12600,
+ "dwegAufloesezeit": 40,
+ "bahnhoefe": [
+  {
+   "id": "1",
+   "name": "Testhausen"
+  }
+ ],
+ "betriebsstellen": [
+  {
+   "id": "XAF",
+   "name": "Altfeld",
+   "km": 18.2,
+   "strecke": "1XAF"
+  },
+  {
+   "id": "XTH",
+   "name": "Testhausen",
+   "km": 24.6,
+   "bahnhof": "1"
+  },
+  {
+   "id": "XMG",
+   "name": "Mühlgrund",
+   "km": 27.9,
+   "halt": "Mühlgrund"
+  },
+  {
+   "id": "XNH",
+   "name": "Neuhausen",
+   "km": 31.4,
+   "strecke": "1XNH"
+  }
+ ],
+ "abschnitte": [
+  {
+   "id": "181",
+   "art": "strecke",
+   "laenge": 5200,
+   "west": "121",
+   "ost": null
+  },
+  {
+   "id": "121",
+   "art": "gleis",
+   "laenge": 300,
+   "west": "1W1",
+   "ost": "181",
+   "bahnhof": "1"
+  },
+  {
+   "id": "101",
+   "art": "gleis",
+   "laenge": 420,
+   "west": "1W6",
+   "ost": "1W1",
+   "bahnhof": "1",
+   "bahnsteig": true
+  },
+  {
+   "id": "102",
+   "art": "gleis",
+   "laenge": 440,
+   "west": "1W5",
+   "ost": "1W2",
+   "bahnhof": "1",
+   "bahnsteig": true
+  },
+  {
+   "id": "103",
+   "art": "gleis",
+   "laenge": 400,
+   "west": "1W4",
+   "ost": "1W3",
+   "bahnhof": "1",
+   "bahnsteig": true
+  },
+  {
+   "id": "104",
+   "art": "gleis",
+   "laenge": 620,
+   "west": "1W4",
+   "ost": "1W3",
+   "bahnhof": "1"
+  },
+  {
+   "id": "111",
+   "art": "gleis",
+   "laenge": 320,
+   "west": "191",
+   "ost": "1W6",
+   "bahnhof": "1"
+  },
+  {
+   "id": "191",
+   "art": "strecke",
+   "laenge": 4600,
+   "west": null,
+   "ost": "111",
+   "haltepunkt": {
+    "name": "Mühlgrund",
+    "meter": 2100
+   }
+  }
+ ],
+ "weichen": [
+  {
+   "id": "1W1",
+   "laenge": 70,
+   "spitze": "ost",
+   "laufzeit": 6,
+   "bahnhof": "1",
+   "spitzeNach": "121",
+   "plus": "1W2",
+   "minus": "101"
+  },
+  {
+   "id": "1W2",
+   "laenge": 70,
+   "spitze": "ost",
+   "laufzeit": 6,
+   "bahnhof": "1",
+   "spitzeNach": "1W1",
+   "plus": "102",
+   "minus": "1W3"
+  },
+  {
+   "id": "1W3",
+   "laenge": 70,
+   "spitze": "ost",
+   "laufzeit": 6,
+   "bahnhof": "1",
+   "spitzeNach": "1W2",
+   "plus": "103",
+   "minus": "104"
+  },
+  {
+   "id": "1W6",
+   "laenge": 70,
+   "spitze": "west",
+   "laufzeit": 6,
+   "bahnhof": "1",
+   "spitzeNach": "111",
+   "plus": "1W5",
+   "minus": "101"
+  },
+  {
+   "id": "1W5",
+   "laenge": 70,
+   "spitze": "west",
+   "laufzeit": 6,
+   "bahnhof": "1",
+   "spitzeNach": "1W6",
+   "plus": "102",
+   "minus": "1W4"
+  },
+  {
+   "id": "1W4",
+   "laenge": 70,
+   "spitze": "west",
+   "laufzeit": 6,
+   "bahnhof": "1",
+   "spitzeNach": "1W5",
+   "plus": "103",
+   "minus": "104"
+  }
+ ],
+ "signale": [
+  {
+   "id": "1A",
+   "art": "einfahr",
+   "abschnitt": "181",
+   "richtung": "west"
+  },
+  {
+   "id": "1F",
+   "art": "einfahr",
+   "abschnitt": "191",
+   "richtung": "ost"
+  },
+  {
+   "id": "1N1",
+   "art": "ausfahr",
+   "abschnitt": "101",
+   "richtung": "west"
+  },
+  {
+   "id": "1P1",
+   "art": "ausfahr",
+   "abschnitt": "101",
+   "richtung": "ost"
+  },
+  {
+   "id": "1N2",
+   "art": "ausfahr",
+   "abschnitt": "102",
+   "richtung": "west"
+  },
+  {
+   "id": "1P2",
+   "art": "ausfahr",
+   "abschnitt": "102",
+   "richtung": "ost"
+  },
+  {
+   "id": "1N3",
+   "art": "ausfahr",
+   "abschnitt": "103",
+   "richtung": "west"
+  },
+  {
+   "id": "1P3",
+   "art": "ausfahr",
+   "abschnitt": "103",
+   "richtung": "ost"
+  },
+  {
+   "id": "1N4",
+   "art": "ausfahr",
+   "abschnitt": "104",
+   "richtung": "west"
+  },
+  {
+   "id": "1P4",
+   "art": "ausfahr",
+   "abschnitt": "104",
+   "richtung": "ost"
+  }
+ ],
+ "halttafeln": [
+  {
+   "id": "G121X",
+   "abschnitt": "121",
+   "richtung": "ost"
+  }
+ ],
+ "strecken": [
+  {
+   "id": "1XAF",
+   "abschnitt": "181",
+   "nachbar": "Altfeld",
+   "seite": "ost",
+   "vmax": 100,
+   "bahnhof": "1",
+   "erlaubnisZuBeginn": "nachbar"
+  },
+  {
+   "id": "1XNH",
+   "abschnitt": "191",
+   "nachbar": "Neuhausen",
+   "seite": "west",
+   "vmax": 100,
+   "bahnhof": "1",
+   "erlaubnisZuBeginn": "nachbar"
+  }
+ ],
+ "bahnuebergaenge": [
+  {
+   "id": "BU25.1",
+   "name": "25,1",
+   "abschnitt": "111",
+   "schliesszeit": 35,
+   "oeffnungszeit": 10,
+   "hoechstzeit": 420
+  }
+ ],
+ "schluessel": [
+  {
+   "id": "1S1",
+   "name": "S1",
+   "abschnitt": "104",
+   "weichen": [
+    "11",
+    "13"
+   ],
+   "nach": "Sägewerk"
+  }
+ ],
+ "fahrstrassen": [
+  {
+   "id": "1A.1N1",
+   "zwischensignale": [],
+   "vmax": 60,
+   "art": "zug",
+   "start": "1A",
+   "ziel": "1N1",
+   "fahrweg": [
+    "121",
+    "1W1",
+    "101"
+   ],
+   "durchrutschweg": [
+    "1W6"
+   ],
+   "lagen": {
+    "1W1": "minus",
+    "1W6": "minus"
+   },
+   "flankenschutz": [
+    "1P2",
+    "1P3",
+    "1P4"
+   ]
+  },
+  {
+   "id": "1F.1P1",
+   "zwischensignale": [],
+   "vmax": 60,
+   "art": "zug",
+   "start": "1F",
+   "ziel": "1P1",
+   "fahrweg": [
+    "111",
+    "1W6",
+    "101"
+   ],
+   "durchrutschweg": [
+    "1W1"
+   ],
+   "lagen": {
+    "1W1": "minus",
+    "1W6": "minus"
+   },
+   "flankenschutz": [
+    "1N2",
+    "1N3",
+    "1N4"
+   ]
+  },
+  {
+   "id": "1N1.1XNH",
+   "zwischensignale": [],
+   "vmax": 60,
+   "art": "zug",
+   "start": "1N1",
+   "ziel": "1XNH",
+   "fahrweg": [
+    "1W6",
+    "111"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W6": "minus"
+   },
+   "flankenschutz": [
+    "1N2",
+    "1N3",
+    "1N4"
+   ],
+   "strecke": "1XNH"
+  },
+  {
+   "id": "1P1.1XAF",
+   "zwischensignale": [],
+   "vmax": 60,
+   "art": "zug",
+   "start": "1P1",
+   "ziel": "1XAF",
+   "fahrweg": [
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "minus"
+   },
+   "flankenschutz": [
+    "1P2",
+    "1P3",
+    "1P4"
+   ],
+   "strecke": "1XAF"
+  },
+  {
+   "id": "1P1-G121X",
+   "zwischensignale": [],
+   "vmax": 25,
+   "art": "rangier",
+   "start": "1P1",
+   "ziel": "G121X",
+   "fahrweg": [
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "minus"
+   },
+   "flankenschutz": []
+  },
+  {
+   "id": "1A.1N2",
+   "zwischensignale": [],
+   "vmax": 100,
+   "art": "zug",
+   "start": "1A",
+   "ziel": "1N2",
+   "fahrweg": [
+    "121",
+    "1W1",
+    "1W2",
+    "102"
+   ],
+   "durchrutschweg": [
+    "1W5",
+    "1W6"
+   ],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "plus",
+    "1W6": "plus",
+    "1W5": "plus"
+   },
+   "flankenschutz": [
+    "1P1",
+    "1P3",
+    "1P4"
+   ]
+  },
+  {
+   "id": "1F.1P2",
+   "zwischensignale": [],
+   "vmax": 100,
+   "art": "zug",
+   "start": "1F",
+   "ziel": "1P2",
+   "fahrweg": [
+    "111",
+    "1W6",
+    "1W5",
+    "102"
+   ],
+   "durchrutschweg": [
+    "1W2",
+    "1W1"
+   ],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "plus",
+    "1W6": "plus",
+    "1W5": "plus"
+   },
+   "flankenschutz": [
+    "1N1",
+    "1N3",
+    "1N4"
+   ]
+  },
+  {
+   "id": "1N2.1XNH",
+   "zwischensignale": [],
+   "vmax": 100,
+   "art": "zug",
+   "start": "1N2",
+   "ziel": "1XNH",
+   "fahrweg": [
+    "1W5",
+    "1W6",
+    "111"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W6": "plus",
+    "1W5": "plus"
+   },
+   "flankenschutz": [
+    "1N1",
+    "1N3",
+    "1N4"
+   ],
+   "strecke": "1XNH"
+  },
+  {
+   "id": "1P2.1XAF",
+   "zwischensignale": [],
+   "vmax": 100,
+   "art": "zug",
+   "start": "1P2",
+   "ziel": "1XAF",
+   "fahrweg": [
+    "1W2",
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "plus"
+   },
+   "flankenschutz": [
+    "1P1",
+    "1P3",
+    "1P4"
+   ],
+   "strecke": "1XAF"
+  },
+  {
+   "id": "1P2-G121X",
+   "zwischensignale": [],
+   "vmax": 25,
+   "art": "rangier",
+   "start": "1P2",
+   "ziel": "G121X",
+   "fahrweg": [
+    "1W2",
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "plus"
+   },
+   "flankenschutz": []
+  },
+  {
+   "id": "1A.1N3",
+   "zwischensignale": [],
+   "vmax": 60,
+   "art": "zug",
+   "start": "1A",
+   "ziel": "1N3",
+   "fahrweg": [
+    "121",
+    "1W1",
+    "1W2",
+    "1W3",
+    "103"
+   ],
+   "durchrutschweg": [
+    "1W4",
+    "1W5",
+    "1W6"
+   ],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "minus",
+    "1W3": "plus",
+    "1W6": "plus",
+    "1W5": "minus",
+    "1W4": "plus"
+   },
+   "flankenschutz": [
+    "1P1",
+    "1P2",
+    "1P4"
+   ]
+  },
+  {
+   "id": "1F.1P3",
+   "zwischensignale": [],
+   "vmax": 60,
+   "art": "zug",
+   "start": "1F",
+   "ziel": "1P3",
+   "fahrweg": [
+    "111",
+    "1W6",
+    "1W5",
+    "1W4",
+    "103"
+   ],
+   "durchrutschweg": [
+    "1W3",
+    "1W2",
+    "1W1"
+   ],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "minus",
+    "1W3": "plus",
+    "1W6": "plus",
+    "1W5": "minus",
+    "1W4": "plus"
+   },
+   "flankenschutz": [
+    "1N1",
+    "1N2",
+    "1N4"
+   ]
+  },
+  {
+   "id": "1N3.1XNH",
+   "zwischensignale": [],
+   "vmax": 60,
+   "art": "zug",
+   "start": "1N3",
+   "ziel": "1XNH",
+   "fahrweg": [
+    "1W4",
+    "1W5",
+    "1W6",
+    "111"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W6": "plus",
+    "1W5": "minus",
+    "1W4": "plus"
+   },
+   "flankenschutz": [
+    "1N1",
+    "1N2",
+    "1N4"
+   ],
+   "strecke": "1XNH"
+  },
+  {
+   "id": "1P3.1XAF",
+   "zwischensignale": [],
+   "vmax": 60,
+   "art": "zug",
+   "start": "1P3",
+   "ziel": "1XAF",
+   "fahrweg": [
+    "1W3",
+    "1W2",
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "minus",
+    "1W3": "plus"
+   },
+   "flankenschutz": [
+    "1P1",
+    "1P2",
+    "1P4"
+   ],
+   "strecke": "1XAF"
+  },
+  {
+   "id": "1P3-G121X",
+   "zwischensignale": [],
+   "vmax": 25,
+   "art": "rangier",
+   "start": "1P3",
+   "ziel": "G121X",
+   "fahrweg": [
+    "1W3",
+    "1W2",
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "minus",
+    "1W3": "plus"
+   },
+   "flankenschutz": []
+  },
+  {
+   "id": "1A.1N4",
+   "zwischensignale": [],
+   "vmax": 40,
+   "art": "zug",
+   "start": "1A",
+   "ziel": "1N4",
+   "fahrweg": [
+    "121",
+    "1W1",
+    "1W2",
+    "1W3",
+    "104"
+   ],
+   "durchrutschweg": [
+    "1W4",
+    "1W5",
+    "1W6"
+   ],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "minus",
+    "1W3": "minus",
+    "1W6": "plus",
+    "1W5": "minus",
+    "1W4": "minus"
+   },
+   "flankenschutz": [
+    "1P1",
+    "1P2",
+    "1P3"
+   ]
+  },
+  {
+   "id": "1F.1P4",
+   "zwischensignale": [],
+   "vmax": 40,
+   "art": "zug",
+   "start": "1F",
+   "ziel": "1P4",
+   "fahrweg": [
+    "111",
+    "1W6",
+    "1W5",
+    "1W4",
+    "104"
+   ],
+   "durchrutschweg": [
+    "1W3",
+    "1W2",
+    "1W1"
+   ],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "minus",
+    "1W3": "minus",
+    "1W6": "plus",
+    "1W5": "minus",
+    "1W4": "minus"
+   },
+   "flankenschutz": [
+    "1N1",
+    "1N2",
+    "1N3"
+   ]
+  },
+  {
+   "id": "1N4.1XNH",
+   "zwischensignale": [],
+   "vmax": 40,
+   "art": "zug",
+   "start": "1N4",
+   "ziel": "1XNH",
+   "fahrweg": [
+    "1W4",
+    "1W5",
+    "1W6",
+    "111"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W6": "plus",
+    "1W5": "minus",
+    "1W4": "minus"
+   },
+   "flankenschutz": [
+    "1N1",
+    "1N2",
+    "1N3"
+   ],
+   "strecke": "1XNH"
+  },
+  {
+   "id": "1P4.1XAF",
+   "zwischensignale": [],
+   "vmax": 40,
+   "art": "zug",
+   "start": "1P4",
+   "ziel": "1XAF",
+   "fahrweg": [
+    "1W3",
+    "1W2",
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "minus",
+    "1W3": "minus"
+   },
+   "flankenschutz": [
+    "1P1",
+    "1P2",
+    "1P3"
+   ],
+   "strecke": "1XAF"
+  },
+  {
+   "id": "1P4-G121X",
+   "zwischensignale": [],
+   "vmax": 25,
+   "art": "rangier",
+   "start": "1P4",
+   "ziel": "G121X",
+   "fahrweg": [
+    "1W3",
+    "1W2",
+    "1W1",
+    "121"
+   ],
+   "durchrutschweg": [],
+   "lagen": {
+    "1W1": "plus",
+    "1W2": "minus",
+    "1W3": "minus"
+   },
+   "flankenschutz": []
+  }
+ ],
+ "fahrplan": [
+  {
+   "nr": "48011",
+   "gattung": "G",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "104",
+   "startzeit": 18810,
+   "zielzeit": 20640,
+   "einbruch": 18870,
+   "abfahrt": 20280,
+   "laenge": 520,
+   "achsen": 104,
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "104",
+     "ankunft": 19200,
+     "abfahrt": 20280
+    }
+   ]
+  },
+  {
+   "nr": "17110",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 19380,
+   "zielzeit": 20250,
+   "einbruch": 19440,
+   "abfahrt": 19920,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 19680,
+     "abfahrt": 19920
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 20100
+    }
+   ]
+  },
+  {
+   "nr": "17111",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 19470,
+   "zielzeit": 20280,
+   "einbruch": 19530,
+   "abfahrt": 19650,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 19650
+    },
+    {
+     "gleis": "102",
+     "ankunft": 19800,
+     "abfahrt": 19980
+    }
+   ]
+  },
+  {
+   "nr": "17112",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 22980,
+   "zielzeit": 23850,
+   "einbruch": 23040,
+   "abfahrt": 23520,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 23280,
+     "abfahrt": 23520
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 23700
+    }
+   ]
+  },
+  {
+   "nr": "17113",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 23070,
+   "zielzeit": 23880,
+   "einbruch": 23130,
+   "abfahrt": 23250,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 23250
+    },
+    {
+     "gleis": "102",
+     "ankunft": 23400,
+     "abfahrt": 23580
+    }
+   ]
+  },
+  {
+   "nr": "17212",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Testhausen",
+   "von": "1XAF",
+   "nach": "103",
+   "gleis": "103",
+   "startzeit": 23940,
+   "zielzeit": 24240,
+   "einbruch": 24000,
+   "abfahrt": 24240,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "ankunft": 24240,
+     "abfahrt": 24240
+    }
+   ],
+   "wird": "17213"
+  },
+  {
+   "nr": "4706",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "102",
+   "startzeit": 24780,
+   "zielzeit": 25650,
+   "einbruch": 24840,
+   "abfahrt": 25320,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "102",
+     "ankunft": 25080,
+     "abfahrt": 25320
+    }
+   ]
+  },
+  {
+   "nr": "4707",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "101",
+   "startzeit": 24870,
+   "zielzeit": 25680,
+   "einbruch": 24930,
+   "abfahrt": 25380,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 25200,
+     "abfahrt": 25380
+    }
+   ]
+  },
+  {
+   "nr": "17213",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Testhausen",
+   "ziel": "Altfeld",
+   "von": "103",
+   "nach": "1XAF",
+   "gleis": "103",
+   "startzeit": 25860,
+   "zielzeit": 26160,
+   "einbruch": 25860,
+   "abfahrt": 25860,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "abfahrt": 25860
+    }
+   ]
+  },
+  {
+   "nr": "17114",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 26580,
+   "zielzeit": 27450,
+   "einbruch": 26640,
+   "abfahrt": 27120,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 26880,
+     "abfahrt": 27120
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 27300
+    }
+   ]
+  },
+  {
+   "nr": "17115",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 26670,
+   "zielzeit": 27480,
+   "einbruch": 26730,
+   "abfahrt": 26850,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 26850
+    },
+    {
+     "gleis": "102",
+     "ankunft": 27000,
+     "abfahrt": 27180
+    }
+   ]
+  },
+  {
+   "nr": "17214",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Testhausen",
+   "von": "1XAF",
+   "nach": "103",
+   "gleis": "103",
+   "startzeit": 27540,
+   "zielzeit": 27840,
+   "einbruch": 27600,
+   "abfahrt": 27840,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "ankunft": 27840,
+     "abfahrt": 27840
+    }
+   ],
+   "wird": "17215"
+  },
+  {
+   "nr": "17215",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Testhausen",
+   "ziel": "Altfeld",
+   "von": "103",
+   "nach": "1XAF",
+   "gleis": "103",
+   "startzeit": 29460,
+   "zielzeit": 29760,
+   "einbruch": 29460,
+   "abfahrt": 29460,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "abfahrt": 29460
+    }
+   ]
+  },
+  {
+   "nr": "48116",
+   "gattung": "G",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "104",
+   "startzeit": 29520,
+   "zielzeit": 31590,
+   "einbruch": 29580,
+   "abfahrt": 31080,
+   "laenge": 520,
+   "achsen": 104,
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "104",
+     "ankunft": 30000,
+     "abfahrt": 31080
+    }
+   ]
+  },
+  {
+   "nr": "17116",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 30180,
+   "zielzeit": 31050,
+   "einbruch": 30240,
+   "abfahrt": 30720,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 30480,
+     "abfahrt": 30720
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 30900
+    }
+   ]
+  },
+  {
+   "nr": "17117",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 30270,
+   "zielzeit": 31080,
+   "einbruch": 30330,
+   "abfahrt": 30450,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 30450
+    },
+    {
+     "gleis": "102",
+     "ankunft": 30600,
+     "abfahrt": 30780
+    }
+   ]
+  },
+  {
+   "nr": "4708",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "102",
+   "startzeit": 31980,
+   "zielzeit": 32850,
+   "einbruch": 32040,
+   "abfahrt": 32520,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "102",
+     "ankunft": 32280,
+     "abfahrt": 32520
+    }
+   ]
+  },
+  {
+   "nr": "4709",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "101",
+   "startzeit": 32070,
+   "zielzeit": 32880,
+   "einbruch": 32130,
+   "abfahrt": 32580,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 32400,
+     "abfahrt": 32580
+    }
+   ]
+  },
+  {
+   "nr": "48019",
+   "gattung": "G",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "104",
+   "startzeit": 33210,
+   "zielzeit": 35040,
+   "einbruch": 33270,
+   "abfahrt": 34680,
+   "laenge": 520,
+   "achsen": 104,
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "104",
+     "ankunft": 33600,
+     "abfahrt": 34680
+    }
+   ]
+  },
+  {
+   "nr": "17118",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 33780,
+   "zielzeit": 34650,
+   "einbruch": 33840,
+   "abfahrt": 34320,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 34080,
+     "abfahrt": 34320
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 34500
+    }
+   ]
+  },
+  {
+   "nr": "17119",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 33870,
+   "zielzeit": 34680,
+   "einbruch": 33930,
+   "abfahrt": 34050,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 34050
+    },
+    {
+     "gleis": "102",
+     "ankunft": 34200,
+     "abfahrt": 34380
+    }
+   ]
+  },
+  {
+   "nr": "61300",
+   "gattung": "G",
+   "start": "Altfeld",
+   "ziel": "Testhausen",
+   "von": "1XAF",
+   "nach": "104",
+   "gleis": "104",
+   "startzeit": 36300,
+   "zielzeit": 36720,
+   "einbruch": 36360,
+   "abfahrt": 36720,
+   "laenge": 180,
+   "achsen": 40,
+   "vmax": 80,
+   "halte": [
+    {
+     "gleis": "104",
+     "ankunft": 36720,
+     "abfahrt": 36720
+    }
+   ],
+   "wird": "61301"
+  },
+  {
+   "nr": "17120",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 37380,
+   "zielzeit": 38250,
+   "einbruch": 37440,
+   "abfahrt": 37920,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 37680,
+     "abfahrt": 37920
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 38100
+    }
+   ]
+  },
+  {
+   "nr": "17121",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 37470,
+   "zielzeit": 38280,
+   "einbruch": 37530,
+   "abfahrt": 37650,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 37650
+    },
+    {
+     "gleis": "102",
+     "ankunft": 37800,
+     "abfahrt": 37980
+    }
+   ]
+  },
+  {
+   "nr": "61301",
+   "gattung": "G",
+   "start": "Testhausen",
+   "ziel": "Altfeld",
+   "von": "104",
+   "nach": "1XAF",
+   "gleis": "104",
+   "startzeit": 38700,
+   "zielzeit": 39060,
+   "einbruch": 38700,
+   "abfahrt": 38700,
+   "laenge": 180,
+   "achsen": 40,
+   "vmax": 80,
+   "halte": [
+    {
+     "gleis": "104",
+     "abfahrt": 38700
+    }
+   ]
+  },
+  {
+   "nr": "4710",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "102",
+   "startzeit": 39180,
+   "zielzeit": 40050,
+   "einbruch": 39240,
+   "abfahrt": 39720,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "102",
+     "ankunft": 39480,
+     "abfahrt": 39720
+    }
+   ]
+  },
+  {
+   "nr": "4711",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "101",
+   "startzeit": 39270,
+   "zielzeit": 40080,
+   "einbruch": 39330,
+   "abfahrt": 39780,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 39600,
+     "abfahrt": 39780
+    }
+   ]
+  },
+  {
+   "nr": "48023",
+   "gattung": "G",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "104",
+   "startzeit": 40410,
+   "zielzeit": 42240,
+   "einbruch": 40470,
+   "abfahrt": 41880,
+   "laenge": 520,
+   "achsen": 104,
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "104",
+     "ankunft": 40800,
+     "abfahrt": 41880
+    }
+   ]
+  },
+  {
+   "nr": "17122",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 40980,
+   "zielzeit": 41850,
+   "einbruch": 41040,
+   "abfahrt": 41520,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 41280,
+     "abfahrt": 41520
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 41700
+    }
+   ]
+  },
+  {
+   "nr": "17123",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 41070,
+   "zielzeit": 41880,
+   "einbruch": 41130,
+   "abfahrt": 41250,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 41250
+    },
+    {
+     "gleis": "102",
+     "ankunft": 41400,
+     "abfahrt": 41580
+    }
+   ]
+  },
+  {
+   "nr": "17124",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 44580,
+   "zielzeit": 45450,
+   "einbruch": 44640,
+   "abfahrt": 45120,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 44880,
+     "abfahrt": 45120
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 45300
+    }
+   ]
+  },
+  {
+   "nr": "17125",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 44670,
+   "zielzeit": 45480,
+   "einbruch": 44730,
+   "abfahrt": 44850,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 44850
+    },
+    {
+     "gleis": "102",
+     "ankunft": 45000,
+     "abfahrt": 45180
+    }
+   ]
+  },
+  {
+   "nr": "17224",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Testhausen",
+   "von": "1XAF",
+   "nach": "103",
+   "gleis": "103",
+   "startzeit": 45540,
+   "zielzeit": 45840,
+   "einbruch": 45600,
+   "abfahrt": 45840,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "ankunft": 45840,
+     "abfahrt": 45840
+    }
+   ],
+   "wird": "17225"
+  },
+  {
+   "nr": "4712",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "102",
+   "startzeit": 46380,
+   "zielzeit": 47250,
+   "einbruch": 46440,
+   "abfahrt": 46920,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "102",
+     "ankunft": 46680,
+     "abfahrt": 46920
+    }
+   ]
+  },
+  {
+   "nr": "4713",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "101",
+   "startzeit": 46470,
+   "zielzeit": 47280,
+   "einbruch": 46530,
+   "abfahrt": 46980,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 46800,
+     "abfahrt": 46980
+    }
+   ]
+  },
+  {
+   "nr": "17225",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Testhausen",
+   "ziel": "Altfeld",
+   "von": "103",
+   "nach": "1XAF",
+   "gleis": "103",
+   "startzeit": 47460,
+   "zielzeit": 47760,
+   "einbruch": 47460,
+   "abfahrt": 47460,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "abfahrt": 47460
+    }
+   ]
+  },
+  {
+   "nr": "17126",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 48180,
+   "zielzeit": 49050,
+   "einbruch": 48240,
+   "abfahrt": 48720,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 48480,
+     "abfahrt": 48720
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 48900
+    }
+   ]
+  },
+  {
+   "nr": "17127",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 48270,
+   "zielzeit": 49080,
+   "einbruch": 48330,
+   "abfahrt": 48450,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 48450
+    },
+    {
+     "gleis": "102",
+     "ankunft": 48600,
+     "abfahrt": 48780
+    }
+   ]
+  },
+  {
+   "nr": "17226",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Testhausen",
+   "von": "1XAF",
+   "nach": "103",
+   "gleis": "103",
+   "startzeit": 49140,
+   "zielzeit": 49440,
+   "einbruch": 49200,
+   "abfahrt": 49440,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "ankunft": 49440,
+     "abfahrt": 49440
+    }
+   ],
+   "wird": "17227"
+  },
+  {
+   "nr": "17227",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Testhausen",
+   "ziel": "Altfeld",
+   "von": "103",
+   "nach": "1XAF",
+   "gleis": "103",
+   "startzeit": 51060,
+   "zielzeit": 51360,
+   "einbruch": 51060,
+   "abfahrt": 51060,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "abfahrt": 51060
+    }
+   ]
+  },
+  {
+   "nr": "48128",
+   "gattung": "G",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "104",
+   "startzeit": 51120,
+   "zielzeit": 53190,
+   "einbruch": 51180,
+   "abfahrt": 52680,
+   "laenge": 520,
+   "achsen": 104,
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "104",
+     "ankunft": 51600,
+     "abfahrt": 52680
+    }
+   ]
+  },
+  {
+   "nr": "17128",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 51780,
+   "zielzeit": 52650,
+   "einbruch": 51840,
+   "abfahrt": 52320,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 52080,
+     "abfahrt": 52320
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 52500
+    }
+   ]
+  },
+  {
+   "nr": "17129",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 51870,
+   "zielzeit": 52680,
+   "einbruch": 51930,
+   "abfahrt": 52050,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 52050
+    },
+    {
+     "gleis": "102",
+     "ankunft": 52200,
+     "abfahrt": 52380
+    }
+   ]
+  },
+  {
+   "nr": "4714",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "102",
+   "startzeit": 53580,
+   "zielzeit": 54450,
+   "einbruch": 53640,
+   "abfahrt": 54120,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "102",
+     "ankunft": 53880,
+     "abfahrt": 54120
+    }
+   ]
+  },
+  {
+   "nr": "4715",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "101",
+   "startzeit": 53670,
+   "zielzeit": 54480,
+   "einbruch": 53730,
+   "abfahrt": 54180,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 54000,
+     "abfahrt": 54180
+    }
+   ]
+  },
+  {
+   "nr": "17130",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 55380,
+   "zielzeit": 56250,
+   "einbruch": 55440,
+   "abfahrt": 55920,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 55680,
+     "abfahrt": 55920
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 56100
+    }
+   ]
+  },
+  {
+   "nr": "17131",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 55470,
+   "zielzeit": 56280,
+   "einbruch": 55530,
+   "abfahrt": 55650,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 55650
+    },
+    {
+     "gleis": "102",
+     "ankunft": 55800,
+     "abfahrt": 55980
+    }
+   ]
+  },
+  {
+   "nr": "17230",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Testhausen",
+   "von": "1XAF",
+   "nach": "103",
+   "gleis": "103",
+   "startzeit": 56340,
+   "zielzeit": 56640,
+   "einbruch": 56400,
+   "abfahrt": 56640,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "ankunft": 56640,
+     "abfahrt": 56640
+    }
+   ],
+   "wird": "17231"
+  },
+  {
+   "nr": "17231",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Testhausen",
+   "ziel": "Altfeld",
+   "von": "103",
+   "nach": "1XAF",
+   "gleis": "103",
+   "startzeit": 58260,
+   "zielzeit": 58560,
+   "einbruch": 58260,
+   "abfahrt": 58260,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "abfahrt": 58260
+    }
+   ]
+  },
+  {
+   "nr": "17132",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 58980,
+   "zielzeit": 59850,
+   "einbruch": 59040,
+   "abfahrt": 59520,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 59280,
+     "abfahrt": 59520
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 59700
+    }
+   ]
+  },
+  {
+   "nr": "17133",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 59070,
+   "zielzeit": 59880,
+   "einbruch": 59130,
+   "abfahrt": 59250,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 59250
+    },
+    {
+     "gleis": "102",
+     "ankunft": 59400,
+     "abfahrt": 59580
+    }
+   ]
+  },
+  {
+   "nr": "17232",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Testhausen",
+   "von": "1XAF",
+   "nach": "103",
+   "gleis": "103",
+   "startzeit": 59940,
+   "zielzeit": 60240,
+   "einbruch": 60000,
+   "abfahrt": 60240,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "ankunft": 60240,
+     "abfahrt": 60240
+    }
+   ],
+   "wird": "17233"
+  },
+  {
+   "nr": "4716",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "102",
+   "startzeit": 60780,
+   "zielzeit": 61650,
+   "einbruch": 60840,
+   "abfahrt": 61320,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "102",
+     "ankunft": 61080,
+     "abfahrt": 61320
+    }
+   ]
+  },
+  {
+   "nr": "4717",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "101",
+   "startzeit": 60870,
+   "zielzeit": 61680,
+   "einbruch": 60930,
+   "abfahrt": 61380,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 61200,
+     "abfahrt": 61380
+    }
+   ]
+  },
+  {
+   "nr": "17233",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Testhausen",
+   "ziel": "Altfeld",
+   "von": "103",
+   "nach": "1XAF",
+   "gleis": "103",
+   "startzeit": 61860,
+   "zielzeit": 62160,
+   "einbruch": 61860,
+   "abfahrt": 61860,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "abfahrt": 61860
+    }
+   ]
+  },
+  {
+   "nr": "17134",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 62580,
+   "zielzeit": 63450,
+   "einbruch": 62640,
+   "abfahrt": 63120,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 62880,
+     "abfahrt": 63120
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 63300
+    }
+   ]
+  },
+  {
+   "nr": "17135",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 62670,
+   "zielzeit": 63480,
+   "einbruch": 62730,
+   "abfahrt": 62850,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 62850
+    },
+    {
+     "gleis": "102",
+     "ankunft": 63000,
+     "abfahrt": 63180
+    }
+   ]
+  },
+  {
+   "nr": "17234",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Testhausen",
+   "von": "1XAF",
+   "nach": "103",
+   "gleis": "103",
+   "startzeit": 63540,
+   "zielzeit": 63840,
+   "einbruch": 63600,
+   "abfahrt": 63840,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "ankunft": 63840,
+     "abfahrt": 63840
+    }
+   ],
+   "wird": "17235"
+  },
+  {
+   "nr": "17235",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Testhausen",
+   "ziel": "Altfeld",
+   "von": "103",
+   "nach": "1XAF",
+   "gleis": "103",
+   "startzeit": 65460,
+   "zielzeit": 65760,
+   "einbruch": 65460,
+   "abfahrt": 65460,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "103",
+     "abfahrt": 65460
+    }
+   ]
+  },
+  {
+   "nr": "17136",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 66180,
+   "zielzeit": 67050,
+   "einbruch": 66240,
+   "abfahrt": 66720,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 66480,
+     "abfahrt": 66720
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 66900
+    }
+   ]
+  },
+  {
+   "nr": "17137",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 66270,
+   "zielzeit": 67080,
+   "einbruch": 66330,
+   "abfahrt": 66450,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 66450
+    },
+    {
+     "gleis": "102",
+     "ankunft": 66600,
+     "abfahrt": 66780
+    }
+   ]
+  },
+  {
+   "nr": "4718",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "102",
+   "startzeit": 67980,
+   "zielzeit": 68850,
+   "einbruch": 68040,
+   "abfahrt": 68520,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "102",
+     "ankunft": 68280,
+     "abfahrt": 68520
+    }
+   ]
+  },
+  {
+   "nr": "4719",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "101",
+   "startzeit": 68070,
+   "zielzeit": 68880,
+   "einbruch": 68130,
+   "abfahrt": 68580,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 68400,
+     "abfahrt": 68580
+    }
+   ]
+  },
+  {
+   "nr": "48039",
+   "gattung": "G",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "104",
+   "startzeit": 69210,
+   "zielzeit": 71040,
+   "einbruch": 69270,
+   "abfahrt": 70680,
+   "laenge": 520,
+   "achsen": 104,
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "104",
+     "ankunft": 69600,
+     "abfahrt": 70680
+    }
+   ]
+  },
+  {
+   "nr": "17138",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 69780,
+   "zielzeit": 70650,
+   "einbruch": 69840,
+   "abfahrt": 70320,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 70080,
+     "abfahrt": 70320
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 70500
+    }
+   ]
+  },
+  {
+   "nr": "17139",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 69870,
+   "zielzeit": 70680,
+   "einbruch": 69930,
+   "abfahrt": 70050,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 70050
+    },
+    {
+     "gleis": "102",
+     "ankunft": 70200,
+     "abfahrt": 70380
+    }
+   ]
+  },
+  {
+   "nr": "48140",
+   "gattung": "G",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "104",
+   "startzeit": 72720,
+   "zielzeit": 74790,
+   "einbruch": 72780,
+   "abfahrt": 74280,
+   "laenge": 520,
+   "achsen": 104,
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "104",
+     "ankunft": 73200,
+     "abfahrt": 74280
+    }
+   ]
+  },
+  {
+   "nr": "17140",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 73380,
+   "zielzeit": 74250,
+   "einbruch": 73440,
+   "abfahrt": 73920,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 73680,
+     "abfahrt": 73920
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 74100
+    }
+   ]
+  },
+  {
+   "nr": "17141",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 73470,
+   "zielzeit": 74280,
+   "einbruch": 73530,
+   "abfahrt": 73650,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 73650
+    },
+    {
+     "gleis": "102",
+     "ankunft": 73800,
+     "abfahrt": 73980
+    }
+   ]
+  },
+  {
+   "nr": "4720",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "102",
+   "startzeit": 75180,
+   "zielzeit": 76050,
+   "einbruch": 75240,
+   "abfahrt": 75720,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "102",
+     "ankunft": 75480,
+     "abfahrt": 75720
+    }
+   ]
+  },
+  {
+   "nr": "4721",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "101",
+   "startzeit": 75270,
+   "zielzeit": 76080,
+   "einbruch": 75330,
+   "abfahrt": 75780,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 75600,
+     "abfahrt": 75780
+    }
+   ]
+  },
+  {
+   "nr": "48043",
+   "gattung": "G",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "104",
+   "startzeit": 76410,
+   "zielzeit": 78240,
+   "einbruch": 76470,
+   "abfahrt": 77880,
+   "laenge": 520,
+   "achsen": 104,
+   "vmax": 90,
+   "halte": [
+    {
+     "gleis": "104",
+     "ankunft": 76800,
+     "abfahrt": 77880
+    }
+   ]
+  },
+  {
+   "nr": "17142",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 76980,
+   "zielzeit": 77850,
+   "einbruch": 77040,
+   "abfahrt": 77520,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 77280,
+     "abfahrt": 77520
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 77700
+    }
+   ]
+  },
+  {
+   "nr": "17143",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 77070,
+   "zielzeit": 77880,
+   "einbruch": 77130,
+   "abfahrt": 77250,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 77250
+    },
+    {
+     "gleis": "102",
+     "ankunft": 77400,
+     "abfahrt": 77580
+    }
+   ]
+  },
+  {
+   "nr": "17144",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 80580,
+   "zielzeit": 81450,
+   "einbruch": 80640,
+   "abfahrt": 81120,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 80880,
+     "abfahrt": 81120
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 81300
+    }
+   ]
+  },
+  {
+   "nr": "17145",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 80670,
+   "zielzeit": 81480,
+   "einbruch": 80730,
+   "abfahrt": 80850,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 80850
+    },
+    {
+     "gleis": "102",
+     "ankunft": 81000,
+     "abfahrt": 81180
+    }
+   ]
+  },
+  {
+   "nr": "4722",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "102",
+   "startzeit": 82380,
+   "zielzeit": 83250,
+   "einbruch": 82440,
+   "abfahrt": 82920,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "102",
+     "ankunft": 82680,
+     "abfahrt": 82920
+    }
+   ]
+  },
+  {
+   "nr": "4723",
+   "gattung": "RE",
+   "linie": "RE 7",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "101",
+   "startzeit": 82470,
+   "zielzeit": 83280,
+   "einbruch": 82530,
+   "abfahrt": 82980,
+   "laenge": 135,
+   "achsen": 20,
+   "vmax": 140,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 82800,
+     "abfahrt": 82980
+    }
+   ]
+  },
+  {
+   "nr": "17146",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Altfeld",
+   "ziel": "Neuhausen",
+   "von": "1XAF",
+   "nach": "1XNH",
+   "gleis": "101",
+   "startzeit": 84180,
+   "zielzeit": 85050,
+   "einbruch": 84240,
+   "abfahrt": 84720,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "101",
+     "ankunft": 84480,
+     "abfahrt": 84720
+    },
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 84900
+    }
+   ]
+  },
+  {
+   "nr": "17147",
+   "gattung": "RB",
+   "linie": "RB 17",
+   "start": "Neuhausen",
+   "ziel": "Altfeld",
+   "von": "1XNH",
+   "nach": "1XAF",
+   "gleis": "191",
+   "startzeit": 84270,
+   "zielzeit": 85080,
+   "einbruch": 84330,
+   "abfahrt": 84450,
+   "laenge": 55,
+   "achsen": 16,
+   "vmax": 120,
+   "halte": [
+    {
+     "gleis": "191",
+     "halt": "Mühlgrund",
+     "abfahrt": 84450
+    },
+    {
+     "gleis": "102",
+     "ankunft": 84600,
+     "abfahrt": 84780
+    }
+   ]
+  }
+ ],
+ "fahrplanjahr": {
+  "zuege": [
+   {
+    "nr": "48011",
+    "gattung": "G",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "104",
+    "startzeit": 18810,
+    "zielzeit": 20640,
+    "einbruch": 18870,
+    "abfahrt": 20280,
+    "laenge": 520,
+    "achsen": 104,
+    "vmax": 90,
+    "halte": [
+     {
+      "gleis": "104",
+      "ankunft": 19200,
+      "abfahrt": 20280
+     }
+    ]
+   },
+   {
+    "nr": "17110",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 19380,
+    "zielzeit": 20250,
+    "einbruch": 19440,
+    "abfahrt": 19920,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 19680,
+      "abfahrt": 19920
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 20100
+     }
+    ]
+   },
+   {
+    "nr": "17111",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 19470,
+    "zielzeit": 20280,
+    "einbruch": 19530,
+    "abfahrt": 19650,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 19650
+     },
+     {
+      "gleis": "102",
+      "ankunft": 19800,
+      "abfahrt": 19980
+     }
+    ]
+   },
+   {
+    "nr": "17112",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 22980,
+    "zielzeit": 23850,
+    "einbruch": 23040,
+    "abfahrt": 23520,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 23280,
+      "abfahrt": 23520
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 23700
+     }
+    ]
+   },
+   {
+    "nr": "17113",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 23070,
+    "zielzeit": 23880,
+    "einbruch": 23130,
+    "abfahrt": 23250,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 23250
+     },
+     {
+      "gleis": "102",
+      "ankunft": 23400,
+      "abfahrt": 23580
+     }
+    ]
+   },
+   {
+    "nr": "17212",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Testhausen",
+    "von": "1XAF",
+    "nach": "103",
+    "gleis": "103",
+    "startzeit": 23940,
+    "zielzeit": 24240,
+    "einbruch": 24000,
+    "abfahrt": 24240,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "ankunft": 24240,
+      "abfahrt": 24240
+     }
+    ],
+    "wird": "17213"
+   },
+   {
+    "nr": "4706",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "102",
+    "startzeit": 24780,
+    "zielzeit": 25650,
+    "einbruch": 24840,
+    "abfahrt": 25320,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "102",
+      "ankunft": 25080,
+      "abfahrt": 25320
+     }
+    ]
+   },
+   {
+    "nr": "4707",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "101",
+    "startzeit": 24870,
+    "zielzeit": 25680,
+    "einbruch": 24930,
+    "abfahrt": 25380,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 25200,
+      "abfahrt": 25380
+     }
+    ]
+   },
+   {
+    "nr": "17213",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Testhausen",
+    "ziel": "Altfeld",
+    "von": "103",
+    "nach": "1XAF",
+    "gleis": "103",
+    "startzeit": 25860,
+    "zielzeit": 26160,
+    "einbruch": 25860,
+    "abfahrt": 25860,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "abfahrt": 25860
+     }
+    ]
+   },
+   {
+    "nr": "17114",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 26580,
+    "zielzeit": 27450,
+    "einbruch": 26640,
+    "abfahrt": 27120,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 26880,
+      "abfahrt": 27120
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 27300
+     }
+    ]
+   },
+   {
+    "nr": "17115",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 26670,
+    "zielzeit": 27480,
+    "einbruch": 26730,
+    "abfahrt": 26850,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 26850
+     },
+     {
+      "gleis": "102",
+      "ankunft": 27000,
+      "abfahrt": 27180
+     }
+    ]
+   },
+   {
+    "nr": "17214",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Testhausen",
+    "von": "1XAF",
+    "nach": "103",
+    "gleis": "103",
+    "startzeit": 27540,
+    "zielzeit": 27840,
+    "einbruch": 27600,
+    "abfahrt": 27840,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "ankunft": 27840,
+      "abfahrt": 27840
+     }
+    ],
+    "wird": "17215"
+   },
+   {
+    "nr": "17215",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Testhausen",
+    "ziel": "Altfeld",
+    "von": "103",
+    "nach": "1XAF",
+    "gleis": "103",
+    "startzeit": 29460,
+    "zielzeit": 29760,
+    "einbruch": 29460,
+    "abfahrt": 29460,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "abfahrt": 29460
+     }
+    ]
+   },
+   {
+    "nr": "48116",
+    "gattung": "G",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "104",
+    "startzeit": 29520,
+    "zielzeit": 31590,
+    "einbruch": 29580,
+    "abfahrt": 31080,
+    "laenge": 520,
+    "achsen": 104,
+    "vmax": 90,
+    "halte": [
+     {
+      "gleis": "104",
+      "ankunft": 30000,
+      "abfahrt": 31080
+     }
+    ]
+   },
+   {
+    "nr": "17116",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 30180,
+    "zielzeit": 31050,
+    "einbruch": 30240,
+    "abfahrt": 30720,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 30480,
+      "abfahrt": 30720
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 30900
+     }
+    ]
+   },
+   {
+    "nr": "17117",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 30270,
+    "zielzeit": 31080,
+    "einbruch": 30330,
+    "abfahrt": 30450,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 30450
+     },
+     {
+      "gleis": "102",
+      "ankunft": 30600,
+      "abfahrt": 30780
+     }
+    ]
+   },
+   {
+    "nr": "4708",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "102",
+    "startzeit": 31980,
+    "zielzeit": 32850,
+    "einbruch": 32040,
+    "abfahrt": 32520,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "102",
+      "ankunft": 32280,
+      "abfahrt": 32520
+     }
+    ]
+   },
+   {
+    "nr": "4709",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "101",
+    "startzeit": 32070,
+    "zielzeit": 32880,
+    "einbruch": 32130,
+    "abfahrt": 32580,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 32400,
+      "abfahrt": 32580
+     }
+    ]
+   },
+   {
+    "nr": "48019",
+    "gattung": "G",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "104",
+    "startzeit": 33210,
+    "zielzeit": 35040,
+    "einbruch": 33270,
+    "abfahrt": 34680,
+    "laenge": 520,
+    "achsen": 104,
+    "vmax": 90,
+    "halte": [
+     {
+      "gleis": "104",
+      "ankunft": 33600,
+      "abfahrt": 34680
+     }
+    ]
+   },
+   {
+    "nr": "17118",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 33780,
+    "zielzeit": 34650,
+    "einbruch": 33840,
+    "abfahrt": 34320,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 34080,
+      "abfahrt": 34320
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 34500
+     }
+    ]
+   },
+   {
+    "nr": "17119",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 33870,
+    "zielzeit": 34680,
+    "einbruch": 33930,
+    "abfahrt": 34050,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 34050
+     },
+     {
+      "gleis": "102",
+      "ankunft": 34200,
+      "abfahrt": 34380
+     }
+    ]
+   },
+   {
+    "nr": "61300",
+    "gattung": "G",
+    "start": "Altfeld",
+    "ziel": "Testhausen",
+    "von": "1XAF",
+    "nach": "104",
+    "gleis": "104",
+    "startzeit": 36300,
+    "zielzeit": 36720,
+    "einbruch": 36360,
+    "abfahrt": 36720,
+    "laenge": 180,
+    "achsen": 40,
+    "vmax": 80,
+    "halte": [
+     {
+      "gleis": "104",
+      "ankunft": 36720,
+      "abfahrt": 36720
+     }
+    ],
+    "wird": "61301"
+   },
+   {
+    "nr": "17120",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 37380,
+    "zielzeit": 38250,
+    "einbruch": 37440,
+    "abfahrt": 37920,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 37680,
+      "abfahrt": 37920
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 38100
+     }
+    ]
+   },
+   {
+    "nr": "17121",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 37470,
+    "zielzeit": 38280,
+    "einbruch": 37530,
+    "abfahrt": 37650,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 37650
+     },
+     {
+      "gleis": "102",
+      "ankunft": 37800,
+      "abfahrt": 37980
+     }
+    ]
+   },
+   {
+    "nr": "61301",
+    "gattung": "G",
+    "start": "Testhausen",
+    "ziel": "Altfeld",
+    "von": "104",
+    "nach": "1XAF",
+    "gleis": "104",
+    "startzeit": 38700,
+    "zielzeit": 39060,
+    "einbruch": 38700,
+    "abfahrt": 38700,
+    "laenge": 180,
+    "achsen": 40,
+    "vmax": 80,
+    "halte": [
+     {
+      "gleis": "104",
+      "abfahrt": 38700
+     }
+    ]
+   },
+   {
+    "nr": "4710",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "102",
+    "startzeit": 39180,
+    "zielzeit": 40050,
+    "einbruch": 39240,
+    "abfahrt": 39720,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "102",
+      "ankunft": 39480,
+      "abfahrt": 39720
+     }
+    ]
+   },
+   {
+    "nr": "4711",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "101",
+    "startzeit": 39270,
+    "zielzeit": 40080,
+    "einbruch": 39330,
+    "abfahrt": 39780,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 39600,
+      "abfahrt": 39780
+     }
+    ]
+   },
+   {
+    "nr": "48023",
+    "gattung": "G",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "104",
+    "startzeit": 40410,
+    "zielzeit": 42240,
+    "einbruch": 40470,
+    "abfahrt": 41880,
+    "laenge": 520,
+    "achsen": 104,
+    "vmax": 90,
+    "halte": [
+     {
+      "gleis": "104",
+      "ankunft": 40800,
+      "abfahrt": 41880
+     }
+    ]
+   },
+   {
+    "nr": "17122",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 40980,
+    "zielzeit": 41850,
+    "einbruch": 41040,
+    "abfahrt": 41520,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 41280,
+      "abfahrt": 41520
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 41700
+     }
+    ]
+   },
+   {
+    "nr": "17123",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 41070,
+    "zielzeit": 41880,
+    "einbruch": 41130,
+    "abfahrt": 41250,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 41250
+     },
+     {
+      "gleis": "102",
+      "ankunft": 41400,
+      "abfahrt": 41580
+     }
+    ]
+   },
+   {
+    "nr": "17124",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 44580,
+    "zielzeit": 45450,
+    "einbruch": 44640,
+    "abfahrt": 45120,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 44880,
+      "abfahrt": 45120
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 45300
+     }
+    ]
+   },
+   {
+    "nr": "17125",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 44670,
+    "zielzeit": 45480,
+    "einbruch": 44730,
+    "abfahrt": 44850,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 44850
+     },
+     {
+      "gleis": "102",
+      "ankunft": 45000,
+      "abfahrt": 45180
+     }
+    ]
+   },
+   {
+    "nr": "17224",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Testhausen",
+    "von": "1XAF",
+    "nach": "103",
+    "gleis": "103",
+    "startzeit": 45540,
+    "zielzeit": 45840,
+    "einbruch": 45600,
+    "abfahrt": 45840,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "ankunft": 45840,
+      "abfahrt": 45840
+     }
+    ],
+    "wird": "17225"
+   },
+   {
+    "nr": "4712",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "102",
+    "startzeit": 46380,
+    "zielzeit": 47250,
+    "einbruch": 46440,
+    "abfahrt": 46920,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "102",
+      "ankunft": 46680,
+      "abfahrt": 46920
+     }
+    ]
+   },
+   {
+    "nr": "4713",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "101",
+    "startzeit": 46470,
+    "zielzeit": 47280,
+    "einbruch": 46530,
+    "abfahrt": 46980,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 46800,
+      "abfahrt": 46980
+     }
+    ]
+   },
+   {
+    "nr": "17225",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Testhausen",
+    "ziel": "Altfeld",
+    "von": "103",
+    "nach": "1XAF",
+    "gleis": "103",
+    "startzeit": 47460,
+    "zielzeit": 47760,
+    "einbruch": 47460,
+    "abfahrt": 47460,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "abfahrt": 47460
+     }
+    ]
+   },
+   {
+    "nr": "17126",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 48180,
+    "zielzeit": 49050,
+    "einbruch": 48240,
+    "abfahrt": 48720,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 48480,
+      "abfahrt": 48720
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 48900
+     }
+    ]
+   },
+   {
+    "nr": "17127",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 48270,
+    "zielzeit": 49080,
+    "einbruch": 48330,
+    "abfahrt": 48450,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 48450
+     },
+     {
+      "gleis": "102",
+      "ankunft": 48600,
+      "abfahrt": 48780
+     }
+    ]
+   },
+   {
+    "nr": "17226",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Testhausen",
+    "von": "1XAF",
+    "nach": "103",
+    "gleis": "103",
+    "startzeit": 49140,
+    "zielzeit": 49440,
+    "einbruch": 49200,
+    "abfahrt": 49440,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "ankunft": 49440,
+      "abfahrt": 49440
+     }
+    ],
+    "wird": "17227"
+   },
+   {
+    "nr": "17227",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Testhausen",
+    "ziel": "Altfeld",
+    "von": "103",
+    "nach": "1XAF",
+    "gleis": "103",
+    "startzeit": 51060,
+    "zielzeit": 51360,
+    "einbruch": 51060,
+    "abfahrt": 51060,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "abfahrt": 51060
+     }
+    ]
+   },
+   {
+    "nr": "48128",
+    "gattung": "G",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "104",
+    "startzeit": 51120,
+    "zielzeit": 53190,
+    "einbruch": 51180,
+    "abfahrt": 52680,
+    "laenge": 520,
+    "achsen": 104,
+    "vmax": 90,
+    "halte": [
+     {
+      "gleis": "104",
+      "ankunft": 51600,
+      "abfahrt": 52680
+     }
+    ]
+   },
+   {
+    "nr": "17128",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 51780,
+    "zielzeit": 52650,
+    "einbruch": 51840,
+    "abfahrt": 52320,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 52080,
+      "abfahrt": 52320
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 52500
+     }
+    ]
+   },
+   {
+    "nr": "17129",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 51870,
+    "zielzeit": 52680,
+    "einbruch": 51930,
+    "abfahrt": 52050,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 52050
+     },
+     {
+      "gleis": "102",
+      "ankunft": 52200,
+      "abfahrt": 52380
+     }
+    ]
+   },
+   {
+    "nr": "4714",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "102",
+    "startzeit": 53580,
+    "zielzeit": 54450,
+    "einbruch": 53640,
+    "abfahrt": 54120,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "102",
+      "ankunft": 53880,
+      "abfahrt": 54120
+     }
+    ]
+   },
+   {
+    "nr": "4715",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "101",
+    "startzeit": 53670,
+    "zielzeit": 54480,
+    "einbruch": 53730,
+    "abfahrt": 54180,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 54000,
+      "abfahrt": 54180
+     }
+    ]
+   },
+   {
+    "nr": "17130",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 55380,
+    "zielzeit": 56250,
+    "einbruch": 55440,
+    "abfahrt": 55920,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 55680,
+      "abfahrt": 55920
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 56100
+     }
+    ]
+   },
+   {
+    "nr": "17131",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 55470,
+    "zielzeit": 56280,
+    "einbruch": 55530,
+    "abfahrt": 55650,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 55650
+     },
+     {
+      "gleis": "102",
+      "ankunft": 55800,
+      "abfahrt": 55980
+     }
+    ]
+   },
+   {
+    "nr": "17230",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Testhausen",
+    "von": "1XAF",
+    "nach": "103",
+    "gleis": "103",
+    "startzeit": 56340,
+    "zielzeit": 56640,
+    "einbruch": 56400,
+    "abfahrt": 56640,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "ankunft": 56640,
+      "abfahrt": 56640
+     }
+    ],
+    "wird": "17231"
+   },
+   {
+    "nr": "17231",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Testhausen",
+    "ziel": "Altfeld",
+    "von": "103",
+    "nach": "1XAF",
+    "gleis": "103",
+    "startzeit": 58260,
+    "zielzeit": 58560,
+    "einbruch": 58260,
+    "abfahrt": 58260,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "abfahrt": 58260
+     }
+    ]
+   },
+   {
+    "nr": "17132",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 58980,
+    "zielzeit": 59850,
+    "einbruch": 59040,
+    "abfahrt": 59520,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 59280,
+      "abfahrt": 59520
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 59700
+     }
+    ]
+   },
+   {
+    "nr": "17133",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 59070,
+    "zielzeit": 59880,
+    "einbruch": 59130,
+    "abfahrt": 59250,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 59250
+     },
+     {
+      "gleis": "102",
+      "ankunft": 59400,
+      "abfahrt": 59580
+     }
+    ]
+   },
+   {
+    "nr": "17232",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Testhausen",
+    "von": "1XAF",
+    "nach": "103",
+    "gleis": "103",
+    "startzeit": 59940,
+    "zielzeit": 60240,
+    "einbruch": 60000,
+    "abfahrt": 60240,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "ankunft": 60240,
+      "abfahrt": 60240
+     }
+    ],
+    "wird": "17233"
+   },
+   {
+    "nr": "4716",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "102",
+    "startzeit": 60780,
+    "zielzeit": 61650,
+    "einbruch": 60840,
+    "abfahrt": 61320,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "102",
+      "ankunft": 61080,
+      "abfahrt": 61320
+     }
+    ]
+   },
+   {
+    "nr": "4717",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "101",
+    "startzeit": 60870,
+    "zielzeit": 61680,
+    "einbruch": 60930,
+    "abfahrt": 61380,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 61200,
+      "abfahrt": 61380
+     }
+    ]
+   },
+   {
+    "nr": "17233",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Testhausen",
+    "ziel": "Altfeld",
+    "von": "103",
+    "nach": "1XAF",
+    "gleis": "103",
+    "startzeit": 61860,
+    "zielzeit": 62160,
+    "einbruch": 61860,
+    "abfahrt": 61860,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "abfahrt": 61860
+     }
+    ]
+   },
+   {
+    "nr": "17134",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 62580,
+    "zielzeit": 63450,
+    "einbruch": 62640,
+    "abfahrt": 63120,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 62880,
+      "abfahrt": 63120
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 63300
+     }
+    ]
+   },
+   {
+    "nr": "17135",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 62670,
+    "zielzeit": 63480,
+    "einbruch": 62730,
+    "abfahrt": 62850,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 62850
+     },
+     {
+      "gleis": "102",
+      "ankunft": 63000,
+      "abfahrt": 63180
+     }
+    ]
+   },
+   {
+    "nr": "17234",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Testhausen",
+    "von": "1XAF",
+    "nach": "103",
+    "gleis": "103",
+    "startzeit": 63540,
+    "zielzeit": 63840,
+    "einbruch": 63600,
+    "abfahrt": 63840,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "ankunft": 63840,
+      "abfahrt": 63840
+     }
+    ],
+    "wird": "17235"
+   },
+   {
+    "nr": "17235",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Testhausen",
+    "ziel": "Altfeld",
+    "von": "103",
+    "nach": "1XAF",
+    "gleis": "103",
+    "startzeit": 65460,
+    "zielzeit": 65760,
+    "einbruch": 65460,
+    "abfahrt": 65460,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "103",
+      "abfahrt": 65460
+     }
+    ]
+   },
+   {
+    "nr": "17136",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 66180,
+    "zielzeit": 67050,
+    "einbruch": 66240,
+    "abfahrt": 66720,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 66480,
+      "abfahrt": 66720
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 66900
+     }
+    ]
+   },
+   {
+    "nr": "17137",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 66270,
+    "zielzeit": 67080,
+    "einbruch": 66330,
+    "abfahrt": 66450,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 66450
+     },
+     {
+      "gleis": "102",
+      "ankunft": 66600,
+      "abfahrt": 66780
+     }
+    ]
+   },
+   {
+    "nr": "4718",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "102",
+    "startzeit": 67980,
+    "zielzeit": 68850,
+    "einbruch": 68040,
+    "abfahrt": 68520,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "102",
+      "ankunft": 68280,
+      "abfahrt": 68520
+     }
+    ]
+   },
+   {
+    "nr": "4719",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "101",
+    "startzeit": 68070,
+    "zielzeit": 68880,
+    "einbruch": 68130,
+    "abfahrt": 68580,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 68400,
+      "abfahrt": 68580
+     }
+    ]
+   },
+   {
+    "nr": "48039",
+    "gattung": "G",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "104",
+    "startzeit": 69210,
+    "zielzeit": 71040,
+    "einbruch": 69270,
+    "abfahrt": 70680,
+    "laenge": 520,
+    "achsen": 104,
+    "vmax": 90,
+    "halte": [
+     {
+      "gleis": "104",
+      "ankunft": 69600,
+      "abfahrt": 70680
+     }
+    ]
+   },
+   {
+    "nr": "17138",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 69780,
+    "zielzeit": 70650,
+    "einbruch": 69840,
+    "abfahrt": 70320,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 70080,
+      "abfahrt": 70320
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 70500
+     }
+    ]
+   },
+   {
+    "nr": "17139",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 69870,
+    "zielzeit": 70680,
+    "einbruch": 69930,
+    "abfahrt": 70050,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 70050
+     },
+     {
+      "gleis": "102",
+      "ankunft": 70200,
+      "abfahrt": 70380
+     }
+    ]
+   },
+   {
+    "nr": "48140",
+    "gattung": "G",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "104",
+    "startzeit": 72720,
+    "zielzeit": 74790,
+    "einbruch": 72780,
+    "abfahrt": 74280,
+    "laenge": 520,
+    "achsen": 104,
+    "vmax": 90,
+    "halte": [
+     {
+      "gleis": "104",
+      "ankunft": 73200,
+      "abfahrt": 74280
+     }
+    ]
+   },
+   {
+    "nr": "17140",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 73380,
+    "zielzeit": 74250,
+    "einbruch": 73440,
+    "abfahrt": 73920,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 73680,
+      "abfahrt": 73920
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 74100
+     }
+    ]
+   },
+   {
+    "nr": "17141",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 73470,
+    "zielzeit": 74280,
+    "einbruch": 73530,
+    "abfahrt": 73650,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 73650
+     },
+     {
+      "gleis": "102",
+      "ankunft": 73800,
+      "abfahrt": 73980
+     }
+    ]
+   },
+   {
+    "nr": "4720",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "102",
+    "startzeit": 75180,
+    "zielzeit": 76050,
+    "einbruch": 75240,
+    "abfahrt": 75720,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "102",
+      "ankunft": 75480,
+      "abfahrt": 75720
+     }
+    ]
+   },
+   {
+    "nr": "4721",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "101",
+    "startzeit": 75270,
+    "zielzeit": 76080,
+    "einbruch": 75330,
+    "abfahrt": 75780,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 75600,
+      "abfahrt": 75780
+     }
+    ]
+   },
+   {
+    "nr": "48043",
+    "gattung": "G",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "104",
+    "startzeit": 76410,
+    "zielzeit": 78240,
+    "einbruch": 76470,
+    "abfahrt": 77880,
+    "laenge": 520,
+    "achsen": 104,
+    "vmax": 90,
+    "halte": [
+     {
+      "gleis": "104",
+      "ankunft": 76800,
+      "abfahrt": 77880
+     }
+    ]
+   },
+   {
+    "nr": "17142",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 76980,
+    "zielzeit": 77850,
+    "einbruch": 77040,
+    "abfahrt": 77520,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 77280,
+      "abfahrt": 77520
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 77700
+     }
+    ]
+   },
+   {
+    "nr": "17143",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 77070,
+    "zielzeit": 77880,
+    "einbruch": 77130,
+    "abfahrt": 77250,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 77250
+     },
+     {
+      "gleis": "102",
+      "ankunft": 77400,
+      "abfahrt": 77580
+     }
+    ]
+   },
+   {
+    "nr": "17144",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 80580,
+    "zielzeit": 81450,
+    "einbruch": 80640,
+    "abfahrt": 81120,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 80880,
+      "abfahrt": 81120
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 81300
+     }
+    ]
+   },
+   {
+    "nr": "17145",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 80670,
+    "zielzeit": 81480,
+    "einbruch": 80730,
+    "abfahrt": 80850,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 80850
+     },
+     {
+      "gleis": "102",
+      "ankunft": 81000,
+      "abfahrt": 81180
+     }
+    ]
+   },
+   {
+    "nr": "4722",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "102",
+    "startzeit": 82380,
+    "zielzeit": 83250,
+    "einbruch": 82440,
+    "abfahrt": 82920,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "102",
+      "ankunft": 82680,
+      "abfahrt": 82920
+     }
+    ]
+   },
+   {
+    "nr": "4723",
+    "gattung": "RE",
+    "linie": "RE 7",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "101",
+    "startzeit": 82470,
+    "zielzeit": 83280,
+    "einbruch": 82530,
+    "abfahrt": 82980,
+    "laenge": 135,
+    "achsen": 20,
+    "vmax": 140,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 82800,
+      "abfahrt": 82980
+     }
+    ]
+   },
+   {
+    "nr": "17146",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Altfeld",
+    "ziel": "Neuhausen",
+    "von": "1XAF",
+    "nach": "1XNH",
+    "gleis": "101",
+    "startzeit": 84180,
+    "zielzeit": 85050,
+    "einbruch": 84240,
+    "abfahrt": 84720,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "101",
+      "ankunft": 84480,
+      "abfahrt": 84720
+     },
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 84900
+     }
+    ]
+   },
+   {
+    "nr": "17147",
+    "gattung": "RB",
+    "linie": "RB 17",
+    "start": "Neuhausen",
+    "ziel": "Altfeld",
+    "von": "1XNH",
+    "nach": "1XAF",
+    "gleis": "191",
+    "startzeit": 84270,
+    "zielzeit": 85080,
+    "einbruch": 84330,
+    "abfahrt": 84450,
+    "laenge": 55,
+    "achsen": 16,
+    "vmax": 120,
+    "halte": [
+     {
+      "gleis": "191",
+      "halt": "Mühlgrund",
+      "abfahrt": 84450
+     },
+     {
+      "gleis": "102",
+      "ankunft": 84600,
+      "abfahrt": 84780
+     }
+    ]
+   }
+  ],
+  "plaene": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+   ],
+   [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    10,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    33,
+    34,
+    36,
+    37,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    49,
+    50,
+    52,
+    53,
+    55,
+    56,
+    59,
+    60,
+    61,
+    62,
+    64,
+    65,
+    67,
+    68,
+    69,
+    70,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+   ],
+   [
+    3,
+    4,
+    9,
+    10,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    22,
+    23,
+    25,
+    26,
+    28,
+    29,
+    30,
+    31,
+    33,
+    34,
+    36,
+    37,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    49,
+    50,
+    52,
+    53,
+    55,
+    56,
+    59,
+    60,
+    61,
+    62,
+    64,
+    65,
+    67,
+    68,
+    69,
+    70,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+   ]
+  ],
+  "kalender": {
+   "2027-01-04": 0,
+   "2027-01-05": 0,
+   "2027-01-06": 0,
+   "2027-01-07": 0,
+   "2027-01-08": 0,
+   "2027-01-09": 1,
+   "2027-01-10": 2
+  }
+ },
+ "echtzeit": true,
+ "ansichten": {
+  "lupe": {
+   "zeichen": "l90",
+   "rechts": "west",
+   "name": "L_1",
+   "breite": 600,
+   "hoehe": 290,
+   "titel": [
+    {
+     "bahnhof": "1",
+     "text": "Bf.Testhausen (XTH) 1",
+     "ort": [
+      300,
+      52
+     ]
+    }
+   ],
+   "texte": [
+    {
+     "text": "n. Altfeld",
+     "ort": [
+      8,
+      162
+     ]
+    },
+    {
+     "text": "n. Neuhausen",
+     "ort": [
+      592,
+      162
+     ],
+     "rechtsbuendig": true
+    },
+    {
+     "text": "Mühlgrund",
+     "ort": [
+      537,
+      113
+     ]
+    },
+    {
+     "text": "Sägewerk",
+     "ort": [
+      396,
+      230
+     ]
+    }
+   ],
+   "bahnsteige": [
+    {
+     "ort": [
+      542,
+      123
+     ],
+     "breite": 16
+    },
+    {
+     "ort": [
+      286,
+      96
+     ],
+     "breite": 28
+    },
+    {
+     "ort": [
+      286,
+      131
+     ],
+     "breite": 28
+    },
+    {
+     "ort": [
+      286,
+      166
+     ],
+     "breite": 28
+    }
+   ],
+   "gleise": {
+    "101": {
+     "weg": [
+      [
+       234,
+       105
+      ],
+      [
+       366,
+       105
+      ]
+     ],
+     "nummer": [
+      300,
+      105
+     ],
+     "melder": 234
+    },
+    "102": {
+     "weg": [
+      [
+       244,
+       140
+      ],
+      [
+       356,
+       140
+      ]
+     ],
+     "nummer": [
+      300,
+      140
+     ],
+     "melder": 244
+    },
+    "103": {
+     "weg": [
+      [
+       252,
+       175
+      ],
+      [
+       348,
+       175
+      ]
+     ],
+     "nummer": [
+      300,
+      175
+     ],
+     "melder": 252
+    },
+    "104": {
+     "weg": [
+      [
+       256,
+       210
+      ],
+      [
+       344,
+       210
+      ]
+     ],
+     "nummer": [
+      300,
+      210
+     ],
+     "melder": 256
+    },
+    "111": {
+     "weg": [
+      [
+       428,
+       140
+      ],
+      [
+       496,
+       140
+      ]
+     ],
+     "nummer": [
+      472,
+      140
+     ],
+     "melder": 496
+    },
+    "121": {
+     "weg": [
+      [
+       104,
+       140
+      ],
+      [
+       172,
+       140
+      ]
+     ],
+     "nummer": [
+      130,
+      140
+     ],
+     "melder": 104
+    },
+    "181": {
+     "weg": [
+      [
+       6,
+       140
+      ],
+      [
+       104,
+       140
+      ]
+     ],
+     "nummer": [
+      72,
+      140
+     ]
+    },
+    "191": {
+     "weg": [
+      [
+       496,
+       140
+      ],
+      [
+       594,
+       140
+      ]
+     ],
+     "nummer": [
+      528,
+      140
+     ]
+    }
+   },
+   "weichen": {
+    "1W1": {
+     "spitze": [
+      172,
+      140
+     ],
+     "knoten": [
+      184,
+      140
+     ],
+     "plus": [
+      [
+       204,
+       140
+      ]
+     ],
+     "minus": [
+      [
+       201,
+       105
+      ],
+      [
+       234,
+       105
+      ]
+     ],
+     "name": [
+      181,
+      148
+     ],
+     "bezeichnung": "1"
+    },
+    "1W2": {
+     "spitze": [
+      204,
+      140
+     ],
+     "knoten": [
+      216,
+      140
+     ],
+     "plus": [
+      [
+       244,
+       140
+      ]
+     ],
+     "minus": [
+      [
+       224.5,
+       157.5
+      ]
+     ],
+     "name": [
+      214,
+      132
+     ],
+     "bezeichnung": "2"
+    },
+    "1W3": {
+     "spitze": [
+      224.5,
+      157.5
+     ],
+     "knoten": [
+      230.1,
+      169
+     ],
+     "plus": [
+      [
+       233,
+       175
+      ],
+      [
+       252,
+       175
+      ]
+     ],
+     "minus": [
+      [
+       250,
+       210
+      ],
+      [
+       256,
+       210
+      ]
+     ],
+     "name": [
+      222,
+      172
+     ],
+     "bezeichnung": "3"
+    },
+    "1W6": {
+     "spitze": [
+      428,
+      140
+     ],
+     "knoten": [
+      416,
+      140
+     ],
+     "plus": [
+      [
+       396,
+       140
+      ]
+     ],
+     "minus": [
+      [
+       399,
+       105
+      ],
+      [
+       366,
+       105
+      ]
+     ],
+     "name": [
+      419,
+      148
+     ],
+     "bezeichnung": "6"
+    },
+    "1W5": {
+     "spitze": [
+      396,
+      140
+     ],
+     "knoten": [
+      384,
+      140
+     ],
+     "plus": [
+      [
+       356,
+       140
+      ]
+     ],
+     "minus": [
+      [
+       375.5,
+       157.5
+      ]
+     ],
+     "name": [
+      386,
+      132
+     ],
+     "bezeichnung": "5"
+    },
+    "1W4": {
+     "spitze": [
+      375.5,
+      157.5
+     ],
+     "knoten": [
+      369.9,
+      169
+     ],
+     "plus": [
+      [
+       367,
+       175
+      ],
+      [
+       348,
+       175
+      ]
+     ],
+     "minus": [
+      [
+       350,
+       210
+      ],
+      [
+       344,
+       210
+      ]
+     ],
+     "name": [
+      378,
+      172
+     ],
+     "bezeichnung": "4"
+    }
+   },
+   "grenzen": [
+    {
+     "ort": [
+      104,
+      140
+     ]
+    },
+    {
+     "ort": [
+      172,
+      140
+     ]
+    },
+    {
+     "ort": [
+      204,
+      140
+     ]
+    },
+    {
+     "ort": [
+      224.5,
+      157.5
+     ],
+     "steil": true
+    },
+    {
+     "ort": [
+      234,
+      105
+     ]
+    },
+    {
+     "ort": [
+      244,
+      140
+     ]
+    },
+    {
+     "ort": [
+      252,
+      175
+     ]
+    },
+    {
+     "ort": [
+      256,
+      210
+     ]
+    },
+    {
+     "ort": [
+      496,
+      140
+     ]
+    },
+    {
+     "ort": [
+      428,
+      140
+     ]
+    },
+    {
+     "ort": [
+      396,
+      140
+     ]
+    },
+    {
+     "ort": [
+      375.5,
+      157.5
+     ],
+     "steil": true
+    },
+    {
+     "ort": [
+      366,
+      105
+     ]
+    },
+    {
+     "ort": [
+      356,
+      140
+     ]
+    },
+    {
+     "ort": [
+      348,
+      175
+     ]
+    },
+    {
+     "ort": [
+      344,
+      210
+     ]
+    }
+   ],
+   "signale": {
+    "1A": {
+     "ort": [
+      104,
+      140
+     ],
+     "form": "rund",
+     "name": "A",
+     "fuem": [
+      115,
+      140
+     ]
+    },
+    "1P1": {
+     "ort": [
+      234,
+      105
+     ],
+     "form": "lang",
+     "name": "P1",
+     "fuem": [
+      229,
+      105
+     ],
+     "zfm": [
+      243,
+      105
+     ]
+    },
+    "1P2": {
+     "ort": [
+      244,
+      140
+     ],
+     "form": "lang",
+     "name": "P2",
+     "fuem": [
+      239,
+      140
+     ],
+     "zfm": [
+      253,
+      140
+     ]
+    },
+    "1P3": {
+     "ort": [
+      252,
+      175
+     ],
+     "form": "lang",
+     "name": "P3",
+     "fuem": [
+      247,
+      175
+     ],
+     "zfm": [
+      261,
+      175
+     ]
+    },
+    "1P4": {
+     "ort": [
+      256,
+      210
+     ],
+     "form": "lang",
+     "name": "P4",
+     "fuem": [
+      251,
+      210
+     ],
+     "zfm": [
+      265,
+      210
+     ]
+    },
+    "1F": {
+     "ort": [
+      496,
+      140
+     ],
+     "form": "rund",
+     "name": "F",
+     "fuem": [
+      485,
+      140
+     ]
+    },
+    "1N1": {
+     "ort": [
+      366,
+      105
+     ],
+     "form": "rund",
+     "name": "N1",
+     "fuem": [
+      371,
+      105
+     ],
+     "zfm": [
+      357,
+      105
+     ]
+    },
+    "1N2": {
+     "ort": [
+      356,
+      140
+     ],
+     "form": "rund",
+     "name": "N2",
+     "fuem": [
+      361,
+      140
+     ],
+     "zfm": [
+      347,
+      140
+     ]
+    },
+    "1N3": {
+     "ort": [
+      348,
+      175
+     ],
+     "form": "rund",
+     "name": "N3",
+     "fuem": [
+      353,
+      175
+     ],
+     "zfm": [
+      339,
+      175
+     ]
+    },
+    "1N4": {
+     "ort": [
+      344,
+      210
+     ],
+     "form": "rund",
+     "name": "N4",
+     "fuem": [
+      349,
+      210
+     ],
+     "zfm": [
+      335,
+      210
+     ]
+    }
+   },
+   "vorsignale": [
+    {
+     "ort": [
+      28,
+      140
+     ],
+     "richtung": "west",
+     "signal": "1A"
+    },
+    {
+     "ort": [
+      572,
+      140
+     ],
+     "richtung": "ost",
+     "signal": "1F"
+    }
+   ],
+   "ziele": {
+    "1XAF": {
+     "ort": [
+      104,
+      140
+     ],
+     "art": "zug",
+     "richtung": "ost",
+     "name": "XAF",
+     "zfm": [
+      98,
+      140
+     ],
+     "erlaubnis": [
+      89,
+      140
+     ]
+    },
+    "1XNH": {
+     "ort": [
+      496,
+      140
+     ],
+     "art": "zug",
+     "richtung": "west",
+     "name": "XNH",
+     "zfm": [
+      502,
+      140
+     ],
+     "erlaubnis": [
+      511,
+      140
+     ]
+    },
+    "G121X": {
+     "ort": [
+      155,
+      140
+     ],
+     "art": "rangier",
+     "richtung": "ost",
+     "name": "G121X"
+    }
+   },
+   "bahnuebergaenge": {
+    "BU25.1": {
+     "ort": [
+      444,
+      140
+     ],
+     "oben": 126,
+     "unten": 154
+    }
+   },
+   "fremde": [],
+   "oertlich": {
+    "gleise": [
+     [
+      [
+       278,
+       210
+      ],
+      [
+       295,
+       230
+      ]
+     ],
+     [
+      [
+       278,
+       230
+      ],
+      [
+       392,
+       230
+      ]
+     ]
+    ],
+    "prellboecke": [
+     [
+      278,
+      230
+     ],
+     [
+      392,
+      230
+     ]
+    ],
+    "weichen": [
+     {
+      "ort": [
+       271,
+       216
+      ],
+      "name": "11"
+     },
+     {
+      "ort": [
+       302,
+       236
+      ],
+      "name": "13"
+     }
+    ]
+   },
+   "schluessel": {
+    "1S1": {
+     "ort": [
+      262,
+      230
+     ],
+     "name": "S1"
+    }
+   }
+  },
+  "lupen": [
+   {
+    "zeichen": "l90",
+    "rechts": "west",
+    "name": "L_1",
+    "breite": 600,
+    "hoehe": 290,
+    "titel": [
+     {
+      "bahnhof": "1",
+      "text": "Bf.Testhausen (XTH) 1",
+      "ort": [
+       300,
+       52
+      ]
+     }
+    ],
+    "texte": [
+     {
+      "text": "n. Altfeld",
+      "ort": [
+       8,
+       162
+      ]
+     },
+     {
+      "text": "n. Neuhausen",
+      "ort": [
+       592,
+       162
+      ],
+      "rechtsbuendig": true
+     },
+     {
+      "text": "Mühlgrund",
+      "ort": [
+       537,
+       113
+      ]
+     },
+     {
+      "text": "Sägewerk",
+      "ort": [
+       396,
+       230
+      ]
+     }
+    ],
+    "bahnsteige": [
+     {
+      "ort": [
+       542,
+       123
+      ],
+      "breite": 16
+     },
+     {
+      "ort": [
+       286,
+       96
+      ],
+      "breite": 28
+     },
+     {
+      "ort": [
+       286,
+       131
+      ],
+      "breite": 28
+     },
+     {
+      "ort": [
+       286,
+       166
+      ],
+      "breite": 28
+     }
+    ],
+    "gleise": {
+     "101": {
+      "weg": [
+       [
+        234,
+        105
+       ],
+       [
+        366,
+        105
+       ]
+      ],
+      "nummer": [
+       300,
+       105
+      ],
+      "melder": 234
+     },
+     "102": {
+      "weg": [
+       [
+        244,
+        140
+       ],
+       [
+        356,
+        140
+       ]
+      ],
+      "nummer": [
+       300,
+       140
+      ],
+      "melder": 244
+     },
+     "103": {
+      "weg": [
+       [
+        252,
+        175
+       ],
+       [
+        348,
+        175
+       ]
+      ],
+      "nummer": [
+       300,
+       175
+      ],
+      "melder": 252
+     },
+     "104": {
+      "weg": [
+       [
+        256,
+        210
+       ],
+       [
+        344,
+        210
+       ]
+      ],
+      "nummer": [
+       300,
+       210
+      ],
+      "melder": 256
+     },
+     "111": {
+      "weg": [
+       [
+        428,
+        140
+       ],
+       [
+        496,
+        140
+       ]
+      ],
+      "nummer": [
+       472,
+       140
+      ],
+      "melder": 496
+     },
+     "121": {
+      "weg": [
+       [
+        104,
+        140
+       ],
+       [
+        172,
+        140
+       ]
+      ],
+      "nummer": [
+       130,
+       140
+      ],
+      "melder": 104
+     },
+     "181": {
+      "weg": [
+       [
+        6,
+        140
+       ],
+       [
+        104,
+        140
+       ]
+      ],
+      "nummer": [
+       72,
+       140
+      ]
+     },
+     "191": {
+      "weg": [
+       [
+        496,
+        140
+       ],
+       [
+        594,
+        140
+       ]
+      ],
+      "nummer": [
+       528,
+       140
+      ]
+     }
+    },
+    "weichen": {
+     "1W1": {
+      "spitze": [
+       172,
+       140
+      ],
+      "knoten": [
+       184,
+       140
+      ],
+      "plus": [
+       [
+        204,
+        140
+       ]
+      ],
+      "minus": [
+       [
+        201,
+        105
+       ],
+       [
+        234,
+        105
+       ]
+      ],
+      "name": [
+       181,
+       148
+      ],
+      "bezeichnung": "1"
+     },
+     "1W2": {
+      "spitze": [
+       204,
+       140
+      ],
+      "knoten": [
+       216,
+       140
+      ],
+      "plus": [
+       [
+        244,
+        140
+       ]
+      ],
+      "minus": [
+       [
+        224.5,
+        157.5
+       ]
+      ],
+      "name": [
+       214,
+       132
+      ],
+      "bezeichnung": "2"
+     },
+     "1W3": {
+      "spitze": [
+       224.5,
+       157.5
+      ],
+      "knoten": [
+       230.1,
+       169
+      ],
+      "plus": [
+       [
+        233,
+        175
+       ],
+       [
+        252,
+        175
+       ]
+      ],
+      "minus": [
+       [
+        250,
+        210
+       ],
+       [
+        256,
+        210
+       ]
+      ],
+      "name": [
+       222,
+       172
+      ],
+      "bezeichnung": "3"
+     },
+     "1W6": {
+      "spitze": [
+       428,
+       140
+      ],
+      "knoten": [
+       416,
+       140
+      ],
+      "plus": [
+       [
+        396,
+        140
+       ]
+      ],
+      "minus": [
+       [
+        399,
+        105
+       ],
+       [
+        366,
+        105
+       ]
+      ],
+      "name": [
+       419,
+       148
+      ],
+      "bezeichnung": "6"
+     },
+     "1W5": {
+      "spitze": [
+       396,
+       140
+      ],
+      "knoten": [
+       384,
+       140
+      ],
+      "plus": [
+       [
+        356,
+        140
+       ]
+      ],
+      "minus": [
+       [
+        375.5,
+        157.5
+       ]
+      ],
+      "name": [
+       386,
+       132
+      ],
+      "bezeichnung": "5"
+     },
+     "1W4": {
+      "spitze": [
+       375.5,
+       157.5
+      ],
+      "knoten": [
+       369.9,
+       169
+      ],
+      "plus": [
+       [
+        367,
+        175
+       ],
+       [
+        348,
+        175
+       ]
+      ],
+      "minus": [
+       [
+        350,
+        210
+       ],
+       [
+        344,
+        210
+       ]
+      ],
+      "name": [
+       378,
+       172
+      ],
+      "bezeichnung": "4"
+     }
+    },
+    "grenzen": [
+     {
+      "ort": [
+       104,
+       140
+      ]
+     },
+     {
+      "ort": [
+       172,
+       140
+      ]
+     },
+     {
+      "ort": [
+       204,
+       140
+      ]
+     },
+     {
+      "ort": [
+       224.5,
+       157.5
+      ],
+      "steil": true
+     },
+     {
+      "ort": [
+       234,
+       105
+      ]
+     },
+     {
+      "ort": [
+       244,
+       140
+      ]
+     },
+     {
+      "ort": [
+       252,
+       175
+      ]
+     },
+     {
+      "ort": [
+       256,
+       210
+      ]
+     },
+     {
+      "ort": [
+       496,
+       140
+      ]
+     },
+     {
+      "ort": [
+       428,
+       140
+      ]
+     },
+     {
+      "ort": [
+       396,
+       140
+      ]
+     },
+     {
+      "ort": [
+       375.5,
+       157.5
+      ],
+      "steil": true
+     },
+     {
+      "ort": [
+       366,
+       105
+      ]
+     },
+     {
+      "ort": [
+       356,
+       140
+      ]
+     },
+     {
+      "ort": [
+       348,
+       175
+      ]
+     },
+     {
+      "ort": [
+       344,
+       210
+      ]
+     }
+    ],
+    "signale": {
+     "1A": {
+      "ort": [
+       104,
+       140
+      ],
+      "form": "rund",
+      "name": "A",
+      "fuem": [
+       115,
+       140
+      ]
+     },
+     "1P1": {
+      "ort": [
+       234,
+       105
+      ],
+      "form": "lang",
+      "name": "P1",
+      "fuem": [
+       229,
+       105
+      ],
+      "zfm": [
+       243,
+       105
+      ]
+     },
+     "1P2": {
+      "ort": [
+       244,
+       140
+      ],
+      "form": "lang",
+      "name": "P2",
+      "fuem": [
+       239,
+       140
+      ],
+      "zfm": [
+       253,
+       140
+      ]
+     },
+     "1P3": {
+      "ort": [
+       252,
+       175
+      ],
+      "form": "lang",
+      "name": "P3",
+      "fuem": [
+       247,
+       175
+      ],
+      "zfm": [
+       261,
+       175
+      ]
+     },
+     "1P4": {
+      "ort": [
+       256,
+       210
+      ],
+      "form": "lang",
+      "name": "P4",
+      "fuem": [
+       251,
+       210
+      ],
+      "zfm": [
+       265,
+       210
+      ]
+     },
+     "1F": {
+      "ort": [
+       496,
+       140
+      ],
+      "form": "rund",
+      "name": "F",
+      "fuem": [
+       485,
+       140
+      ]
+     },
+     "1N1": {
+      "ort": [
+       366,
+       105
+      ],
+      "form": "rund",
+      "name": "N1",
+      "fuem": [
+       371,
+       105
+      ],
+      "zfm": [
+       357,
+       105
+      ]
+     },
+     "1N2": {
+      "ort": [
+       356,
+       140
+      ],
+      "form": "rund",
+      "name": "N2",
+      "fuem": [
+       361,
+       140
+      ],
+      "zfm": [
+       347,
+       140
+      ]
+     },
+     "1N3": {
+      "ort": [
+       348,
+       175
+      ],
+      "form": "rund",
+      "name": "N3",
+      "fuem": [
+       353,
+       175
+      ],
+      "zfm": [
+       339,
+       175
+      ]
+     },
+     "1N4": {
+      "ort": [
+       344,
+       210
+      ],
+      "form": "rund",
+      "name": "N4",
+      "fuem": [
+       349,
+       210
+      ],
+      "zfm": [
+       335,
+       210
+      ]
+     }
+    },
+    "vorsignale": [
+     {
+      "ort": [
+       28,
+       140
+      ],
+      "richtung": "west",
+      "signal": "1A"
+     },
+     {
+      "ort": [
+       572,
+       140
+      ],
+      "richtung": "ost",
+      "signal": "1F"
+     }
+    ],
+    "ziele": {
+     "1XAF": {
+      "ort": [
+       104,
+       140
+      ],
+      "art": "zug",
+      "richtung": "ost",
+      "name": "XAF",
+      "zfm": [
+       98,
+       140
+      ],
+      "erlaubnis": [
+       89,
+       140
+      ]
+     },
+     "1XNH": {
+      "ort": [
+       496,
+       140
+      ],
+      "art": "zug",
+      "richtung": "west",
+      "name": "XNH",
+      "zfm": [
+       502,
+       140
+      ],
+      "erlaubnis": [
+       511,
+       140
+      ]
+     },
+     "G121X": {
+      "ort": [
+       155,
+       140
+      ],
+      "art": "rangier",
+      "richtung": "ost",
+      "name": "G121X"
+     }
+    },
+    "bahnuebergaenge": {
+     "BU25.1": {
+      "ort": [
+       444,
+       140
+      ],
+      "oben": 126,
+      "unten": 154
+     }
+    },
+    "fremde": [],
+    "oertlich": {
+     "gleise": [
+      [
+       [
+        278,
+        210
+       ],
+       [
+        295,
+        230
+       ]
+      ],
+      [
+       [
+        278,
+        230
+       ],
+       [
+        392,
+        230
+       ]
+      ]
+     ],
+     "prellboecke": [
+      [
+       278,
+       230
+      ],
+      [
+       392,
+       230
+      ]
+     ],
+     "weichen": [
+      {
+       "ort": [
+        271,
+        216
+       ],
+       "name": "11"
+      },
+      {
+       "ort": [
+        302,
+        236
+       ],
+       "name": "13"
+      }
+     ]
+    },
+    "schluessel": {
+     "1S1": {
+      "ort": [
+       262,
+       230
+      ],
+      "name": "S1"
+     }
+    }
+   }
+  ],
+  "bereichsuebersicht": {
+   "zeichen": "l90",
+   "rechts": "west",
+   "name": "B_1",
+   "breite": 600,
+   "hoehe": 290,
+   "titel": [
+    {
+     "bahnhof": "1",
+     "text": "Testhausen (XTH) 1",
+     "ort": [
+      300,
+      52
+     ]
+    }
+   ],
+   "texte": [
+    {
+     "text": "Altfeld",
+     "ort": [
+      8,
+      162
+     ]
+    },
+    {
+     "text": "Neuhausen",
+     "ort": [
+      592,
+      162
+     ],
+     "rechtsbuendig": true
+    },
+    {
+     "text": "Mühlgrund",
+     "ort": [
+      537,
+      113
+     ]
+    },
+    {
+     "text": "Sägewerk",
+     "ort": [
+      396,
+      230
+     ]
+    }
+   ],
+   "bahnsteige": [
+    {
+     "ort": [
+      542,
+      123
+     ],
+     "breite": 16
+    },
+    {
+     "ort": [
+      286,
+      96
+     ],
+     "breite": 28
+    },
+    {
+     "ort": [
+      286,
+      131
+     ],
+     "breite": 28
+    },
+    {
+     "ort": [
+      286,
+      166
+     ],
+     "breite": 28
+    }
+   ],
+   "gleise": {
+    "101": {
+     "weg": [
+      [
+       234,
+       105
+      ],
+      [
+       366,
+       105
+      ]
+     ],
+     "nummer": [
+      300,
+      105
+     ],
+     "melder": 234
+    },
+    "102": {
+     "weg": [
+      [
+       244,
+       140
+      ],
+      [
+       356,
+       140
+      ]
+     ],
+     "nummer": [
+      300,
+      140
+     ],
+     "melder": 244
+    },
+    "103": {
+     "weg": [
+      [
+       252,
+       175
+      ],
+      [
+       348,
+       175
+      ]
+     ],
+     "nummer": [
+      300,
+      175
+     ],
+     "melder": 252
+    },
+    "104": {
+     "weg": [
+      [
+       256,
+       210
+      ],
+      [
+       344,
+       210
+      ]
+     ],
+     "nummer": [
+      300,
+      210
+     ],
+     "melder": 256
+    },
+    "111": {
+     "weg": [
+      [
+       428,
+       140
+      ],
+      [
+       496,
+       140
+      ]
+     ],
+     "melder": 496
+    },
+    "121": {
+     "weg": [
+      [
+       104,
+       140
+      ],
+      [
+       172,
+       140
+      ]
+     ],
+     "melder": 104
+    },
+    "181": {
+     "weg": [
+      [
+       6,
+       140
+      ],
+      [
+       104,
+       140
+      ]
+     ],
+     "nummer": [
+      72,
+      140
+     ]
+    },
+    "191": {
+     "weg": [
+      [
+       496,
+       140
+      ],
+      [
+       594,
+       140
+      ]
+     ],
+     "nummer": [
+      528,
+      140
+     ]
+    }
+   },
+   "weichen": {
+    "1W1": {
+     "spitze": [
+      172,
+      140
+     ],
+     "knoten": [
+      184,
+      140
+     ],
+     "plus": [
+      [
+       204,
+       140
+      ]
+     ],
+     "minus": [
+      [
+       201,
+       105
+      ],
+      [
+       234,
+       105
+      ]
+     ],
+     "name": [
+      181,
+      148
+     ],
+     "bezeichnung": "1"
+    },
+    "1W2": {
+     "spitze": [
+      204,
+      140
+     ],
+     "knoten": [
+      216,
+      140
+     ],
+     "plus": [
+      [
+       244,
+       140
+      ]
+     ],
+     "minus": [
+      [
+       224.5,
+       157.5
+      ]
+     ],
+     "name": [
+      214,
+      132
+     ],
+     "bezeichnung": "2"
+    },
+    "1W3": {
+     "spitze": [
+      224.5,
+      157.5
+     ],
+     "knoten": [
+      230.1,
+      169
+     ],
+     "plus": [
+      [
+       233,
+       175
+      ],
+      [
+       252,
+       175
+      ]
+     ],
+     "minus": [
+      [
+       250,
+       210
+      ],
+      [
+       256,
+       210
+      ]
+     ],
+     "name": [
+      222,
+      172
+     ],
+     "bezeichnung": "3"
+    },
+    "1W6": {
+     "spitze": [
+      428,
+      140
+     ],
+     "knoten": [
+      416,
+      140
+     ],
+     "plus": [
+      [
+       396,
+       140
+      ]
+     ],
+     "minus": [
+      [
+       399,
+       105
+      ],
+      [
+       366,
+       105
+      ]
+     ],
+     "name": [
+      419,
+      148
+     ],
+     "bezeichnung": "6"
+    },
+    "1W5": {
+     "spitze": [
+      396,
+      140
+     ],
+     "knoten": [
+      384,
+      140
+     ],
+     "plus": [
+      [
+       356,
+       140
+      ]
+     ],
+     "minus": [
+      [
+       375.5,
+       157.5
+      ]
+     ],
+     "name": [
+      386,
+      132
+     ],
+     "bezeichnung": "5"
+    },
+    "1W4": {
+     "spitze": [
+      375.5,
+      157.5
+     ],
+     "knoten": [
+      369.9,
+      169
+     ],
+     "plus": [
+      [
+       367,
+       175
+      ],
+      [
+       348,
+       175
+      ]
+     ],
+     "minus": [
+      [
+       350,
+       210
+      ],
+      [
+       344,
+       210
+      ]
+     ],
+     "name": [
+      378,
+      172
+     ],
+     "bezeichnung": "4"
+    }
+   },
+   "grenzen": [
+    {
+     "ort": [
+      104,
+      140
+     ]
+    },
+    {
+     "ort": [
+      172,
+      140
+     ]
+    },
+    {
+     "ort": [
+      204,
+      140
+     ]
+    },
+    {
+     "ort": [
+      224.5,
+      157.5
+     ],
+     "steil": true
+    },
+    {
+     "ort": [
+      234,
+      105
+     ]
+    },
+    {
+     "ort": [
+      244,
+      140
+     ]
+    },
+    {
+     "ort": [
+      252,
+      175
+     ]
+    },
+    {
+     "ort": [
+      256,
+      210
+     ]
+    },
+    {
+     "ort": [
+      496,
+      140
+     ]
+    },
+    {
+     "ort": [
+      428,
+      140
+     ]
+    },
+    {
+     "ort": [
+      396,
+      140
+     ]
+    },
+    {
+     "ort": [
+      375.5,
+      157.5
+     ],
+     "steil": true
+    },
+    {
+     "ort": [
+      366,
+      105
+     ]
+    },
+    {
+     "ort": [
+      356,
+      140
+     ]
+    },
+    {
+     "ort": [
+      348,
+      175
+     ]
+    },
+    {
+     "ort": [
+      344,
+      210
+     ]
+    }
+   ],
+   "signale": {
+    "1A": {
+     "ort": [
+      104,
+      140
+     ],
+     "form": "rund",
+     "name": "A",
+     "fuem": [
+      115,
+      140
+     ]
+    },
+    "1P1": {
+     "ort": [
+      234,
+      105
+     ],
+     "form": "lang",
+     "name": "P1",
+     "fuem": [
+      229,
+      105
+     ],
+     "zfm": [
+      243,
+      105
+     ]
+    },
+    "1P2": {
+     "ort": [
+      244,
+      140
+     ],
+     "form": "lang",
+     "name": "P2",
+     "fuem": [
+      239,
+      140
+     ],
+     "zfm": [
+      253,
+      140
+     ]
+    },
+    "1P3": {
+     "ort": [
+      252,
+      175
+     ],
+     "form": "lang",
+     "name": "P3",
+     "fuem": [
+      247,
+      175
+     ],
+     "zfm": [
+      261,
+      175
+     ]
+    },
+    "1P4": {
+     "ort": [
+      256,
+      210
+     ],
+     "form": "lang",
+     "name": "P4",
+     "fuem": [
+      251,
+      210
+     ],
+     "zfm": [
+      265,
+      210
+     ]
+    },
+    "1F": {
+     "ort": [
+      496,
+      140
+     ],
+     "form": "rund",
+     "name": "F",
+     "fuem": [
+      485,
+      140
+     ]
+    },
+    "1N1": {
+     "ort": [
+      366,
+      105
+     ],
+     "form": "rund",
+     "name": "N1",
+     "fuem": [
+      371,
+      105
+     ],
+     "zfm": [
+      357,
+      105
+     ]
+    },
+    "1N2": {
+     "ort": [
+      356,
+      140
+     ],
+     "form": "rund",
+     "name": "N2",
+     "fuem": [
+      361,
+      140
+     ],
+     "zfm": [
+      347,
+      140
+     ]
+    },
+    "1N3": {
+     "ort": [
+      348,
+      175
+     ],
+     "form": "rund",
+     "name": "N3",
+     "fuem": [
+      353,
+      175
+     ],
+     "zfm": [
+      339,
+      175
+     ]
+    },
+    "1N4": {
+     "ort": [
+      344,
+      210
+     ],
+     "form": "rund",
+     "name": "N4",
+     "fuem": [
+      349,
+      210
+     ],
+     "zfm": [
+      335,
+      210
+     ]
+    }
+   },
+   "vorsignale": [
+    {
+     "ort": [
+      28,
+      140
+     ],
+     "richtung": "west",
+     "signal": "1A"
+    },
+    {
+     "ort": [
+      572,
+      140
+     ],
+     "richtung": "ost",
+     "signal": "1F"
+    }
+   ],
+   "ziele": {
+    "1XAF": {
+     "ort": [
+      104,
+      140
+     ],
+     "art": "zug",
+     "richtung": "ost",
+     "name": "XAF",
+     "zfm": [
+      98,
+      140
+     ],
+     "erlaubnis": [
+      89,
+      140
+     ]
+    },
+    "1XNH": {
+     "ort": [
+      496,
+      140
+     ],
+     "art": "zug",
+     "richtung": "west",
+     "name": "XNH",
+     "zfm": [
+      502,
+      140
+     ],
+     "erlaubnis": [
+      511,
+      140
+     ]
+    }
+   },
+   "bahnuebergaenge": {
+    "BU25.1": {
+     "ort": [
+      444,
+      140
+     ],
+     "oben": 126,
+     "unten": 154
+    }
+   },
+   "fremde": [],
+   "oertlich": {
+    "gleise": [
+     [
+      [
+       278,
+       210
+      ],
+      [
+       295,
+       230
+      ]
+     ],
+     [
+      [
+       278,
+       230
+      ],
+      [
+       392,
+       230
+      ]
+     ]
+    ],
+    "prellboecke": [
+     [
+      278,
+      230
+     ],
+     [
+      392,
+      230
+     ]
+    ],
+    "weichen": []
+   }
+  }
+ },
+ "quelle": "Ort, Gleisplan und Fahrplan sind frei erfunden",
+ "annahmen": [
+  "Alles in diesem Stellwerk ist erfunden, es hat kein reales Vorbild"
+ ]
+}
