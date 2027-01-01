@@ -4,11 +4,23 @@ import { zeigeEreignisse } from './ereignisse.ts';
 import type { Kern } from './kern.ts';
 import type { Antwort, BetriebsstelleDaten, FahrplanEintrag, Stellwerkspaket } from './typen.ts';
 
-/** Kodierungen nach Ril 420.9001, soweit belegt und hier brauchbar. Die echte Liste ist länger. */
-export const URSACHEN: Record<number, string> = {
-  10: 'Fahrplanerstellung', 18: 'Betriebliches Personal Netz', 19: 'Sonstiges Betriebsdurchführung', 21: 'Telekommunikationsanlagen', 22: 'Bauwerke', 23: 'Fahrbahn', 24: 'Bahnübergangssicherungsanlagen', 25: 'Anlagen Leit- und Sicherungstechnik', 26: 'Weichen',
-  30: 'Mängellangsamfahrstelle', 31: 'Bauarbeiten', 50: 'Haltezeitüberschreitung', 51: 'Antrag EVU', 57: 'Keine Meldung des EVU', 61: 'Zugbildung durch EVU', 64: 'Triebfahrzeuge', 90: 'Gefährliche Ereignisse', 91: 'Zugfolge', 92: 'Zugfolge, betroffener Zug war verspätet', 93: 'Wende', 94: 'Anschluss',
-};
+/** Verspätungsbegründende Umstände (VU) nach der Kodierliste Ril 420.9001A01, gültig ab 13.12.2026, vollständig und nach ihren Spalten geordnet. */
+export const URSACHENGRUPPEN: [string, Record<number, string>][] = [
+  ['Betriebsplanung, Betriebsführung', { 10: 'Fahrplanerstellung', 12: 'Fehldisposition', 13: 'Vorbereitung', 18: 'Betriebliches Personal DB InfraGO AG', 19: 'Sonstiges Betrieb DB InfraGO AG' }],
+  ['Infrastruktur, Technik', { 20: 'Stromversorgungsanlagen (Fahrstrom)', 21: 'Telekommunikationsanlagen', 22: 'Bauwerke', 23: 'Fahrbahn', 24: 'Bahnübergangssicherungsanlagen', 25: 'Anlagen Leit- und Sicherungstechnik', 26: 'Weichen', 28: 'Technisches Personal DB InfraGO AG', 29: 'Sonstiges Technik DB InfraGO AG' }],
+  ['Bauliche Gründe', { 30: 'Mängellangsamfahrstelle', 31: 'Bauarbeiten/Arbeiten', 32: 'Unregelmäßigkeiten bei Bauarbeiten/Arbeiten' }],
+  ['Andere Infrastruktur (EIU)', { 40: 'Nächster EIU', 41: 'Vorheriger EIU', 46: 'Anlagen DB Energie', 47: 'Anlagen Personenbahnhöfe DB InfraGO AG', 48: 'Personal Personenbahnhöfe DB InfraGO AG und DB Energie', 49: 'Sonstiges Personenbahnhöfe DB InfraGO AG und DB Energie' }],
+  ['EVU: Verkehrliche Durchführung', { 50: 'Haltezeitüberschreitung', 51: 'Antrag EVU', 52: 'Ladearbeiten', 53: 'Unregelmäßigkeiten an der Ladung', 54: 'Verkehrliche Zugvorbereitung', 57: 'Keine Meldung durch EVU', 58: 'Verkehrliches Personal EVU', 59: 'Sonstige verkehrliche Gründe EVU' }],
+  ['EVU: Fahrzeuge', { 60: 'Umlauf-, Einsatzplanung', 61: 'Zugbildung durch EVU', 62: 'Reisezugwagen', 63: 'Güterwagen', 64: 'Triebfahrzeuge', 68: 'Technisches Personal EVU', 69: 'Sonstiges Fahrzeuge/Personal EVU' }],
+  ['EVU auf Nachbarnetz', { 70: 'Nächstes EVU', 71: 'Vorheriges EVU' }],
+  ['Externe Einflüsse', { 80: 'Externe Einflüsse nächstes EIU', 81: 'Streik', 82: 'Witterung', 83: 'Schmierfilm', 84: 'Behörden', 85: 'Fremdeinwirkung' }],
+  ['Sekundäre Gründe', { 90: 'Gefährliche Ereignisse', 91: 'Zugfolge - wegen Vorrang anderer Züge', 92: 'Zugfolge - betroffener Zug war verspätet', 93: 'Umlauf', 94: 'Anschluss', 95: 'Flügeln', 96: 'Weitere Untersuchungen erforderlich' }],
+];
+export const URSACHEN: Record<number, string> = Object.assign({}, ...URSACHENGRUPPEN.map(g => g[1]));
+/** Bei diesen Kodierungen ist die Nummer des verursachenden Zuges anzugeben (Ril 420.9001A02). */
+export const MIT_ZUG = [91, 92, 93, 94];
+/** So steht eine Kodierung überall: „92 - Zugfolge - betroffener Zug war verspätet, Zug 32518“. */
+export const ursachentext = (v: { code?: number; durch?: string }) => (v.code ? `${v.code} - ${URSACHEN[v.code]}${v.durch ? `, Zug ${v.durch}` : ''}` : 'unbegründet');
 /** Ab so vielen Sekunden braucht eine Zusatzverspätung eine Kodierung (Ril 420.9001). */
 export const KODIERGRENZE = 90;
 export const BEMERKUNG_MAX = 200;
@@ -21,8 +33,8 @@ const KREUZUNG = 20;
 export type Fs = 3 | 4 | 5;
 /** Zeiten in Sekunden ab Mitternacht. `ist` gibt es erst nach der Meldung, bis dahin gilt `prog`. `bis`: so lange muss ein durchfahrender Zug voraussichtlich warten. */
 export interface LeidisMeldung { bst: string; fs: Fs; soll: number; ist?: number; prog?: number; bis?: number; sgl: string; igl?: string }
-/** Zusatzverspätung, gemessen bei der Meldung `bst`/`fs`. Ohne `code` ist sie unbegründet. */
-export interface LeidisVerspaetung { bst: string; fs: Fs; zeit: number; sek: number; code?: number }
+/** Zusatzverspätung, gemessen bei der Meldung `bst`/`fs`. Ohne `code` ist sie unbegründet. `vorher`: Verspätung davor in Sekunden. `durch`: verursachender Zug. */
+export interface LeidisVerspaetung { bst: string; fs: Fs; zeit: number; sek: number; vorher: number; code?: number; durch?: string }
 export interface LeidisZug {
   nr: string; gattung: string; linie: string; start: string; ziel: string; rechts: boolean; laenge: number; achsen: number; vmax: number; wird?: string; aus?: string;
   /** `f` fährt, `x` hat den Stellbereich verlassen, `a` fällt nach der Eingabe im RIS aus. `delta` in Minuten aus der letzten Meldung. */
@@ -68,7 +80,7 @@ export function leidisBild(k: Kern): LeidisBild {
     const letzte = m.findLastIndex(q => q.ist !== undefined), vor = vorgaenger.get(x.nr);
     // Zusatzverspätung: Anwachsen gegenüber der bisher erfassten Verspätung.
     const verspaetungen: LeidisVerspaetung[] = []; let bisher = 0;
-    for (const q of m) { if (q.ist === undefined) continue; const d = q.ist - q.soll; if (d - bisher >= KODIERGRENZE) { const code = k.z.leidis?.ursachen[schluessel(x.nr, q)]; verspaetungen.push({ bst: q.bst, fs: q.fs, zeit: q.ist, sek: d - bisher, ...(code ? { code } : {}) }); bisher = d; } else if (d < bisher) bisher = Math.max(0, d); }
+    for (const q of m) { if (q.ist === undefined) continue; const d = q.ist - q.soll; if (d - bisher >= KODIERGRENZE) { const s = schluessel(x.nr, q), code = k.z.leidis?.ursachen[s], durch = k.z.leidis?.durch?.[s]; verspaetungen.push({ bst: q.bst, fs: q.fs, zeit: q.ist, sek: d - bisher, vorher: bisher, ...(code ? { code } : {}), ...(code && durch ? { durch } : {}) }); bisher = d; } else if (d < bisher) bisher = Math.max(0, d); }
     const name = (i: number) => stellen.find(s => s.id === m.at(i)!.bst)!.name;
     return { nr: x.nr, gattung: x.gattung, linie: x.linie ?? '', start: x.start ?? name(0), ziel: x.ziel ?? name(-1), rechts, laenge: x.laenge, achsen: x.achsen, vmax: x.vmax, ...(x.wird ? { wird: x.wird } : {}), ...(vor ? { aus: vor } : {}), stand: ris?.ausfall ? 'a' : l?.fertig ? 'x' : faehrt ? 'f' : '', ...(letzte >= 0 ? { delta: deltaMin(m[letzte]!.ist! - m[letzte]!.soll) } : {}), meldungen: m, verspaetungen, bemerkungen: (k.z.leidis?.bemerkungen ?? []).filter(b => b.zug === x.nr).map(({ zeit, text }) => ({ zeit, text })) };
   };
@@ -126,9 +138,12 @@ export function leidisEingabe(k: Kern, w: Record<string, unknown>): Antwort {
   const z = k.z.leidis ??= { ursachen: {}, bemerkungen: [] };
   if (w.art === 'ursache') {
     const v = leidisBild(k).zuege.find(x => x.nr === zug.nr)!.verspaetungen.find(x => x.bst === w.bst && x.fs === w.fs); if (!v) return nein('Diese Zusatzverspätung gibt es nicht.');
-    const s = schluessel(zug.nr, v); if (w.code === null) { delete z.ursachen[s]; return gut('Kodierung gelöscht.'); }
-    const code = Number(w.code); if (!Object.hasOwn(URSACHEN, code)) return nein('Bitte wähle eine Verspätungsursache aus.');
-    z.ursachen[s] = code; k.meldung('bedienung', `LeiDis: Zug ${zug.nr}, +${deltaMin(v.sek)} in ${v.bst}, ${code} ${URSACHEN[code]}`); return gut('Verspätung begründet.');
+    const s = schluessel(zug.nr, v); if (w.code === null) { delete z.ursachen[s]; delete z.durch?.[s]; return gut('Kodierung gelöscht.'); }
+    const code = Number(w.code), durch = typeof w.durch === 'string' ? w.durch.trim() : ''; if (!Object.hasOwn(URSACHEN, code)) return nein(`Die Kodierung ${typeof w.code === 'number' ? w.code + ' ' : ''}gibt es nicht.`);
+    if (code === 96 && !v.code) return nein('96 geht nicht als erste Kodierung. Gib zuerst einen anderen Grund ein.');
+    if (MIT_ZUG.includes(code) && (!/^\d{1,6}$/.test(durch) || durch === zug.nr)) return nein(`Bei ${code} gehört die Nummer des verursachenden Zuges dazu.`);
+    z.ursachen[s] = code; z.durch ??= {}; if (MIT_ZUG.includes(code)) z.durch[s] = durch; else delete z.durch[s];
+    const t = ursachentext({ code, durch: z.durch[s] }); k.meldung('bedienung', `LeiDis: Zug ${zug.nr}, +${deltaMin(v.sek)} in ${v.bst}, ${t}`); return gut(`Zug ${zug.nr}, ${v.bst}: ${t}`);
   }
   if (w.art === 'bemerkung') {
     const text = typeof w.text === 'string' ? w.text.replace(/\s+/g, ' ').trim().slice(0, BEMERKUNG_MAX) : ''; if (!text) return nein('Bitte gib einen Text ein.');

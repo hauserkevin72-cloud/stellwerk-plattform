@@ -52,9 +52,11 @@ Der Knopf „LeiDis“ öffnet das Leitsystem zur Netzdisposition als eigenes Pr
 
 Vorlagen: [Bedienerhandbuch LeiDis-NK Basisversion](https://www.dbinfrago.com/resource/blob/12609392/c8ac3a81c9f65e0eb6f26b01d011c1c2/2023_48_Bedienerhandbuch-LeiDis-NK-Basisversion_neu-data.pdf), [Produktbeschreibung Premiumversion](https://www.dbinfrago.com/resource/blob/12984424/2cddfd9ed06cb9d7224ea89534f69c51/Produktbeschreibung-LeiDis-NK-Premiumversion-data.pdf) und das Foto eines Arbeitsplatzes für die Linienfarben. Alles ist selbst gezeichnet, ohne Logos.
 
+Verspätungen: Ab 90 s Zusatzverspätung ist eine Kodierung fällig. Die Liste ist vollständig nach [Ril 420.9001A01](https://www.dbinfrago.com/resource/blob/13699988/d024024355ab97246194fc04375bf9b7/INB-2027-Anlage-5-7-2-1-data.pdf), gültig ab 13.12.2026. Bei 91 bis 94 gehört die Nummer des verursachenden Zuges dazu.
+
 Prognose: Die letzte Meldung wird mit planmäßigen Fahrzeiten, 30 s Mindestaufenthalt und 2 min Mindestwende fortgeschrieben. Überfällige Züge rücken mit der Uhr nach. Zwischen zwei Bahnhöfen liegt ein Gleis: Wer zuerst bereit ist, fährt zuerst, der andere wartet die Kreuzung ab.
 
-Annahmen: Bedeutung der Linienfarben und des Fahrstatus (aus den Abbildungen abgeleitet), geschätzte Ankunfts- und Durchfahrzeiten, wo das Kursbuch keine nennt, gerundete Lage von Horb, unvollständige Liste der Verspätungsursachen. Bahnhofsgrafik, Anschlusskonflikte und Störfallübersicht sind ohne Bildvorlage gestaltet. Anschlüsse sind bisher nur Wenden.
+Annahmen: Bedeutung der Linienfarben und des Fahrstatus (aus den Abbildungen abgeleitet), geschätzte Ankunfts- und Durchfahrzeiten, wo das Kursbuch keine nennt, gerundete Lage von Horb. Bahnhofsgrafik, Anschlusskonflikte und Störfallübersicht sind ohne Bildvorlage gestaltet. Anschlüsse sind bisher nur Wenden.
 
 Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 
