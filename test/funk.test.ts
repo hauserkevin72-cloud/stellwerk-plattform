@@ -92,6 +92,11 @@ test('Gleiswechsel gilt für den genannten Bahnhof, nicht für den Namen des Fah
   for (const [satz, ort] of [['Hier Fahrdienstleiter Rottenburg. Sie fahren in Eyach nach Gleis 2.', 'Eyach'], ['Fdl Rottenburg, Sie fahren heute in Eyach nach Gleis zwo', 'Eyach'], ['Hier Fahrdienstleiter Rottenburg. Sie fahren in Rottenburg nach Gleis 2.', 'Rottenburg'], ['Hier Fahrdienstleiter Rottenburg. Sie fahren nach Gleis 2.', 'Rottenburg']] as const) { f.sage(satz); assert.match(letztes(), new RegExp(`in ${ort} nach Gleis 2`), satz); f.sage('Nein'); }
 });
 
+test('Anrufliste nennt Rufnummer und Dauer, Notruf heißt wie im Zugfunk', () => {
+  const { k, f, laufe } = neu([G('61002', { gattung: 'G' })]); steht(k, '191'); f.waehleNummer('61002'); laufe(20); f.auflegen(); const v = f.lage().verlauf.at(-1)!; assert.equal(v.ruf, '61002'); assert.ok(v.dauer! >= 10);
+  f.waehleNummer('299'); assert.equal(f.lage().gespraech!.name, 'Notruf Zugfunk');
+});
+
 test('Wendet der Zug, bleiben Lokführer, Stimme und Gespräch', () => {
   const a = G('22801', { nach: '201', wird: '22802', abfahrt: 0, halte: [{ gleis: '201', abfahrt: 0 }] }), b = G('22802', { von: '201', nach: '1TT' }), { k, f, ruf, bis, letztes } = neu([a, b]); steht(k, '201', { nr: '22801', richtung: 'west', laenge: 55, haltIn: '201' });
   ruf('22801'); const vorher = f.z.gespraech!.partner; bis(() => k.z.zuege[0]!.nr === '22802', 400); bis(() => f.z.gespraech!.partner.id === '22802', 2); assert.equal(f.z.gespraech!.partner.person, vorher.person); assert.deepEqual(f.z.gespraech!.partner.stimme, vorher.stimme);

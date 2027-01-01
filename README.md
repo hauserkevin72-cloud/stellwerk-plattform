@@ -34,7 +34,7 @@ Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehle
 
 ## Funk und Telefon
 
-Der Knopf „Funk“ klappt das Funkgerät auf. „Fenster“ macht daraus ein eigenes Fenster, das auch auf einem anderen Monitor liegen kann. Lokführer, Nachbarstellwerke, Instandhaltung und Bauleitung antworten nach dem wirklichen Zustand im Stellwerk. Aufträge werden wiederholt und gelten erst nach der Bestätigung. Ohne Mikrofon gehen angeklickte oder getippte Sätze.
+Der Knopf „Funk“ klappt das Funkgerät auf. Der Aufbau folgt dem Foto eines ortsfesten GSM-R-Fernsprechers (vermutlich Dicora-S), unleserliche Beschriftungen sind Annahmen. „Fenster“ macht daraus ein eigenes Fenster, das auch auf einem anderen Monitor liegen kann. Lokführer, Nachbarstellwerke, Instandhaltung und Bauleitung antworten nach dem wirklichen Zustand im Stellwerk. Aufträge werden wiederholt und gelten erst nach der Bestätigung. Ohne Mikrofon gehen angeklickte oder getippte Sätze.
 
 - `kern/sprache.ts` versteht und bildet Sätze, `kern/funk.ts` führt Gespräche, `server/sprachdienst.ts` hört und spricht in einem eigenen Prozess.
 - Spracherkennung und Stimmen brauchen einmalig ein Sprachpaket (rund 590 MB), das das Programm auf Knopfdruck lädt und prüft. Danach läuft alles ohne Internet, Gesprochenes verlässt den Rechner nicht und wird nicht gespeichert.

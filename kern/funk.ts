@@ -53,7 +53,7 @@ export class Funk {
 
   // ---------- Partner und Stimmen ----------
   private stimme(schluessel: string, nr: number) { const h = streu(schluessel); return { nr: nr % 5, tempo: 0.94 + h % 17 / 100, hoehe: 0.92 + (h >>> 8) % 17 / 100 }; }
-  private partnerZug(nr: string): FunkPartner { const tf = this.zug(nr)?.tf ?? nr; return { art: 'zug', id: nr, name: `Zug ${nr}`, ruf: `2${nr}01`, person: NAMEN[streu(tf) % NAMEN.length]!, stimme: this.stimme(tf, Number(tf.replace(/\D/g, '').slice(-4) || 0)) }; }
+  private partnerZug(nr: string): FunkPartner { const tf = this.zug(nr)?.tf ?? nr; return { art: 'zug', id: nr, name: `Zug ${nr}`, ruf: nr, person: NAMEN[streu(tf) % NAMEN.length]!, stimme: this.stimme(tf, Number(tf.replace(/\D/g, '').slice(-4) || 0)) }; }
   private partnerStelle(s: StreckenDaten): FunkPartner { return { art: 'stelle', id: s.id, name: `Fdl ${s.nachbar}`, ruf: '7' + String(streu(s.nachbar) % 9000 + 1000), person: NAMEN[streu(s.nachbar) % NAMEN.length]!, stimme: this.stimme(s.nachbar, streu(s.nachbar)) }; }
   private nachbarn() { return this.k.paket.strecken.filter(s => !s.gegen); }
   private partner(art: string, id: string): FunkPartner | null {
@@ -61,7 +61,7 @@ export class Funk {
     if (art === 'stelle') { const s = this.nachbarn().find(x => x.id === id); return s ? this.partnerStelle(s) : null; }
     if (art === 'extern' && id === 'instandhaltung') return { art: 'extern', id, name: 'Instandhaltung', ruf: '71200', person: 'Engel', stimme: this.stimme('instandhaltung', 2) };
     if (art === 'gruppe') return { art: 'gruppe', id: 'alle', name: 'Alle Tf im Bereich', ruf: '200', person: '', stimme: this.stimme('g', 0) };
-    return art === 'notruf' ? { art: 'notruf', id: 'notruf', name: 'Notruf Strecke', ruf: '299', person: '', stimme: this.stimme('g', 0) } : null;
+    return art === 'notruf' ? { art: 'notruf', id: 'notruf', name: 'Notruf Zugfunk', ruf: '299', person: '', stimme: this.stimme('g', 0) } : null;
   }
 
   // ---------- Rufe ----------
@@ -71,7 +71,7 @@ export class Funk {
     if (this.z.anrufe.some(a => a.partner.id === partner.id) || this.z.gespraech?.partner.id === partner.id) return;
     this.z.anrufe.push({ nr: ++this.z.nr, partner, anliegen, seit: this.k.z.takt, dringend });
   }
-  private verlauf(partner: FunkPartner, art: 'an' | 'ab' | 'verpasst') { this.z.verlauf.push({ zeit: this.k.zeit, name: partner.name, art, partner: { art: partner.art, id: partner.id } }); if (this.z.verlauf.length > 40) this.z.verlauf.shift(); }
+  private verlauf(partner: FunkPartner, art: 'an' | 'ab' | 'verpasst') { this.z.verlauf.push({ zeit: this.k.zeit, name: partner.name, art, ruf: partner.ruf, partner: { art: partner.art, id: partner.id } }); if (this.z.verlauf.length > 40) this.z.verlauf.shift(); }
   waehle(art: string, id: string) {
     if (this.z.gespraech) return; const da = this.z.anrufe.find(a => a.partner.art === art && a.partner.id === id); if (da) { this.annehmen(da.nr); return; }
     const p = this.partner(art, id); if (!p) return; this.verlauf(p, 'ab');
@@ -303,7 +303,7 @@ export class Funk {
       else if (g.phase === 'spricht' && g.richtung === 'an' && !g.worte.length && jetzt - g.seit >= 6 * SEK) this.trageVor();
       else if (g.frage && !g.erinnert && jetzt - g.zuletzt > 15 * SEK) { this.sagt('Habe ich das richtig wiederholt?'); g.erinnert = true; }
     }
-    if (jetzt % SEK) return;
+    if (jetzt % SEK) return; if (z.gespraech?.phase === 'spricht' && z.verlauf.length) z.verlauf.at(-1)!.dauer = Math.round((jetzt - z.gespraech.seit) / SEK);
     for (const a of [...z.anrufe]) if (jetzt - a.seit > 60 * SEK && !g) { z.anrufe = z.anrufe.filter(x => x !== a); this.verlauf(a.partner, 'verpasst'); z.naechster[a.partner.id] = jetzt + 60 * SEK; if (a.anliegen.typ === 'meldung') this.k.meldung('betrieb', `${a.partner.name}: ${a.anliegen.text}`); }
     this.beobachteArbeiten();
     for (const x of this.k.z.zuege) { const alt = z.nummern[x.tf ?? x.nr]; z.nummern[x.tf ?? x.nr] = x.nr; if (alt && alt !== x.nr) this.umbenannt(alt, x.nr); }
@@ -354,7 +354,7 @@ export class Funk {
   }
   lage() {
     const { anrufe, gespraech: g, verlauf } = this.z;
-    return { ort: this.ort, anrufe: anrufe.map(a => ({ nr: a.nr, name: a.partner.name, ruf: a.partner.ruf, dringend: a.dringend })), gespraech: g && { nr: g.nr, name: g.partner.name, ruf: g.partner.ruf, art: g.partner.art, richtung: g.richtung, phase: g.phase, dauer: Math.floor((this.k.z.takt - g.seit) / SEK), worte: g.worte }, vorschlaege: this.vorschlaege(), verlauf: verlauf.slice(-15),
+    return { ort: this.ort, anrufe: anrufe.map(a => ({ nr: a.nr, name: a.partner.name, ruf: a.partner.ruf, art: a.partner.art, prio: a.partner.art === 'extern' ? 4 : 3, zeit: this.k.zeit - (this.k.z.takt - a.seit) / SEK, wartet: Math.floor((this.k.z.takt - a.seit) / SEK), dringend: a.dringend })), gespraech: g && { nr: g.nr, name: g.partner.name, ruf: g.partner.ruf, art: g.partner.art, richtung: g.richtung, phase: g.phase, dauer: Math.floor((this.k.z.takt - g.seit) / SEK), worte: g.worte }, vorschlaege: this.vorschlaege(), verlauf: verlauf.slice(-15),
       zuege: this.erreichbar().map(nr => { const x = this.zug(nr); return { nr, gattung: this.plan(nr)?.gattung ?? '', ort: this.ortVon(nr), zustand: this.z.rang[nr] ? 'rangiert' : x?.wartet === 'nothalt' ? 'Nothalt' : x && this.vorHalt(x) ? 'vor Halt' : x && x.v > 0 ? 'fährt' : x ? 'steht' : 'kommt' }; }),
       stellen: [...this.nachbarn().map(s => ({ art: 'stelle', id: s.id, name: `Fdl ${s.nachbar}`, text: 'Nachbarstellwerk', ruf: this.partnerStelle(s).ruf })), { art: 'extern', id: 'instandhaltung', name: 'Instandhaltung', text: 'Entstörer rufen', ruf: '71200' }] };
   }

@@ -127,7 +127,7 @@ export interface Gespraech {
 }
 export interface FunkZustand {
   nr: number; anrufe: { nr: number; partner: FunkPartner; anliegen: Anliegen; seit: number; dringend: boolean }[]; gespraech: Gespraech | null;
-  verlauf: { zeit: number; name: string; art: 'an' | 'ab' | 'verpasst'; partner: { art: string; id: string } }[];
+  verlauf: { zeit: number; name: string; art: 'an' | 'ab' | 'verpasst'; ruf?: string; dauer?: number; partner: { art: string; id: string } }[];
   rang: Record<string, Rangierauftrag>; steht: Record<string, number>; naechster: Record<string, number>; gemeldet: string[]; nummern: Record<string, string>;
 }
 export interface Antwort { ok: boolean; text: string }

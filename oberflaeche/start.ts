@@ -14,7 +14,8 @@ const app = document.getElementById('app')!, adresse = new URLSearchParams(locat
 const server = location.protocol === 'http:' && location.port ? `ws://${location.host}/spiel` : `ws://127.0.0.1:${port}/spiel`;
 let ws: WebSocket, lage: Lage | null = null;
 const sende = (typ: string, wert?: unknown) => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ typ, wert })); };
-const funk = funkgeraet((t, w) => sende(t, w), x => { if (ws.readyState === WebSocket.OPEN) ws.send(x as unknown as ArrayBuffer); });
+let funkFenster = () => {};
+const funk = funkgeraet((t, w) => sende(t, w), x => { if (ws.readyState === WebSocket.OPEN) ws.send(x as unknown as ArrayBuffer); }, fenster === 'gesamt' ? () => funkFenster() : undefined);
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...kinder: Node[]): HTMLElementTagNameMap[K] => { const e = document.createElement(t); Object.assign(e, o); e.append(...kinder); return e; };
 const uhr = (s: number) => [s / 3600 % 24, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
 const zeigen: ((l: Lage) => void)[] = [];
@@ -133,7 +134,7 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
 /** Blinkt bei einem ankommenden Anruf und klappt das Funkgerät neben dem Gleisbild auf. */
 function funkKnopf(name: string) {
   const zeige = (an: boolean) => { document.body.classList.toggle('funkoffen', an); k.setAttribute('aria-pressed', String(an)); localStorage.setItem('funkOffen', an ? '1' : '0'); };
-  const k = el('button', { className: 'funkknopf', textContent: 'Funk', onclick: () => zeige(!document.body.classList.contains('funkoffen')) }); funk.d.querySelector('header')!.append(el('button', { className: 'f-fenster', textContent: 'Fenster', title: 'Als eigenes Fenster öffnen, zum Beispiel auf einem anderen Monitor', onclick: () => { zeige(false); void oeffne('funk', `Funkgerät ${name}`); } })); document.body.append(funk.d); zeige(localStorage.getItem('funkOffen') === '1');
+  const k = el('button', { className: 'funkknopf', textContent: 'Funk', onclick: () => zeige(!document.body.classList.contains('funkoffen')) }); funkFenster = () => { zeige(false); void oeffne('funk', `Funkgerät ${name}`); }; document.body.append(funk.d); zeige(localStorage.getItem('funkOffen') === '1');
   zeigen.push(l => { const f = (l as Lage & { funk: FunkLage }).funk, a = f.anrufe[0]; k.textContent = a && !f.gespraech ? `Funk: ${a.name} ruft` : f.gespraech ? `Funk: ${f.gespraech.name}` : 'Funk'; k.classList.toggle('ruft', !!a && !f.gespraech); }); return k;
 }
 const zeigeFahrplan = zeigen as unknown as ((l: FahrplanLage) => void)[];
@@ -145,8 +146,8 @@ async function oeffne(f: string, titel: string) {
   const ziel = f === 'lupe2' ? 'lupe&bild=1' : f;
   const tauri = (window as unknown as { __TAURI__?: { webviewWindow: { WebviewWindow: { new (label: string, o: object): unknown; getByLabel(label: string): Promise<{ setFocus(): Promise<void> } | null> } } } }).__TAURI__;
   const offen = await tauri?.webviewWindow.WebviewWindow.getByLabel(f); if (offen) { await offen.setFocus(); return; }
-  if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: f === 'funk' ? 420 : 1200, height: f === 'funk' ? 820 : 600 });
-  else window.open(`?fenster=${ziel}`, f, f === 'funk' ? 'popup,width=420,height=820' : 'popup,width=1200,height=600');
+  if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: f === 'funk' ? 960 : 1200, height: f === 'funk' ? 720 : 600 });
+  else window.open(`?fenster=${ziel}`, f, f === 'funk' ? 'popup,width=960,height=720' : 'popup,width=1200,height=600');
 }
 function meldungen() {
   const d = el('div', { className: 'meldungen' }); let stand = '';
