@@ -39,6 +39,8 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
   const kopf = el('span', { className: 'f-ort' }), zustand = el('button', { className: 'f-zustand', title: 'Zum Gespräch', onclick: () => geh(l?.gespraech ? 'gespraech' : l?.anrufe.length ? 'schlange' : ansicht) }), zahl = el('span', { className: 'f-zahl' }), zeit = el('span', { className: 'f-zeit' });
   const status = el('header', {}, kopf, zustand, zahl, zeit);
 
+  const schild = el('span');
+
   // Rufliste mit Bildlauf
   const spalten = el('div', { className: 'f-spalten' }), liste = el('div', { className: 'f-liste', onscroll: () => lauf() }), marke = el('i'), lauf = () => { const a = liste.clientHeight / Math.max(1, liste.scrollHeight); marke.style.height = `${Math.min(1, a) * 100}%`; marke.style.top = `${liste.scrollTop / Math.max(1, liste.scrollHeight) * 100}%`; };
   const roll = (n: number) => el('button', { textContent: n < 0 ? '▲' : '▼', ariaLabel: n < 0 ? 'Liste nach oben' : 'Liste nach unten', onclick: () => liste.scrollBy({ top: n * liste.clientHeight * 0.8 }) });
@@ -49,10 +51,10 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
 
   // Gespräch
   const wer = el('b'), ruf = el('span'), stand = el('span', { className: 'f-dauer' }), worte = el('div', { className: 'f-worte', ariaLive: 'polite' }), texte = el('div', { className: 'f-texte' }), pegel = el('i');
-  const zeile = el('input', { placeholder: 'Oder hier tippen und Eingabetaste drücken', ariaLabel: 'Nachricht tippen', maxLength: 200, autocomplete: 'off', onkeydown: (e: KeyboardEvent) => { e.stopPropagation(); if (e.key === 'Enter' && zeile.value.trim()) { nimm('sage', zeile.value); zeile.value = ''; } } });
-  const sprich = el('button', { className: 'f-taste', textContent: 'Halten zum Sprechen (F8)', onpointerdown: (e: PointerEvent) => { sprich.setPointerCapture(e.pointerId); gehalten = true; }, onpointerup: () => { gehalten = false; }, onpointercancel: () => { gehalten = false; } });
+  const zeile = el('input', { placeholder: 'Texteingabe', ariaLabel: 'Nachricht tippen', maxLength: 200, autocomplete: 'off', onkeydown: (e: KeyboardEvent) => { e.stopPropagation(); if (e.key === 'Enter' && zeile.value.trim()) { nimm('sage', zeile.value); zeile.value = ''; } } });
+  const sprich = el('button', { className: 'f-taste', textContent: 'Sprechtaste (F8)', onpointerdown: (e: PointerEvent) => { sprich.setPointerCapture(e.pointerId); gehalten = true; }, onpointerup: () => { gehalten = false; }, onpointercancel: () => { gehalten = false; } });
   addEventListener('keydown', e => { if (e.key === 'F8') { e.preventDefault(); gehalten = true; } }); addEventListener('keyup', e => { if (e.key === 'F8') gehalten = false; }); addEventListener('blur', () => { gehalten = false; });
-  const gespraech = el('section', { className: 'f-gespraech' }, el('div', { className: 'f-wer' }, wer, ruf, stand), worte, texte, el('div', { className: 'f-eingabe' }, sprich, zeile));
+  const gespraech = el('section', { className: 'f-gespraech' }, el('div', { className: 'f-wer' }, el('span', { textContent: 'Verbindung' }), wer, ruf, stand), worte, el('div', { className: 'f-titel', textContent: 'Sprechtexte' }), texte, el('div', { className: 'f-eingabe' }, sprich, zeile));
 
   // Mikrofon und Stimmen
   const sprache = el('div'), artKnopf = el('button', { onclick: () => { taste = !taste; localStorage.setItem('funkTaste', taste ? '1' : '0'); neu(); } });
@@ -72,7 +74,7 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
   const nochmal = knopf('f-nochmal', 'Wahlwiederholung', zeichen('M19 12a7 7 0 1 1-2.100-5M19 3v4.500h-4.500', 0, true), () => { const v = l?.verlauf.findLast(x => x.art === 'ab' && x.partner.art !== 'notruf'); if (v) nimm('waehle', { art: v.partner.art, id: v.partner.id }); });
   const auf = knopf('f-auflegen', 'Auflegen', zeichen(HOERER, 135), () => sende('auflegen'));
   const feldName = el('b'), feldText = el('span', { ariaLive: 'polite' }), feld = el('div', { className: 'f-feld' }, feldName, feldText, el('div', { className: 'f-pegel', title: 'Mikrofonpegel' }, pegel));
-  const d = el('aside', { className: 'funk', ariaLabel: 'Zugfunk und Telefon' }, el('div', { className: 'f-geraet' }, status, el('div', { className: 'f-mitte' }, seite, tafel, ziffern, gespraech, einstellung), reihe, el('div', { className: 'f-unten' }, notruf, mikKnopf, tastatur, hoerer, nochmal, auf, feld)));
+  const d = el('aside', { className: 'funk', ariaLabel: 'Zugfunk und Telefon' }, el('div', { className: 'f-geraet' }, el('div', { className: 'f-schild' }, el('span', { textContent: 'GSM-R' }), schild), el('div', { className: 'f-schirm' }, status, el('div', { className: 'f-mitte' }, seite, tafel, ziffern, gespraech, einstellung), reihe, el('div', { className: 'f-unten' }, notruf, mikKnopf, tastatur, hoerer, nochmal, auf, feld))));
 
   /** Hörertaste: nimmt an, wenn es ruft, sonst wählt sie den markierten Teilnehmer oder die eingetippte Nummer. */
   function rufen(w = wahl) {
@@ -82,10 +84,10 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
   const zugZeile = (z: FunkLage['zuege'][number]): Zeile => ({ key: z.nr, kl: /Halt|halt/.test(z.zustand) ? 'rot' : '', zeichen: z.gattung || 'Zug', name: `Zug ${z.nr} Tf`, unter: z.ort, prio: '3', mitte: z.nr, rechts: z.zustand, wahl: { art: 'zug', id: z.nr, name: `Zug ${z.nr} Tf`, ruf: z.nr } });
   const stelleZeile = (z: FunkLage['stellen'][number]): Zeile => ({ key: z.id, zeichen: z.art === 'stelle' ? 'Fdl' : 'Tel', name: z.name, unter: z.text, prio: prio(z.art), mitte: z.ruf, rechts: 'frei', wahl: { art: z.art, id: z.id, name: z.name, ruf: z.ruf } });
   function zeilen(x: FunkLage): [string[], Zeile[], string] {
-    const buch = ['Art', 'Teilnehmer', 'Prio', 'Rufnummer', 'Status'];
+    const buch = ['Art', 'Teilnehmer', 'Standort', 'Prio', 'Rufnummer', 'Status'];
     switch (ansicht) {
-      case 'schlange': return [['Art', 'Teilnehmer', 'Prio', 'Zeit', 'Wartet'], x.anrufe.map(a => ({ key: String(a.nr), kl: a.dringend ? 'ruft rot' : 'ruft', zeichen: '▶', name: a.art === 'zug' ? `${a.name} Tf` : a.name, unter: a.ruf, prio: String(a.prio), mitte: uhr(a.zeit), rechts: dauer(a.wartet), anruf: a.nr })), 'Es wartet kein Anruf.'];
-      case 'journal': return [['Art', 'Teilnehmer', 'Prio', 'Zeit', 'Dauer'], x.verlauf.toReversed().map((v, i) => ({ key: `${v.zeit}/${i}`, kl: v.art === 'verpasst' ? 'rot' : '', zeichen: v.art === 'an' ? 'ein' : v.art === 'ab' ? 'aus' : 'verp.', name: v.partner.art === 'zug' ? `${v.name} Tf` : v.name, unter: v.ruf ?? '', prio: prio(v.partner.art), mitte: uhr(v.zeit), rechts: v.art === 'verpasst' ? 'verpasst' : dauer(v.dauer ?? 0), ...(['zug', 'stelle', 'gruppe'].includes(v.partner.art) || v.partner.id === 'instandhaltung' ? { wahl: { ...v.partner, name: v.name, ruf: v.ruf ?? '' } } : {}) })), 'Noch keine Anrufe.'];
+      case 'schlange': return [['Art', 'Teilnehmer', 'Rufnummer', 'Prio', 'Zeit', 'Wartet'], x.anrufe.map(a => ({ key: String(a.nr), kl: a.dringend ? 'ruft rot' : 'ruft', zeichen: 'Ruf', name: a.art === 'zug' ? `${a.name} Tf` : a.name, unter: a.ruf, prio: String(a.prio), mitte: uhr(a.zeit), rechts: dauer(a.wartet), anruf: a.nr })), 'Es wartet kein Anruf.'];
+      case 'journal': return [['Art', 'Teilnehmer', 'Rufnummer', 'Prio', 'Zeit', 'Dauer'], x.verlauf.toReversed().map((v, i) => ({ key: `${v.zeit}/${i}`, kl: v.art === 'verpasst' ? 'rot' : '', zeichen: v.art === 'an' ? 'ein' : v.art === 'ab' ? 'aus' : 'verp.', name: v.partner.art === 'zug' ? `${v.name} Tf` : v.name, unter: v.ruf ?? '', prio: prio(v.partner.art), mitte: uhr(v.zeit), rechts: v.art === 'verpasst' ? 'verpasst' : dauer(v.dauer ?? 0), ...(['zug', 'stelle', 'gruppe'].includes(v.partner.art) || v.partner.id === 'instandhaltung' ? { wahl: { ...v.partner, name: v.name, ruf: v.ruf ?? '' } } : {}) })), 'Noch keine Anrufe.'];
       case 'rangier': return [buch, x.zuege.filter(z => /rangiert|steht/.test(z.zustand)).map(zugZeile), 'Im Moment rangiert oder steht kein Zug im Bahnhof.'];
       case 'fdl': return [buch, x.stellen.filter(z => z.art === 'stelle').map(stelleZeile), ''];
       case 'dienste': return [buch, x.stellen.filter(z => z.art !== 'stelle').map(stelleZeile), ''];
@@ -99,7 +101,7 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
     spalten.replaceChildren(...k.map(t => el('span', { textContent: t })));
     liste.replaceChildren(...(zs.length ? zs.map(z => {
       const da = z.anruf ? z.anruf === anruf : !!wahl && z.wahl?.id === wahl.id && ansicht !== 'journal', b = el('button', { className: 'f-zeile ' + (z.kl ?? ''), disabled: !z.wahl && !z.anruf, title: z.anruf ? 'Anruf annehmen' : 'Markieren, dann Hörertaste drücken. Doppelklick ruft sofort an.', onclick: () => { if (z.anruf) { anruf = z.anruf; rufen(); } else { wahl = z.wahl!; fehler = ''; neu(); } }, ondblclick: () => rufen(z.wahl) },
-        el('i', { textContent: z.zeichen }), el('span', {}, el('b', { textContent: z.name }), el('small', { textContent: z.unter ?? '' })), el('span', { textContent: z.prio }), el('span', { textContent: z.mitte }), el('span', { textContent: z.rechts })); b.dataset.key = z.key; b.setAttribute('aria-pressed', String(da)); return b;
+        el('i', { textContent: z.zeichen }), el('b', { textContent: z.name }), el('span', { textContent: z.unter ?? '' }), el('span', { textContent: z.prio }), el('span', { textContent: z.mitte }), el('span', { textContent: z.rechts })); b.dataset.key = z.key; b.setAttribute('aria-pressed', String(da)); return b;
     }) : [el('p', { textContent: leer })])); liste.scrollTop = gleich ? oben : 0; if (fokus) [...liste.children].find(e => (e as HTMLElement).dataset.key === fokus && !(e as HTMLButtonElement).disabled && (e as HTMLElement).focus()); lauf();
   }
   function spracheZeigen(s: FunkLage['sprache']) {
@@ -109,7 +111,7 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
   }
   async function mikrofon(g: FunkLage['gespraech'], bereit: boolean) {
     const soll = hier && mikAn && bereit && !!g; if (!soll) { mik.stopp(); return; } if (mik.an || oeffnet || hinweis) return;
-    oeffnet = true; const grund = await mik.start(satz); oeffnet = false; if (grund) { hinweis = `${grund} Du kannst die Sätze anklicken oder tippen.`; }
+    oeffnet = true; const grund = await mik.start(satz); oeffnet = false; if (grund) { hinweis = grund; }
   }
   function zeige(x: FunkLage) {
     l = x; const g = x.gespraech, bereit = x.sprache.zustand === 'bereit', ruft = x.anrufe.length > 0 && !g; if (!g) { hier = hier && (ruft || performance.now() - geklickt < 3000); wartet = 0; hinweis = ''; }
@@ -117,22 +119,22 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
     if (g && g.nr !== gesprochen) { gesprochen = g.nr; if (ansicht !== 'gespraech' && ansicht !== 'schlange') vorher = ansicht; ansicht = 'gespraech'; nummer = ''; gewaehlt = 0; } else if (!g && ansicht === 'gespraech') ansicht = vorher;
     const erster = ruft ? x.anrufe[0]!.nr : 0; if (erster && erster !== geklingelt) { geklingelt = erster; if (ansicht !== 'schlange') vorher = ansicht; ansicht = 'schlange'; } else if (!x.anrufe.length && ansicht === 'schlange' && geklingelt) { geklingelt = 0; ansicht = vorher; }
     if (!x.anrufe.some(a => a.nr === anruf)) anruf = 0; if (wahl?.art === 'zug' && !x.zuege.some(z => z.nr === wahl!.id)) wahl = null;
-    kopf.textContent = `Fdl ${x.ort}`; klingeln(ruft, x.anrufe[0]?.dringend); ton.lage(g); void mikrofon(g, bereit); spracheZeigen(x.sprache);
+    kopf.textContent = schild.textContent = `Fdl ${x.ort}`; klingeln(ruft, x.anrufe[0]?.dringend); ton.lage(g); void mikrofon(g, bereit); spracheZeigen(x.sprache);
     zustand.textContent = g ? `${g.phase === 'ruft' ? 'Ruft' : 'Gespräch'}: ${g.name}` : ruft ? `Anruf: ${x.anrufe[0]!.name}` : 'Bereit'; zustand.className = `f-zustand ${g ? 'aktiv' : ruft ? 'ruft' : ''}`; zahl.textContent = `Wartend: ${x.anrufe.length}`; zahl.classList.toggle('voll', x.anrufe.length > 0);
     for (const k of d.querySelectorAll<HTMLElement>('[data-a]')) k.setAttribute('aria-pressed', String(k.dataset.a === ansicht));
     gespraech.hidden = ansicht !== 'gespraech'; ziffern.hidden = ansicht !== 'nummer'; einstellung.hidden = ansicht !== 'sprache'; tafel.hidden = !gespraech.hidden || !ziffern.hidden || !einstellung.hidden; if (!tafel.hidden) fuelle(x);
     anzeige.textContent = nummer || 'Zugnummer oder Rufnummer'; anzeige.className = nummer ? '' : 'leer'; artKnopf.textContent = taste ? 'Sprechtaste ist eingestellt' : 'Freisprechen ist eingestellt'; artKnopf.title = 'Umschalten';
     const ab = x.verlauf.some(v => v.art === 'ab' && v.partner.art !== 'notruf'); hoerer.disabled = !!g || !(ruft || (ansicht === 'nummer' ? nummer : wahl)); hoerer.classList.toggle('ruft', ruft); auf.disabled = !g; nochmal.disabled = !!g || !ab; notruf.disabled = sammel.disabled = !!g; mikKnopf.setAttribute('aria-pressed', String(mikAn && bereit)); mikKnopf.disabled = !bereit;
-    if (!g) { wortStempel = textStempel = ''; const a = x.anrufe.find(q => q.nr === anruf) ?? x.anrufe[0]; feldName.textContent = a ? a.name : ansicht === 'nummer' ? nummer : wahl?.name ?? ''; feldText.textContent = fehler || (a ? 'ruft an, Hörertaste drücken' : ansicht === 'nummer' ? '' : wahl ? wahl.ruf : bereit ? 'Teilnehmer wählen' : x.sprache.zustand === 'laedt' ? `Sprachpaket wird geladen: ${x.sprache.anteil} %` : x.sprache.zustand === 'startet' ? 'Spracherkennung startet' : 'Stimmen fehlen noch: Taste „Sprache“'); return; }
+    if (!g) { wortStempel = textStempel = ''; const a = x.anrufe.find(q => q.nr === anruf) ?? x.anrufe[0]; feldName.textContent = a ? a.name : ansicht === 'nummer' ? nummer : wahl?.name ?? ''; feldText.textContent = fehler || (a ? 'Ankommender Ruf' : ansicht === 'nummer' ? '' : wahl ? wahl.ruf : bereit ? 'Teilnehmer wählen' : x.sprache.zustand === 'laedt' ? `Sprachpaket wird geladen: ${x.sprache.anteil} %` : x.sprache.zustand === 'startet' ? 'Spracherkennung startet' : 'Sprachpaket fehlt (Taste Sprache)'); return; }
     wer.textContent = g.art === 'zug' ? `${g.name} Tf` : g.name; ruf.textContent = g.ruf; stand.textContent = g.phase === 'ruft' ? 'wird gerufen' : dauer(g.dauer); feldName.textContent = g.name;
-    const ws = g.worte.map(w => w.nr).join(); if (ws !== wortStempel) { wortStempel = ws; wartet = 0; worte.replaceChildren(...g.worte.map(w => el('p', { className: w.wer }, el('b', { textContent: w.wer === 'fdl' ? 'Du' : w.name }), el('span', { textContent: w.text })))); worte.scrollTop = worte.scrollHeight; }
+    const ws = g.worte.map(w => w.nr).join(); if (ws !== wortStempel) { wortStempel = ws; wartet = 0; worte.replaceChildren(...g.worte.map(w => el('p', { className: w.wer }, el('b', { textContent: w.wer === 'fdl' ? 'Fdl' : g.art === 'zug' ? `Tf ${w.name.replace(/\D/g, '')}` : w.name }), el('span', { textContent: w.text })))); worte.scrollTop = worte.scrollHeight; }
     const ts = x.vorschlaege.join('|'); if (ts !== textStempel) { textStempel = ts; texte.replaceChildren(...x.vorschlaege.map(t => el('button', { textContent: t, onclick: () => nimm('sage', t) }))); }
     zeile.disabled = g.phase === 'ruft'; sprich.hidden = !taste || !mikAn || !bereit;
   }
   setInterval(() => {
     const g = l?.gespraech; if (!g) { pegel.style.width = '0'; if (gewaehlt && performance.now() - gewaehlt > 1500) { gewaehlt = 0; fehler = 'Rufnummer nicht erreichbar'; ton.hinweis(); neu(); } return; }
     mik.stumm = ton.spricht || g.phase === 'ruft'; mik.taste = taste ? gehalten : null; pegel.style.width = mik.an && !mik.stumm ? `${Math.min(100, mik.finder.pegel * 700)}%` : '0'; sprich.classList.toggle('an', gehalten);
-    const t = hinweis || (g.phase === 'ruft' ? 'wird gerufen' : ton.spricht ? 'Der Partner spricht' : wartet && performance.now() - wartet < 15000 ? 'Wird verstanden' : mik.an ? mik.finder.spricht ? 'Du sprichst' : taste ? 'Sprechtaste halten und sprechen' : 'Bitte sprechen' : 'verbunden'); if (feldText.textContent !== t) feldText.textContent = t;
+    const t = hinweis || (g.phase === 'ruft' ? 'wird gerufen' : ton.spricht ? 'Gegenstelle spricht' : wartet && performance.now() - wartet < 15000 ? 'Sprache wird ausgewertet' : mik.an ? mik.finder.spricht ? 'Sprache erkannt' : taste ? 'Sprechtaste drücken' : 'Mikrofon offen' : 'verbunden'); if (feldText.textContent !== t) feldText.textContent = t;
   }, 80);
   return { d, zeige, zeit: (t: number) => { zeit.textContent = uhr(t); }, ton: (m: { nr: number; pcm?: string; rate?: number }) => ton.ton(m), nichtGehoert: () => { wartet = 0; hinweis = ''; feldText.textContent = 'Nicht verstanden'; } };
 }
