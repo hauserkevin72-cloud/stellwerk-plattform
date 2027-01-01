@@ -122,7 +122,7 @@ wss.on('connection', (ws, q) => {
   ws.on('message', (roh, binaer) => {
     // Binär kommt nur Gesprochenes: 16 kHz, 16 Bit, ein Kanal, höchstens 30 Sekunden. Es wird nicht gespeichert.
     if (binaer) { const d = roh as Buffer, s = p.spiel; if (s?.funk.aktiv && p.wartend < 3 && d.length > 3200) { p.wartend++; const g = s.funk.z.gespraech!.nr, pcm = new Int16Array(d.buffer.slice(d.byteOffset, d.byteOffset + (d.length & ~1))); void sprache.hoere(pcm).then(t => { p.wartend--; if (t && s.funk.z.gespraech?.nr === g) { s.funk.sage(t); verteile(s); } else sende(p, { typ: 'nichtGehoert' }); }); } return; }
-    if ((roh as Buffer).length > (p.ich?.konto.rolle === 'administrator' ? 1_000_000 : 4096)) return;
+    if ((roh as Buffer).length > (p.ich?.konto.rolle === 'administrator' ? 1_000_000 : 16_384)) return;
     let m: unknown; try { m = JSON.parse(roh.toString()); } catch { return; } if (!m || typeof m !== 'object') return;
     const { typ, wert, nr } = m as { typ?: unknown; wert?: unknown; nr?: unknown }; if (typeof typ !== 'string') return;
     if (KONTOFRAGEN.has(typ) || typ === 'anbieterBeginn') {

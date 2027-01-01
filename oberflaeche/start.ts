@@ -219,7 +219,8 @@ async function begruesse() {
   if (s && !r!.ok && ws.readyState !== WebSocket.OPEN) return;
   document.querySelector('.getrennt')?.remove();
   if (r?.ok) { angemeldet(r); return; } // Nur wenn die Anmeldung wirklich nicht mehr gilt (Antwort ohne Text), wird sie vergessen. Nach einer Störung folgt ein neuer Versuch.
-  if (s && !r?.text) localStorage.removeItem('sitzung'); else if (s) setTimeout(() => { if (localStorage.getItem('sitzung') === s && ![...app.querySelectorAll('input')].some(i => i.type !== 'checkbox' && i.value)) neuLaden(); }, 15_000); if (gebaut) { neuLaden(); return; }
+  // Nur das Hauptfenster darf sie vergessen, sonst reißt ein Nebenfenster alle anderen mit.
+  if (s && !r?.text) { if (fenster === 'gesamt') localStorage.removeItem('sitzung'); } else if (s) setTimeout(() => { if (localStorage.getItem('sitzung') === s && ![...app.querySelectorAll('input')].some(i => i.type !== 'checkbox' && i.value)) neuLaden(); }, 15_000); if (gebaut) { neuLaden(); return; }
   if (fenster !== 'gesamt') { app.replaceChildren(el('div', { className: 'sperrhinweis', textContent: 'Bitte melde dich im Hauptfenster an.' })); return; }
   sessionStorage.removeItem('imSpiel'); if (!app.querySelector('.zugang')) vomAnbieter = zugang(app, frage, stand, hinweis() || r?.text || '', a => { localStorage.setItem('sitzung', a.sitzung!); angemeldet(a); });
 }

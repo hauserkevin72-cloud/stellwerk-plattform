@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WebSocket } from 'ws';
 import { dienst } from './dienst.ts';
-import { base44Nachbau } from './base44-nachbau.ts';
+import { base44Nachbau, zugang } from './base44-nachbau.ts';
 
 type M = Record<string, any>;
 const PW = 'Weiche-19-Eyach', freierPort = () => new Promise<number>(g => { const s = createServer().listen(0, '127.0.0.1', () => { const p = (s.address() as AddressInfo).port; s.close(() => g(p)); }); });
@@ -57,6 +57,8 @@ test('Zentrale Konten: gesperrtes Stellwerk bleibt zu, Google-Anmeldung kommt im
 });
 test('Base44 im Programm: Google-Anmeldung, Name, Spiel', async t => {
   const b = await base44Nachbau(); t.after(b.zu); const s = await starte(t, { DIENST: JSON.stringify({ base44: { app: 'app1', adresse: b.adresse, schnittstelle: b.adresse, anbieter: ['Google'] } }), OHNE_BROWSER: '1' }), c = await s.verbinde();
-  const g = await c.frage('anbieterBeginn', { anbieter: 'Google' }), rueck = new URL(new URL(g.url).searchParams.get('from_url')!); rueck.searchParams.set('access_token', 'token-' + b.anlegen('g@beispiel.test').id); await fetch(rueck, { redirect: 'manual' });
-  const neu = await c.warte(m => m.typ === 'anbieter'); assert.ok(neu.neu); assert.ok((await c.frage('benutzername', { vorgang: neu.vorgang, name: 'Gerd', zustimmung: true })).sitzung); c.sende('spiel'); await c.warte(m => m.typ === 'aufbau'); await c.frage('abmelden'); await c.warte(m => m.typ === 'abgemeldet');
+  const g = await c.frage('anbieterBeginn', { anbieter: 'Google' }), rueck = new URL(new URL(g.url).searchParams.get('from_url')!); rueck.searchParams.set('access_token', zugang(b.anlegen('g@beispiel.test').id)); await fetch(rueck, { redirect: 'manual' });
+  const neu = await c.warte(m => m.typ === 'anbieter'); assert.ok(neu.neu); const { sitzung } = await c.frage('benutzername', { vorgang: neu.vorgang, name: 'Gerd', zustimmung: true }); assert.ok(sitzung.length > 1000); c.sende('spiel'); await c.warte(m => m.typ === 'aufbau');
+  // Weitere Fenster legen dieselbe Anmeldung vor, auch viele zugleich, und niemand wird abgemeldet.
+  const mehr = await Promise.all(Array.from({ length: 9 }, async () => { const f = await s.verbinde(); assert.ok((await f.frage('sitzung', { sitzung })).ok); f.sende('spiel'); await f.warte(m => m.typ === 'aufbau'); return f; })); assert.ok(![c, ...mehr].some(f => f.post.some(m => m.typ === 'abgemeldet'))); await c.frage('abmelden'); await c.warte(m => m.typ === 'abgemeldet');
 });

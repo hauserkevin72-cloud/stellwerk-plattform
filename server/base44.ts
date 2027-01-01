@@ -119,7 +119,9 @@ export class Base44 implements Quelle {
       case 'vergessen': if (!mail.includes('@')) return nein('Bitte gib deine E-Mail-Adresse ein.', 'mail'); try { await this.anmeldung('reset-password-request', { email: mail }); } catch (e) { if (![400, 404].includes((e as Fehler).status)) throw e; } return { ok: true, text: 'Wenn es zu dieser Adresse ein Konto gibt, ist eine E-Mail mit einem Link unterwegs. Damit legst du ein neues Passwort fest.', perLink: true };
       case 'benutzername': { if (!gilt?.token) return abgelaufen; const name = txt(w, 'name').trim().normalize('NFKC'), n = pruefeName(name, w.zustimmung === true); if (n) return { ...n }; const r = await this.mitToken(gilt.token, bleiben, name); if (r.ok) this.vorgaenge.delete(id); return r; }
       case 'sitzung': {
-        const s = txt(w, 'sitzung'); if (!s || !this.merk[streu(s)]) return nein(''); // unbekannt oder ohne „Angemeldet bleiben“
+        const s = typeof w.sitzung === 'string' ? w.sitzung : '', m = this.merk[streu(s)]; if (!s || !m) return nein(''); // unbekannt oder ohne „Angemeldet bleiben“
+        // Weitere Fenster derselben Anmeldung fragen nicht jedes Mal bei Base44 nach.
+        if (this.jetzt() - (this.geprueft.get(s) ?? 0) < MIN) return { ok: true, text: '', sitzung: s, ...m.ich };
         try { const r = await this.mitToken(s); return r.sitzung ? r : nein(r.text || 'Bitte melde dich an.'); } catch (e) { if ((e as Fehler).status === 401 && await this.abgelaufen(s)) { this.vergiss(s); return nein(''); } const m = this.merk[streu(s)]; return m && m.bis > this.jetzt() ? { ok: true, text: '', sitzung: s, ...m.ich, offline: true } : nein(NETZ); }
       }
       default: return null;

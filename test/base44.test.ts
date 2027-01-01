@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Base44, OHNE_NETZ } from '../server/base44.ts';
-import { base44Nachbau } from './base44-nachbau.ts';
+import { base44Nachbau, zugang } from './base44-nachbau.ts';
 
 const PW = 'Weiche-19-Eyach', CHEF = 'chef@beispiel.test';
 async function bau(t: TestContext) {
@@ -60,7 +60,7 @@ test('Base44: Passwort ändern, Auskunft und Löschwunsch', async t => {
 });
 test('Base44: Anmeldung über Google führt über diesen Rechner zurück', async t => {
   const { k, b } = await bau(t); assert.deepEqual(k.stand.anbieter, ['Google']); const u = new URL((await k.anbieterBeginn('Google', 'z', 5000)).url!); assert.equal(u.searchParams.get('app_id'), 'app1'); assert.equal(u.searchParams.get('from_url'), 'http://127.0.0.1:5000/angemeldet?zustand=z'); assert.equal((await k.anbieterBeginn('Apple', 'x', 5000)).ok, false);
-  const x = b.anlegen('g@beispiel.test'), r = await k.mitToken('token-' + x.id, true); assert.ok(r.neu); assert.ok((await k.frage('benutzername', { vorgang: r.vorgang, name: 'Gerd', zustimmung: true, bleiben: true }, '')).sitzung);
+  const x = b.anlegen('g@beispiel.test'), r = await k.mitToken(zugang(x.id), true); assert.ok(r.neu); assert.ok((await k.frage('benutzername', { vorgang: r.vorgang, name: 'Gerd', zustimmung: true, bleiben: true }, '')).sitzung);
 });
 test('Base44: Eine Störung meldet niemanden ab, ein abgelaufener Zugang schon', async t => {
   const { b, k, u, neu, rein } = await bau(t), a = await rein('Anna'); k.pause = 5; const spaeter = () => { u.t += 301_000; };

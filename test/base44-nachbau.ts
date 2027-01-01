@@ -11,19 +11,21 @@ function passt(regel: any, satz: S, u: S | undefined): boolean {
   if (regel === undefined) return true; if (typeof regel === 'boolean') return regel; if (!u) return false;
   return Object.entries(regel).every(([k, v]: [string, any]) => k === '$or' ? v.some((r: S) => passt(r, satz, u)) : k === 'user_condition' ? Object.entries(v).every(([a, b]) => feld(a, u) === b) : feld(k, satz) === String(v).replace(/\{\{user\.(\w+)\}\}/g, (_, a) => u[a]));
 }
+/** Echte Zugänge von Base44 sind mehrere hundert Zeichen lang. Kurze im Nachbau haben einen Fehler verdeckt. */
+export const zugang = (id: string) => `token-${id}.${'Ab1-'.repeat(300)}`;
 export async function base44Nachbau() {
   const nutzer: S[] = [], daten: Record<string, S[]> = Object.fromEntries(Object.keys(schemata).map(n => [n, []])), codes = new Map<string, string>(), pw = new Map<string, string>(); let uhr = 0, aus = false, stoerung = 0; const gesperrt = new Set<string>();
   const jetzt = () => new Date(Date.UTC(2027, 0, 1) + ++uhr * 1000).toISOString().replace('Z', '000'), anlegen = (email: string, role = 'user') => { const u = { id: randomUUID().replaceAll('-', '').slice(0, 24), email, role, disabled: null, is_verified: true, created_date: jetzt() }; nutzer.push(u); return u; };
   const s = createServer((q, a) => { let t = ''; q.on('data', d => { t += d; }); q.on('end', () => {
     const sende = (n: number, x: object) => { a.writeHead(n, { 'content-type': 'application/json' }).end(JSON.stringify(x)); }; if (aus) { q.socket.destroy(); return; }
-    const url = new URL(q.url!, 'http://x'), b: S = t ? JSON.parse(t) : {}, token = q.headers.authorization?.slice(7), u = nutzer.find(x => 'token-' + x.id === token);
+    const url = new URL(q.url!, 'http://x'), b: S = t ? JSON.parse(t) : {}, token = q.headers.authorization?.slice(7), u = nutzer.find(x => zugang(x.id) === token);
     if (!url.pathname.startsWith('/api/apps/app1/')) return sende(404, {});
     const [was, id] = url.pathname.split('/').slice(4) as string[], rest = url.pathname.split('/').slice(5);
     if (was === 'auth') switch (id) {
       case 'register': if (nutzer.some(x => x.email === b.email)) return sende(400, { message: 'A user with this email already exists' }); codes.set(b.email, '123456'); pw.set(b.email, b.password); return sende(200, {});
       case 'resend-otp': codes.set(b.email, '654321'); return sende(200, {});
-      case 'verify-otp': if (codes.get(b.email) !== b.otp_code) return sende(400, { message: 'Invalid or expired verification code' }); codes.delete(b.email); return sende(200, { access_token: 'token-' + anlegen(b.email).id, success: true });
-      case 'login': { const x = nutzer.find(y => y.email === b.email); if (!x && pw.get(b.email) === b.password) return sende(403, {}); return x && pw.get(b.email) === b.password ? sende(200, { access_token: 'token-' + x.id }) : sende(401, {}); }
+      case 'verify-otp': if (codes.get(b.email) !== b.otp_code) return sende(400, { message: 'Invalid or expired verification code' }); codes.delete(b.email); return sende(200, { access_token: zugang(anlegen(b.email).id), success: true });
+      case 'login': { const x = nutzer.find(y => y.email === b.email); if (!x && pw.get(b.email) === b.password) return sende(403, {}); return x && pw.get(b.email) === b.password ? sende(200, { access_token: zugang(x.id) }) : sende(401, {}); }
       case 'change-password': if (u?.id !== b.user_id || pw.get(u!.email) !== b.current_password) return sende(400, {}); pw.set(u!.email, b.new_password); return sende(200, {});
       default: return sende(200, {});
     }
