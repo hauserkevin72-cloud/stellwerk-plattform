@@ -145,8 +145,8 @@ export interface FunkZustand {
   verlauf: { zeit: number; name: string; art: 'an' | 'ab' | 'verpasst'; ruf?: string; dauer?: number; partner: { art: string; id: string } }[];
   rang: Record<string, Rangierauftrag>; steht: Record<string, number>; naechster: Record<string, number>; gemeldet: string[]; nummern: Record<string, string>;
 }
-/** Eingaben in LeiDis. `ursachen` ist nach Zug, Betriebsstelle und Fahrstatus geordnet: 32514/TRT/4. */
-export interface LeidisZustand { ursachen: Record<string, number>; bemerkungen: { zug: string; zeit: number; text: string }[] }
+/** Eingaben in LeiDis. `ursachen` ist nach Zug, Betriebsstelle und Fahrstatus geordnet: 32514/TRT/4. `durch` nennt dazu den verursachenden Zug. */
+export interface LeidisZustand { ursachen: Record<string, number>; durch?: Record<string, string>; bemerkungen: { zug: string; zeit: number; text: string }[] }
 /** Eingaben der Reisendeninformation. `halte` ist nach der Nummer des Halts im Fahrplan geordnet, `seit` ist die Uhrzeit der Prognose, `grund` und `qualitaet` sind Schlüssel aus kern/ris.ts. */
 export interface RisHalt { ausfall?: boolean; prognose?: number; seit?: number; gleis?: string; grund?: number }
 export interface RisFahrt { ausfall?: boolean; qualitaet?: number[]; halte?: Record<number, RisHalt> }
