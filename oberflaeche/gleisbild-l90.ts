@@ -21,8 +21,10 @@ export class GleisbildL90 {
   private text(t: string, [x, y]: Punkt, farbe: string, g = 7.6, lage: CanvasTextAlign = 'center', fett = false) { const c = this.c; this.schrift(g, fett); c.fillStyle = farbe; c.textAlign = lage; c.textBaseline = 'middle'; c.fillText(t, x, y + g * 0.06); }
   private breite(t: string, g: number, fett = false) { this.schrift(g, fett); return this.c.measureText(t).width; }
 
-  private farbe(id: string, l: Lage) { const x = l.abschnitte[id]!; return x.belegt ? this.f.besetzt! : x.weg ? this.f[x.weg]! : l.weichen[id] && x.verschluss.art ? this.f[x.verschluss.art]! : this.f.frei!; }
-  private stark(id: string, l: Lage) { const x = l.abschnitte[id]!; return x.belegt || x.weg || (l.weichen[id] && x.verschluss.art) ? DICK : DUENN; }
+  /** Eine Ausfahrt leuchtet die Strecke mit aus, damit sie in der nächsten Bildzeile und in der anderen Lupe weiterläuft. */
+  private ausfahrt(id: string, l: Lage) { return l.fahrstrassen.some(f => f.strecke && f.phase !== 'lauf' && this.auf.strecken.find(s => s.id === f.strecke)!.abschnitt === id); }
+  private farbe(id: string, l: Lage) { const x = l.abschnitte[id]!; if (!x.belegt && !x.weg && this.ausfahrt(id, l)) return this.f.zug!; return x.belegt ? this.f.besetzt! : x.weg ? this.f[x.weg]! : l.weichen[id] && x.verschluss.art ? this.f[x.verschluss.art]! : this.f.frei!; }
+  private stark(id: string, l: Lage) { const x = l.abschnitte[id]!; return x.belegt || x.weg || this.ausfahrt(id, l) || (l.weichen[id] && x.verschluss.art) ? DICK : DUENN; }
 
   zeichne(l: Lage) {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight, r = devicePixelRatio || 1; if (!w || !h) return;
@@ -71,6 +73,12 @@ export class GleisbildL90 {
       for (const p of a.oertlich.gleise) this.linie(p, f.weiss!, 0.9);
       for (const [x, y] of a.oertlich.prellboecke) this.linie([[x, y - 2.6], [x, y + 2.6]], f.weiss!, 1.3);
       if (this.lupe) for (const w of a.oertlich.weichen) this.text(w.name, w.ort, f.weiss!, 5.6);
+    }
+    // Schlüsselsperre: weiß eingeschlossen, rot blinkend freigegeben, rot entnommen.
+    for (const [id, s] of Object.entries(a.schluessel ?? {})) {
+      const z = l.schluessel?.[id]?.phase ?? 'fest', [x, y] = s.ort, farbe = z === 'fest' ? f.weiss! : f.besetzt!, ab = this.auf.schluessel?.find(q => q.id === id)?.abschnitt;
+      if (z !== 'frei' || blink) { c.strokeStyle = farbe; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y - 2.8, 1.9, 0, 7); c.stroke(); this.linie([[x, y - 0.9], [x, y + 4.6]], farbe, 1.5); this.linie([[x, y + 3.8], [x + 2.4, y + 3.8]], farbe, 1.3); this.linie([[x, y + 1.6], [x + 2, y + 1.6]], farbe, 1.3); }
+      this.text(s.name, [x - 4.5, y], ab && l.abschnitte[ab]!.verschluss.art ? f.zug! : f.frei!, 7, 'right');
     }
     // Gleisnummern stehen im Gleis, eine Zugnummer verdrängt sie.
     for (const [k, g] of Object.entries(a.gleise)) {
@@ -175,6 +183,7 @@ export class GleisbildL90 {
     for (const [id, z] of Object.entries(this.a.ziele)) { const v = this.v(z.richtung), zy = this.lupe ? z.ort[1] + (v > 0 ? 10 : -12) : z.ort[1]; for (const q of z.art === 'zug' ? (this.lupe ? [-14, -5, 2] : [5]) : [0, 14]) pruefe(z.ort[0] + q * v, zy, { art: 'ziel', id, unten: false }); }
     for (const [id, w] of Object.entries(this.a.weichen)) { pruefe(w.knoten[0], w.knoten[1], { art: 'weiche', id, unten: false }); pruefe(w.name[0], w.name[1], { art: 'weiche', id, unten: false }); }
     for (const [id, b] of Object.entries(this.a.bahnuebergaenge)) for (const q of [b.oben - 5, b.oben + 4, b.unten - 4]) pruefe(b.ort[0], q, { art: 'bue', id, unten: false });
+    for (const [id, s] of Object.entries(this.a.schluessel ?? {})) for (const q of [-8, 0]) pruefe(s.ort[0] + q, s.ort[1], { art: 'schluessel', id, unten: false });
     for (const q of this.a.titel) if (Math.abs(x - q.ort[0]) < (this.lupe ? 60 : 38) && Math.abs(y - q.ort[1]) < 8) return { art: 'bahnhof', id: q.bahnhof, unten: false };
     if (!best) for (const [k, g] of Object.entries(this.a.gleise)) if (x >= g.weg[0]![0] && x <= g.weg.at(-1)![0] && Math.abs(y - g.weg[0]![1]) < 6) best = { art: 'abschnitt', id: g.id ?? k, unten: false };
     return best;

@@ -147,15 +147,16 @@ export function fahrplanRottenburg(tag: Date): FahrplanEintrag[] {
   for (const z of [...W, ...O]) {
     const ganz = z.horb !== null, rot = '20' + z.gleis.rot, halte: NonNullable<FahrplanEintrag['halte']> = [];
     const kie = () => { if (z.kie !== null) halte.push({ gleis: '191', halt: 'Kiebingen', abfahrt: z.kie }); }, bad = () => { if (z.bad !== null) halte.push({ gleis: '291', halt: 'Bad Niedernau', abfahrt: z.bad }); };
+    const mue = () => { if (z.mue !== null) halte.push({ gleis: '591', halt: 'Mühlen', abfahrt: z.mue }); };
     const bie = { gleis: '40' + z.gleis.bie, abfahrt: z.bie! }, eya = { gleis: '50' + z.gleis.eya, abfahrt: z.eya! };
-    if (z.west) { kie(); halte.push({ gleis: rot, ankunft: z.an!, abfahrt: z.ab ?? z.an! }); if (ganz) { bad(); halte.push(bie, eya); } }
-    else { if (ganz) { halte.push(eya, bie); bad(); } halte.push({ gleis: rot, ...(z.an === null ? {} : { ankunft: z.an }), abfahrt: z.ab! }); kie(); }
+    if (z.west) { kie(); halte.push({ gleis: rot, ankunft: z.an!, abfahrt: z.ab ?? z.an! }); if (ganz) { bad(); halte.push(bie, eya); mue(); } }
+    else { if (ganz) { mue(); halte.push(eya, bie); bad(); } halte.push({ gleis: rot, ...(z.an === null ? {} : { ankunft: z.an }), abfahrt: z.ab! }); kie(); }
     const folge = wird.get(z)?.nr;
     plan.push({
       nr: z.nr, gattung: 'RB', linie: 'RB 74', start: z.west ? 'Tübingen Hbf' : ganz ? 'Horb' : 'Rottenburg (Neckar)', ziel: z.west ? ganz ? 'Horb' : 'Rottenburg (Neckar)' : 'Tübingen Hbf',
       von: z.west ? '1TT' : ganz ? '5TH' : rot, nach: z.west ? ganz ? '5TH' : rot : '1TT', gleis: halte[0]!.gleis,
       startzeit: z.west ? z.tue! : ganz ? z.horb! : z.ab!, zielzeit: z.west ? ganz ? z.horb! : z.an! : z.tue!,
-      einbruch: z.west ? z.tue! + 90 : ganz ? z.mue! : z.ab!, abfahrt: halte[0]!.abfahrt, laenge: 55, achsen: 16, vmax: 120, halte,
+      einbruch: z.west ? z.tue! + 90 : ganz ? z.horb! + 60 : z.ab!, abfahrt: halte[0]!.abfahrt, laenge: 55, achsen: 16, vmax: 120, halte,
       durchfahrten: [{ gleis: kilchberg.has(z) ? '101' : '102', zeit: z.west ? (z.kie ?? z.an! - 180) - 120 : (z.kie ?? z.ab! + 180) + 120 }], ...(folge ? { wird: folge } : {}),
     });
   }

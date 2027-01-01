@@ -3,7 +3,7 @@ import type { Kern } from './kern.ts';
 /** Einfacher Fahrdienstleiter: stellt bis zur Uhrzeit `bis` jede Fahrstraße nach Fahrplan. Führt den Betrieb, solange kein Spieler da ist. */
 export function fahreBis(k: Kern, bis: number) {
   const plan = new Map(k.paket.fahrplan.map(p => [p.nr, p])), strecken = k.paket.strecken;
-  const stelle = (f: string) => { if (k.z.fahrstrassen.some(q => q.id === f)) return; const a = k.bediene(f); if (/Erlaubnis fehlt/.test(a.text)) { const g = strecken.find(s => s.id === f.split('.')[1]!)?.gegen; if (g) k.bediene('EA,' + g); } };
+  const stelle = (f: string) => { if (!k.z.fahrstrassen.some(q => q.id === f)) k.bediene(f); };
   while (k.zeit < bis) {
     k.laufe(Math.min(1, bis - k.zeit));
     for (const p of plan.values()) if (k.kommt(p.nr) && p.einbruch - k.zeit < 60 && k.z.strecken[p.von]?.erlaubnis === 'eigen') k.bediene('EA,' + p.von);

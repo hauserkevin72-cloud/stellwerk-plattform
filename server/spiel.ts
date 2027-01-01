@@ -78,7 +78,7 @@ export class Spiel {
       abschnitte: Object.fromEntries(Object.keys(kern.z.abschnitte).map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id), verschluss: kern.verschluss(id), befahrsperre: kern.befahrGesperrt(id), merk: kern.z.merkhinweise[id] ?? [] }])),
       weichen: kern.z.weichen, signale: kern.z.signale, strecken: kern.z.strecken,
       fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, strecke: kern.daten(f.id).strecke ?? null, art: kern.daten(f.id).art })),
-      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue, ereignisse: zeigeEreignisse(kern),
+      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue, schluessel: kern.z.schluessel ?? {}, ereignisse: zeigeEreignisse(kern),
       zuege: [
         ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false, richtung: z.richtung })),
         ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.kommt(x.nr) && paket.strecken.some(t => t.id === x.von) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),

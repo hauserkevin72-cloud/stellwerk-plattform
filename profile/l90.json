@@ -184,6 +184,18 @@
    "kf": true,
    "beleg": "Handbuch L90"
   },
+  "SLE": {
+   "text": "Schlüssel freigeben",
+   "element": "schluessel",
+   "kf": true,
+   "beleg": "Handbuch L90"
+  },
+  "SLS": {
+   "text": "Schlüssel sperren",
+   "element": "schluessel",
+   "kf": false,
+   "beleg": "Handbuch L90"
+  },
   "UE": {
    "text": "Bahnübergang einschalten",
    "element": "bue",

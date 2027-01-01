@@ -44,6 +44,7 @@ export function pruefePaket(p: Stellwerkspaket): string[] {
     }
     for (const q of [...x.flankenschutz, ...x.zwischensignale]) if (!s.has(q)) f.push(`Fahrstraße ${x.id}: Signal ${q} fehlt`);
   }
+  for (const x of p.schluessel ?? []) if (a.get(x.abschnitt)?.art !== 'gleis') f.push(`Schlüssel ${x.id}: Gleis ${x.abschnitt} fehlt`);
   for (const x of p.signale) if (x.sb && !ids.has(x.sb)) f.push(`Signal ${x.id}: Fahrstraße für Selbststellbetrieb fehlt`);
   for (const x of p.fahrplan) {
     for (const q of [x.von, x.nach]) if (!st.has(q) && a.get(q)?.art !== 'gleis') f.push(`Zug ${x.nr}: Strecke ${q} fehlt`);

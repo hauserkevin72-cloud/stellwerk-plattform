@@ -21,10 +21,10 @@ const BF: Bahnhof[] = [
   { nr: '4', name: 'Bieringen', ds: 'TBIE', seite: 1, ...kopf(340, 530), gleise: [{ nr: '2', laenge: 500, v: 100, bahnsteig: true }, { nr: '1', laenge: 530, v: 50, bahnsteig: true }], weichen: { ost: ['1'], west: ['2'] },
     ost: { abschnitt: '291', kuerzel: 'TRT', nachbar: 'Rottenburg', halt: 'Bad Niedernau' }, west: { abschnitt: '491', kuerzel: 'TEY', nachbar: 'Eyach' }, bue: { km: '66.5' }, fremdWest: ['68,3'], fremdOst: [] },
   { nr: '5', name: 'Eyach', ds: 'TEY', seite: -1, ...kopf(320, 550), gleise: [{ nr: '2', laenge: 520, v: 90, bahnsteig: true }, { nr: '1', laenge: 510, v: 60, bahnsteig: true }], weichen: { ost: ['1'], west: ['19'] },
-    ost: { abschnitt: '491', kuerzel: 'TBIE', nachbar: 'Bieringen' }, west: { abschnitt: '591', kuerzel: 'TH', nachbar: 'Horb' }, fremdWest: ['74,6'], fremdOst: ['71,0'] },
+    ost: { abschnitt: '491', kuerzel: 'TBIE', nachbar: 'Bieringen' }, west: { abschnitt: '591', kuerzel: 'TH', nachbar: 'Horb', halt: 'Mühlen' }, fremdWest: ['74,6', '76,9', '79,1'], fremdOst: ['71,0'] },
 ];
-const HALTEPUNKT: Record<string, HaltepunktDaten> = { '191': { name: 'Kiebingen', meter: 2220 }, '291': { name: 'Bad Niedernau', meter: 3070 } };
-const LAENGE: Record<string, number> = { '181': 3000, '191': 4140, '291': 5240, '491': 4820, '591': 4000 };
+const HALTEPUNKT: Record<string, HaltepunktDaten> = { '191': { name: 'Kiebingen', meter: 2130 }, '291': { name: 'Bad Niedernau', meter: 2370 }, '591': { name: 'Mühlen', meter: 2670 } };
+const LAENGE: Record<string, number> = { '181': 2890, '191': 4140, '291': 5240, '491': 4820, '591': 6340 };
 
 // ---------- Stellwerkslogik ----------
 const abschnitte: AbschnittDaten[] = [], weichen: WeichenDaten[] = [], signale: SignalDaten[] = [], strecken: StreckenDaten[] = [], fs: FahrstrassenDaten[] = [], uebergaenge: BahnuebergangDaten[] = [], halttafeln: Stellwerkspaket['halttafeln'] = [];
@@ -87,12 +87,19 @@ function zeichne(ganz: Lupenbild, b: Bahnhof, ox: number, y1: number, s: number)
   }
   bild.signale[n + 'F'] = { ort: p(104, y1), form: 'rund', name: 'F', fuem: p(115, y1) };
   bild.signale[n + 'A'] = { ort: p(396, y1), form: 'rund', name: 'A', fuem: p(384, y1) };
-  bild.ziele[n + b.west.kuerzel] = { ort: p(104, y1), art: 'zug', richtung: 'west', name: b.west.kuerzel, zfm: p(98, y1), erlaubnis: p(klein ? 80 : 88, y1) };
-  bild.ziele[n + b.ost.kuerzel] = { ort: p(396, y1), art: 'zug', richtung: 'ost', name: b.ost.kuerzel, zfm: p(402, y1), erlaubnis: p(klein ? 420 : 412, y1) };
+  bild.ziele[n + b.west.kuerzel] = { ort: p(104, y1), art: 'zug', richtung: 'west', name: b.west.kuerzel, zfm: p(98, y1) };
+  bild.ziele[n + b.ost.kuerzel] = { ort: p(396, y1), art: 'zug', richtung: 'ost', name: b.ost.kuerzel, zfm: p(402, y1) };
+  // Erlaubnispfeile nur an den Grenzen zu Tübingen und Horb. Zwischen den eigenen Bahnhöfen wechselt die Erlaubnis selbsttätig.
+  if (n === '5') bild.ziele[n + b.west.kuerzel]!.erlaubnis = p(klein ? 80 : 88, y1);
+  if (n === '1') bild.ziele[n + b.ost.kuerzel]!.erlaubnis = p(klein ? 420 : 412, y1);
   if (n === '2' && !klein) bild.ziele[`G${n}21X`] = { ort: p(349, y1), art: 'rangier', richtung: 'ost', name: `G${n}21X` };
   if (b.bue) bild.bahnuebergaenge['BU' + b.bue.km] = { ort: p(156, y1), oben: y1 - 14, unten: y1 + 14 };
   if (!klein) { b.fremdWest.forEach((name, i) => bild.fremde.push({ ort: p(52 - i * 16, y1), name })); b.fremdOst.forEach((name, i) => bild.fremde.push({ ort: p(456 + i * 16, y1), name })); }
-  if (klein) { fuege(ganz, bild); return; }
+  if (klein) {
+    // Haltepunkte der Strecke nach Westen stehen über der Gleisnummer, die zwei Bahnhöfe einer Zeile gemeinsam haben.
+    if (b.west.halt) { const x = X(n === '1' || n === '4' ? 0 : 36); bild.bahnsteige.push({ ort: [x - 7, y1 - 6], breite: 14 }); bild.texte.push({ text: b.west.halt, ort: [x - b.west.halt.length * 1.4, y1 - 14] }); }
+    fuege(ganz, bild); return;
+  }
   bild.vorsignale.push({ ort: p(30, y1), richtung: 'ost', signal: n + 'F' }, { ort: p(470, y1), richtung: 'west', signal: n + 'A' });
   bild.texte.push({ text: 'n. ' + b.west.nachbar, ort: p(8, y1 + 22) }, { text: 'n. ' + b.ost.nachbar, ort: p(456, y1 + 22) });
   if (b.west.halt) { bild.texte.push({ text: b.west.halt, ort: p(34, y1 - 27) }); bild.bahnsteige.push({ ort: p(44, y1 - 17), breite: 16 }); }
@@ -100,6 +107,7 @@ function zeichne(ganz: Lupenbild, b: Bahnhof, ox: number, y1: number, s: number)
   // Gleisanschluss in Gleis 1: Weiche 11 und Schutzweiche 13 mit Stumpfgleis, dahinter die Strecke nach Hechingen.
   if (n === '5') {
     bild.oertlich = { gleise: [[p(238, y2), p(221, y2 - 17)], [p(238, y2 - 17), p(168, y2 - 17)]], prellboecke: [p(238, y2 - 17)], weichen: [{ ort: p(244, y2 + 7.5), name: '11' }, { ort: p(219, y2 - 23), name: '13' }] };
+    bild.schluessel = { '5S11': { ort: p(262, y2 + 9), name: 'S11' } };
     bild.texte.push({ text: 'n. Hechingen', ort: p(128, y2 - 17) });
   }
   fuege(ganz, bild);
@@ -115,6 +123,7 @@ function fuege(ganz: Lupenbild, b: Lupenbild) {
   for (const [k, s] of Object.entries(b.signale)) ganz.signale[k] = { ...s, ort: d(s.ort), ...(s.fuem ? { fuem: d(s.fuem) } : {}), ...(s.zfm ? { zfm: d(s.zfm) } : {}) };
   for (const [k, z] of Object.entries(b.ziele)) ganz.ziele[k] = { ...z, ort: d(z.ort), ...(z.zfm ? { zfm: d(z.zfm) } : {}), ...(z.erlaubnis ? { erlaubnis: d(z.erlaubnis) } : {}) };
   for (const [k, u] of Object.entries(b.bahnuebergaenge)) ganz.bahnuebergaenge[k] = { ...u, ort: d(u.ort) };
+  for (const [k, s] of Object.entries(b.schluessel ?? {})) (ganz.schluessel ??= {})[k] = { ...s, ort: d(s.ort) };
   if (b.oertlich) ganz.oertlich = { gleise: b.oertlich.gleise.map(alle), prellboecke: alle(b.oertlich.prellboecke), weichen: b.oertlich.weichen.map(w => ({ ...w, ort: d(w.ort) })) };
 }
 const leer = (name: string, hoehe: number): Lupenbild => ({ zeichen: 'l90', rechts: 'west', name, breite: 500, hoehe, titel: [], texte: [], bahnsteige: [], gleise: {}, weichen: {}, grenzen: [], signale: {}, vorsignale: [], ziele: {}, bahnuebergaenge: {}, fremde: [] });
@@ -127,14 +136,14 @@ zeichne(bereich, KIL, 250, 115, 0.5); zeichne(bereich, ROT, 0, 115, 0.5); zeichn
 const BST: NonNullable<Stellwerkspaket['betriebsstellen']> = [
   { id: 'TT', name: 'Tübingen Hbf', km: 49.5, strecke: '1TT', ort: [9.0553, 48.5157] }, { id: 'TKC', name: 'Kilchberg', km: 53.5, bahnhof: '1', ort: [9.008, 48.4896] },
   { id: 'TKBI', name: 'Kiebingen', km: 56.3, halt: 'Kiebingen', ort: [8.975, 48.479] }, { id: 'TRT', name: 'Rottenburg (Neckar)', km: 59.4, bahnhof: '2', ort: [8.936, 48.4725] },
-  { id: 'TBN', name: 'Bad Niedernau', km: 62.2, halt: 'Bad Niedernau', ort: [8.9015, 48.4663] }, { id: 'TBIE', name: 'Bieringen (b Horb)', km: 66, bahnhof: '4', ort: [8.862, 48.4492] },
-  { id: 'TEY', name: 'Eyach', km: 72.4, bahnhof: '5', ort: [8.7825, 48.4464] }, { id: 'THB', name: 'Horb', km: 80.5, strecke: '5TH', ort: [8.6925, 48.444] },
+  { id: 'TBN', name: 'Bad Niedernau', km: 62.9, halt: 'Bad Niedernau', ort: [8.8965, 48.4607] }, { id: 'TBIE', name: 'Bieringen (b Horb)', km: 66, bahnhof: '4', ort: [8.862, 48.4492] },
+  { id: 'TEY', name: 'Eyach', km: 72.4, bahnhof: '5', ort: [8.7825, 48.4464] }, { id: 'TMUE', name: 'Mühlen (b Horb)', km: 77, halt: 'Mühlen', ort: [8.7269, 48.4499] }, { id: 'THB', name: 'Horb', km: 80.3, strecke: '5TH', ort: [8.6925, 48.444] },
 ];
 const T = (h: number, m: number) => (h * 60 + m) * 60;
 const paket: Stellwerkspaket = {
-  format: 1, id: 'rottenburg', name: 'Rottenburg (Neckar)', version: '5.0.0', bauart: 'l90', bezirk: '', beginn: T(3, 30), dwegAufloesezeit: 40, bahnhoefe: BF.map(b => ({ id: b.nr, name: b.name })),
-  betriebsstellen: BST, abschnitte, weichen, signale, halttafeln, strecken, bahnuebergaenge: uebergaenge, fahrstrassen: fs, fahrplan: fahrplanRottenburg(new Date('2027-01-14T00:00Z')), fahrplanjahr: fahrplanjahr(), echtzeit: true, ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
+  format: 1, id: 'rottenburg', name: 'Rottenburg (Neckar)', version: '6.0.0', bauart: 'l90', bezirk: '', beginn: T(3, 30), dwegAufloesezeit: 40, bahnhoefe: BF.map(b => ({ id: b.nr, name: b.name })),
+  betriebsstellen: BST, abschnitte, weichen, signale, halttafeln, strecken, bahnuebergaenge: uebergaenge, schluessel: [{ id: '5S11', name: 'S11', abschnitt: '501', weichen: ['11', '13'], nach: 'Hechingen' }], fahrstrassen: fs, fahrplan: fahrplanRottenburg(new Date('2027-01-14T00:00Z')), fahrplanjahr: fahrplanjahr(), echtzeit: true, ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
   quelle: 'Gleise, Signale, Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0, Stand 01.01.2027. Fahrplan: Kursbuch 2027, Tabelle 774',
-  annahmen: ['Weichennummern, belegt sind nur 1 und 19 in Eyach', 'Signalnamen 1F, 2F, 2N1, 2P1, 2P2, 4P1, 4P2, 5P2', 'Freimeldeabschnitte und Gleisnummern', 'Durchrutschwege und Flankenschutz', 'Rangierfahrstraßen nach G221X', 'Geschwindigkeit in Gleis 1 in Rottenburg', 'Bahnsteige in Kilchberg', 'Länge der Strecken nach Tübingen und Horb', 'Ortsweichen 11 und 13 in Eyach sind nur gezeichnet, nicht überwacht und nicht bedienbar', 'Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5', 'Bahnübergänge der Strecke sind nicht überwacht dargestellt', 'Gleise einzelner Züge bei Kreuzungen, für die die Abfahrtstafeln zweimal dasselbe Gleis nennen', 'Gleise und Durchfahrzeiten in Kilchberg', 'Lage der Haltepunkte Kiebingen und Bad Niedernau, aus Kursbuchkilometern', 'Länge und Achszahl der Züge', 'Kilometer von Horb und Lage der Betriebsstellen in der Netzübersicht', 'Bauart L90 am Ort, belegt ist die Fernsteuerzentrale'],
+  annahmen: ['Weichennummern, belegt sind nur 1 und 19 in Eyach', 'Signalnamen 1F, 2F, 2N1, 2P1, 2P2, 4P1, 4P2, 5P2', 'Freimeldeabschnitte und Gleisnummern', 'Durchrutschwege und Flankenschutz', 'Rangierfahrstraßen nach G221X', 'Geschwindigkeit in Gleis 1 in Rottenburg', 'Bahnsteige in Kilchberg', 'Schlüsselsperre S11 in Eyach: dass die Weichen 11 und 13 über einen Schlüssel freigegeben werden, ihre Bezeichnung und die Zeiten', 'Die Fahrt auf die Strecke nach Hechingen selbst wird nicht dargestellt', 'Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5', 'Bahnübergänge der Strecke sind nicht überwacht dargestellt', 'Gleise einzelner Züge bei Kreuzungen, für die die Abfahrtstafeln zweimal dasselbe Gleis nennen', 'Gleise und Durchfahrzeiten in Kilchberg', 'Länge und Achszahl der Züge', 'Kilometer von Horb und Lage der Betriebsstellen in der Netzübersicht', 'Bauart L90 für die Anzeige aller vier Bahnhöfe, belegt ist sie seit 2007 für den Bedienplatz in Rottenburg'],
 };
 writeFileSync(new URL('../stellwerke/rottenburg.json', import.meta.url), JSON.stringify(paket, null, 1) + '\n');

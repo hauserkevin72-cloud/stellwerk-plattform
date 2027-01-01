@@ -2,7 +2,7 @@
  "format": 1,
  "id": "rottenburg",
  "name": "Rottenburg (Neckar)",
- "version": "5.0.0",
+ "version": "6.0.0",
  "bauart": "l90",
  "bezirk": "",
  "beginn": 12600,
@@ -69,11 +69,11 @@
   {
    "id": "TBN",
    "name": "Bad Niedernau",
-   "km": 62.2,
+   "km": 62.9,
    "halt": "Bad Niedernau",
    "ort": [
-    8.9015,
-    48.4663
+    8.8965,
+    48.4607
    ]
   },
   {
@@ -97,9 +97,19 @@
    ]
   },
   {
+   "id": "TMUE",
+   "name": "Mühlen (b Horb)",
+   "km": 77,
+   "halt": "Mühlen",
+   "ort": [
+    8.7269,
+    48.4499
+   ]
+  },
+  {
    "id": "THB",
    "name": "Horb",
-   "km": 80.5,
+   "km": 80.3,
    "strecke": "5TH",
    "ort": [
     8.6925,
@@ -111,7 +121,7 @@
   {
    "id": "181",
    "art": "strecke",
-   "laenge": 3000,
+   "laenge": 2890,
    "ost": null,
    "west": "121"
   },
@@ -123,7 +133,7 @@
    "west": "221",
    "haltepunkt": {
     "name": "Kiebingen",
-    "meter": 2220
+    "meter": 2130
    }
   },
   {
@@ -134,7 +144,7 @@
    "west": "421",
    "haltepunkt": {
     "name": "Bad Niedernau",
-    "meter": 3070
+    "meter": 2370
    }
   },
   {
@@ -147,9 +157,13 @@
   {
    "id": "591",
    "art": "strecke",
-   "laenge": 4000,
+   "laenge": 6340,
    "ost": "511",
-   "west": null
+   "west": null,
+   "haltepunkt": {
+    "name": "Mühlen",
+    "meter": 2670
+   }
   },
   {
    "id": "111",
@@ -674,6 +688,18 @@
    "schliesszeit": 35,
    "oeffnungszeit": 10,
    "hoechstzeit": 420
+  }
+ ],
+ "schluessel": [
+  {
+   "id": "5S11",
+   "name": "S11",
+   "abschnitt": "501",
+   "weichen": [
+    "11",
+    "13"
+   ],
+   "nach": "Hechingen"
   }
  ],
  "fahrstrassen": [
@@ -1552,15 +1578,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "501",
+   "gleis": "591",
    "startzeit": 17640,
    "zielzeit": 19620,
-   "einbruch": 17880,
-   "abfahrt": 18180,
+   "einbruch": 17700,
+   "abfahrt": 17880,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 17880
+    },
     {
      "gleis": "501",
      "abfahrt": 18180
@@ -1631,6 +1662,11 @@
     {
      "gleis": "502",
      "abfahrt": 19920
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 20220
     }
    ],
    "durchfahrten": [
@@ -1775,6 +1811,11 @@
     {
      "gleis": "501",
      "abfahrt": 23100
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 23400
     }
    ],
    "durchfahrten": [
@@ -1826,15 +1867,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 22440,
    "zielzeit": 24540,
-   "einbruch": 22680,
-   "abfahrt": 23040,
+   "einbruch": 22500,
+   "abfahrt": 22680,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 22680
+    },
     {
      "gleis": "502",
      "abfahrt": 23040
@@ -1905,6 +1951,11 @@
     {
      "gleis": "501",
      "abfahrt": 24720
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 25020
     }
    ],
    "durchfahrten": [
@@ -1922,15 +1973,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 24060,
    "zielzeit": 26460,
-   "einbruch": 24300,
-   "abfahrt": 25080,
+   "einbruch": 24120,
+   "abfahrt": 24300,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 24300
+    },
     {
      "gleis": "502",
      "abfahrt": 25080
@@ -2035,15 +2091,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "501",
+   "gleis": "591",
    "startzeit": 26160,
    "zielzeit": 28020,
-   "einbruch": 26400,
-   "abfahrt": 26700,
+   "einbruch": 26220,
+   "abfahrt": 26400,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 26400
+    },
     {
      "gleis": "501",
      "abfahrt": 26700
@@ -2114,6 +2175,11 @@
     {
      "gleis": "502",
      "abfahrt": 28260
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 28560
     }
    ],
    "durchfahrten": [
@@ -2201,15 +2267,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 29280,
    "zielzeit": 31200,
-   "einbruch": 29520,
-   "abfahrt": 29820,
+   "einbruch": 29340,
+   "abfahrt": 29520,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 29520
+    },
     {
      "gleis": "502",
      "abfahrt": 29820
@@ -2275,6 +2346,11 @@
     {
      "gleis": "501",
      "abfahrt": 31440
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 31740
     }
    ],
    "durchfahrten": [
@@ -2362,15 +2438,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "501",
+   "gleis": "591",
    "startzeit": 32880,
    "zielzeit": 34800,
-   "einbruch": 33120,
-   "abfahrt": 33420,
+   "einbruch": 32940,
+   "abfahrt": 33120,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 33120
+    },
     {
      "gleis": "501",
      "abfahrt": 33420
@@ -2436,6 +2517,11 @@
     {
      "gleis": "502",
      "abfahrt": 35100
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 35400
     }
    ],
    "durchfahrten": [
@@ -2523,15 +2609,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 36480,
    "zielzeit": 38400,
-   "einbruch": 36720,
-   "abfahrt": 37020,
+   "einbruch": 36540,
+   "abfahrt": 36720,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 36720
+    },
     {
      "gleis": "502",
      "abfahrt": 37020
@@ -2597,6 +2688,11 @@
     {
      "gleis": "501",
      "abfahrt": 38640
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 38940
     }
    ],
    "durchfahrten": [
@@ -2684,15 +2780,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "501",
+   "gleis": "591",
    "startzeit": 40080,
    "zielzeit": 42000,
-   "einbruch": 40320,
-   "abfahrt": 40620,
+   "einbruch": 40140,
+   "abfahrt": 40320,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 40320
+    },
     {
      "gleis": "501",
      "abfahrt": 40620
@@ -2758,6 +2859,11 @@
     {
      "gleis": "502",
      "abfahrt": 42240
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 42540
     }
    ],
    "durchfahrten": [
@@ -2845,15 +2951,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 43740,
    "zielzeit": 45600,
-   "einbruch": 43920,
-   "abfahrt": 44220,
+   "einbruch": 43800,
+   "abfahrt": 43920,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 43920
+    },
     {
      "gleis": "502",
      "abfahrt": 44220
@@ -2919,6 +3030,11 @@
     {
      "gleis": "502",
      "abfahrt": 45840
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 46140
     }
    ],
    "durchfahrten": [
@@ -3037,15 +3153,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "501",
+   "gleis": "591",
    "startzeit": 47280,
    "zielzeit": 49380,
-   "einbruch": 47520,
-   "abfahrt": 47820,
+   "einbruch": 47340,
+   "abfahrt": 47520,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 47520
+    },
     {
      "gleis": "501",
      "abfahrt": 47820
@@ -3140,6 +3261,11 @@
     {
      "gleis": "502",
      "abfahrt": 49440
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 49740
     }
    ],
    "durchfahrten": [
@@ -3227,15 +3353,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "501",
+   "gleis": "591",
    "startzeit": 50880,
    "zielzeit": 52800,
-   "einbruch": 51120,
-   "abfahrt": 51420,
+   "einbruch": 50940,
+   "abfahrt": 51120,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 51120
+    },
     {
      "gleis": "501",
      "abfahrt": 51420
@@ -3301,6 +3432,11 @@
     {
      "gleis": "502",
      "abfahrt": 53040
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 53340
     }
    ],
    "durchfahrten": [
@@ -3388,15 +3524,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 54480,
    "zielzeit": 56400,
-   "einbruch": 54720,
-   "abfahrt": 55020,
+   "einbruch": 54540,
+   "abfahrt": 54720,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 54720
+    },
     {
      "gleis": "502",
      "abfahrt": 55020
@@ -3462,6 +3603,11 @@
     {
      "gleis": "502",
      "abfahrt": 56640
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 56940
     }
    ],
    "durchfahrten": [
@@ -3549,15 +3695,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "501",
+   "gleis": "591",
    "startzeit": 58080,
    "zielzeit": 60000,
-   "einbruch": 58320,
-   "abfahrt": 58620,
+   "einbruch": 58140,
+   "abfahrt": 58320,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 58320
+    },
     {
      "gleis": "501",
      "abfahrt": 58620
@@ -3623,6 +3774,11 @@
     {
      "gleis": "502",
      "abfahrt": 60240
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 60540
     }
    ],
    "durchfahrten": [
@@ -3741,15 +3897,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 61680,
    "zielzeit": 63780,
-   "einbruch": 61920,
-   "abfahrt": 62220,
+   "einbruch": 61740,
+   "abfahrt": 61920,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 61920
+    },
     {
      "gleis": "502",
      "abfahrt": 62220
@@ -3815,6 +3976,11 @@
     {
      "gleis": "502",
      "abfahrt": 63960
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 64260
     }
    ],
    "durchfahrten": [
@@ -3931,15 +4097,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 65280,
    "zielzeit": 67200,
-   "einbruch": 65520,
-   "abfahrt": 65820,
+   "einbruch": 65340,
+   "abfahrt": 65520,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 65520
+    },
     {
      "gleis": "502",
      "abfahrt": 65820
@@ -4005,6 +4176,11 @@
     {
      "gleis": "502",
      "abfahrt": 67440
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 67740
     }
    ],
    "durchfahrten": [
@@ -4092,15 +4268,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 68880,
    "zielzeit": 70800,
-   "einbruch": 69120,
-   "abfahrt": 69420,
+   "einbruch": 68940,
+   "abfahrt": 69120,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 69120
+    },
     {
      "gleis": "502",
      "abfahrt": 69420
@@ -4171,6 +4352,11 @@
     {
      "gleis": "502",
      "abfahrt": 71040
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 71340
     }
    ],
    "durchfahrten": [
@@ -4258,15 +4444,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 72480,
    "zielzeit": 74400,
-   "einbruch": 72720,
-   "abfahrt": 73020,
+   "einbruch": 72540,
+   "abfahrt": 72720,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 72720
+    },
     {
      "gleis": "502",
      "abfahrt": 73020
@@ -4337,6 +4528,11 @@
     {
      "gleis": "502",
      "abfahrt": 74640
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 74940
     }
    ],
    "durchfahrten": [
@@ -4424,15 +4620,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 76080,
    "zielzeit": 78060,
-   "einbruch": 76320,
-   "abfahrt": 76620,
+   "einbruch": 76140,
+   "abfahrt": 76320,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 76320
+    },
     {
      "gleis": "502",
      "abfahrt": 76620
@@ -4498,6 +4699,11 @@
     {
      "gleis": "502",
      "abfahrt": 78240
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 78540
     }
    ],
    "durchfahrten": [
@@ -4515,15 +4721,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 79680,
    "zielzeit": 81600,
-   "einbruch": 79920,
-   "abfahrt": 80220,
+   "einbruch": 79740,
+   "abfahrt": 79920,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 79920
+    },
     {
      "gleis": "502",
      "abfahrt": 80220
@@ -4589,6 +4800,11 @@
     {
      "gleis": "502",
      "abfahrt": 81840
+    },
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 82140
     }
    ],
    "durchfahrten": [
@@ -4606,15 +4822,20 @@
    "ziel": "Tübingen Hbf",
    "von": "5TH",
    "nach": "1TT",
-   "gleis": "502",
+   "gleis": "591",
    "startzeit": 83280,
    "zielzeit": 85200,
-   "einbruch": 83520,
-   "abfahrt": 83820,
+   "einbruch": 83340,
+   "abfahrt": 83520,
    "laenge": 55,
    "achsen": 16,
    "vmax": 120,
    "halte": [
+    {
+     "gleis": "591",
+     "halt": "Mühlen",
+     "abfahrt": 83520
+    },
     {
      "gleis": "502",
      "abfahrt": 83820
@@ -4727,15 +4948,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "501",
+    "gleis": "591",
     "startzeit": 17640,
     "zielzeit": 19620,
-    "einbruch": 17880,
-    "abfahrt": 18180,
+    "einbruch": 17700,
+    "abfahrt": 17880,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 17880
+     },
      {
       "gleis": "501",
       "abfahrt": 18180
@@ -4876,6 +5102,11 @@
      {
       "gleis": "501",
       "abfahrt": 24180
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 24480
      }
     ],
     "durchfahrten": [
@@ -4963,15 +5194,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 25680,
     "zielzeit": 27600,
-    "einbruch": 25920,
-    "abfahrt": 26220,
+    "einbruch": 25740,
+    "abfahrt": 25920,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 25920
+     },
      {
       "gleis": "502",
       "abfahrt": 26220
@@ -5042,6 +5278,11 @@
      {
       "gleis": "501",
       "abfahrt": 27840
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 28140
      }
     ],
     "durchfahrten": [
@@ -5129,15 +5370,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 29280,
     "zielzeit": 31200,
-    "einbruch": 29520,
-    "abfahrt": 29820,
+    "einbruch": 29340,
+    "abfahrt": 29520,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 29520
+     },
      {
       "gleis": "502",
       "abfahrt": 29820
@@ -5203,6 +5449,11 @@
      {
       "gleis": "501",
       "abfahrt": 31440
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 31740
      }
     ],
     "durchfahrten": [
@@ -5290,15 +5541,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "501",
+    "gleis": "591",
     "startzeit": 32880,
     "zielzeit": 34800,
-    "einbruch": 33120,
-    "abfahrt": 33420,
+    "einbruch": 32940,
+    "abfahrt": 33120,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 33120
+     },
      {
       "gleis": "501",
       "abfahrt": 33420
@@ -5364,6 +5620,11 @@
      {
       "gleis": "502",
       "abfahrt": 35100
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 35400
      }
     ],
     "durchfahrten": [
@@ -5451,15 +5712,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 36480,
     "zielzeit": 38400,
-    "einbruch": 36720,
-    "abfahrt": 37020,
+    "einbruch": 36540,
+    "abfahrt": 36720,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 36720
+     },
      {
       "gleis": "502",
       "abfahrt": 37020
@@ -5525,6 +5791,11 @@
      {
       "gleis": "501",
       "abfahrt": 38640
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 38940
      }
     ],
     "durchfahrten": [
@@ -5612,15 +5883,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "501",
+    "gleis": "591",
     "startzeit": 40080,
     "zielzeit": 42000,
-    "einbruch": 40320,
-    "abfahrt": 40620,
+    "einbruch": 40140,
+    "abfahrt": 40320,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 40320
+     },
      {
       "gleis": "501",
       "abfahrt": 40620
@@ -5686,6 +5962,11 @@
      {
       "gleis": "502",
       "abfahrt": 42240
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 42540
      }
     ],
     "durchfahrten": [
@@ -5773,15 +6054,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 43680,
     "zielzeit": 45600,
-    "einbruch": 43920,
-    "abfahrt": 44220,
+    "einbruch": 43740,
+    "abfahrt": 43920,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 43920
+     },
      {
       "gleis": "502",
       "abfahrt": 44220
@@ -5847,6 +6133,11 @@
      {
       "gleis": "502",
       "abfahrt": 45840
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 46140
      }
     ],
     "durchfahrten": [
@@ -5934,15 +6225,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "501",
+    "gleis": "591",
     "startzeit": 47280,
     "zielzeit": 49200,
-    "einbruch": 47520,
-    "abfahrt": 47820,
+    "einbruch": 47340,
+    "abfahrt": 47520,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 47520
+     },
      {
       "gleis": "501",
       "abfahrt": 47820
@@ -6008,6 +6304,11 @@
      {
       "gleis": "501",
       "abfahrt": 49440
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 49740
      }
     ],
     "durchfahrten": [
@@ -6095,15 +6396,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "501",
+    "gleis": "591",
     "startzeit": 50880,
     "zielzeit": 52800,
-    "einbruch": 51120,
-    "abfahrt": 51420,
+    "einbruch": 50940,
+    "abfahrt": 51120,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 51120
+     },
      {
       "gleis": "501",
       "abfahrt": 51420
@@ -6169,6 +6475,11 @@
      {
       "gleis": "502",
       "abfahrt": 53040
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 53340
      }
     ],
     "durchfahrten": [
@@ -6256,15 +6567,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 54480,
     "zielzeit": 56400,
-    "einbruch": 54720,
-    "abfahrt": 55020,
+    "einbruch": 54540,
+    "abfahrt": 54720,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 54720
+     },
      {
       "gleis": "502",
       "abfahrt": 55020
@@ -6330,6 +6646,11 @@
      {
       "gleis": "502",
       "abfahrt": 56640
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 56940
      }
     ],
     "durchfahrten": [
@@ -6417,15 +6738,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "501",
+    "gleis": "591",
     "startzeit": 58080,
     "zielzeit": 60000,
-    "einbruch": 58320,
-    "abfahrt": 58620,
+    "einbruch": 58140,
+    "abfahrt": 58320,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 58320
+     },
      {
       "gleis": "501",
       "abfahrt": 58620
@@ -6491,6 +6817,11 @@
      {
       "gleis": "502",
       "abfahrt": 60240
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 60540
      }
     ],
     "durchfahrten": [
@@ -6578,15 +6909,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 61680,
     "zielzeit": 63600,
-    "einbruch": 61920,
-    "abfahrt": 62220,
+    "einbruch": 61740,
+    "abfahrt": 61920,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 61920
+     },
      {
       "gleis": "502",
       "abfahrt": 62220
@@ -6652,6 +6988,11 @@
      {
       "gleis": "502",
       "abfahrt": 63840
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 64140
      }
     ],
     "durchfahrten": [
@@ -6739,15 +7080,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 65280,
     "zielzeit": 67200,
-    "einbruch": 65520,
-    "abfahrt": 65820,
+    "einbruch": 65340,
+    "abfahrt": 65520,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 65520
+     },
      {
       "gleis": "502",
       "abfahrt": 65820
@@ -6813,6 +7159,11 @@
      {
       "gleis": "502",
       "abfahrt": 67440
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 67740
      }
     ],
     "durchfahrten": [
@@ -6900,15 +7251,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 68880,
     "zielzeit": 70800,
-    "einbruch": 69120,
-    "abfahrt": 69420,
+    "einbruch": 68940,
+    "abfahrt": 69120,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 69120
+     },
      {
       "gleis": "502",
       "abfahrt": 69420
@@ -6974,6 +7330,11 @@
      {
       "gleis": "502",
       "abfahrt": 71040
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 71340
      }
     ],
     "durchfahrten": [
@@ -7061,15 +7422,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 72480,
     "zielzeit": 74460,
-    "einbruch": 72720,
-    "abfahrt": 73020,
+    "einbruch": 72540,
+    "abfahrt": 72720,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 72720
+     },
      {
       "gleis": "502",
       "abfahrt": 73020
@@ -7135,6 +7501,11 @@
      {
       "gleis": "502",
       "abfahrt": 74640
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 74940
      }
     ],
     "durchfahrten": [
@@ -7222,15 +7593,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 76080,
     "zielzeit": 78000,
-    "einbruch": 76320,
-    "abfahrt": 76620,
+    "einbruch": 76140,
+    "abfahrt": 76320,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 76320
+     },
      {
       "gleis": "502",
       "abfahrt": 76620
@@ -7296,6 +7672,11 @@
      {
       "gleis": "502",
       "abfahrt": 78240
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 78540
      }
     ],
     "durchfahrten": [
@@ -7313,15 +7694,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 79680,
     "zielzeit": 81600,
-    "einbruch": 79920,
-    "abfahrt": 80220,
+    "einbruch": 79740,
+    "abfahrt": 79920,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 79920
+     },
      {
       "gleis": "502",
       "abfahrt": 80220
@@ -7387,6 +7773,11 @@
      {
       "gleis": "502",
       "abfahrt": 81840
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 82140
      }
     ],
     "durchfahrten": [
@@ -7404,15 +7795,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 83280,
     "zielzeit": 85200,
-    "einbruch": 83520,
-    "abfahrt": 83820,
+    "einbruch": 83340,
+    "abfahrt": 83520,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 83520
+     },
      {
       "gleis": "502",
       "abfahrt": 83820
@@ -7553,6 +7949,11 @@
      {
       "gleis": "502",
       "abfahrt": 19920
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 20220
      }
     ],
     "durchfahrten": [
@@ -7661,6 +8062,11 @@
      {
       "gleis": "501",
       "abfahrt": 23100
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 23400
      }
     ],
     "durchfahrten": [
@@ -7678,15 +8084,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 22440,
     "zielzeit": 24540,
-    "einbruch": 22680,
-    "abfahrt": 23040,
+    "einbruch": 22500,
+    "abfahrt": 22680,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 22680
+     },
      {
       "gleis": "502",
       "abfahrt": 23040
@@ -7757,6 +8168,11 @@
      {
       "gleis": "501",
       "abfahrt": 24720
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 25020
      }
     ],
     "durchfahrten": [
@@ -7774,15 +8190,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 24060,
     "zielzeit": 26460,
-    "einbruch": 24300,
-    "abfahrt": 25080,
+    "einbruch": 24120,
+    "abfahrt": 24300,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 24300
+     },
      {
       "gleis": "502",
       "abfahrt": 25080
@@ -7887,15 +8308,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "501",
+    "gleis": "591",
     "startzeit": 26160,
     "zielzeit": 28020,
-    "einbruch": 26400,
-    "abfahrt": 26700,
+    "einbruch": 26220,
+    "abfahrt": 26400,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 26400
+     },
      {
       "gleis": "501",
       "abfahrt": 26700
@@ -7966,6 +8392,11 @@
      {
       "gleis": "502",
       "abfahrt": 28260
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 28560
      }
     ],
     "durchfahrten": [
@@ -8079,6 +8510,11 @@
      {
       "gleis": "502",
       "abfahrt": 42240
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 42540
      }
     ],
     "durchfahrten": [
@@ -8096,15 +8532,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 43740,
     "zielzeit": 45600,
-    "einbruch": 43920,
-    "abfahrt": 44220,
+    "einbruch": 43800,
+    "abfahrt": 43920,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 43920
+     },
      {
       "gleis": "502",
       "abfahrt": 44220
@@ -8170,6 +8611,11 @@
      {
       "gleis": "502",
       "abfahrt": 45840
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 46140
      }
     ],
     "durchfahrten": [
@@ -8218,15 +8664,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "501",
+    "gleis": "591",
     "startzeit": 47280,
     "zielzeit": 49380,
-    "einbruch": 47520,
-    "abfahrt": 47820,
+    "einbruch": 47340,
+    "abfahrt": 47520,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 47520
+     },
      {
       "gleis": "501",
       "abfahrt": 47820
@@ -8321,6 +8772,11 @@
      {
       "gleis": "502",
       "abfahrt": 49440
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 49740
      }
     ],
     "durchfahrten": [
@@ -8369,15 +8825,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 61680,
     "zielzeit": 63780,
-    "einbruch": 61920,
-    "abfahrt": 62220,
+    "einbruch": 61740,
+    "abfahrt": 61920,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 61920
+     },
      {
       "gleis": "502",
       "abfahrt": 62220
@@ -8443,6 +8904,11 @@
      {
       "gleis": "502",
       "abfahrt": 63960
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 64260
      }
     ],
     "durchfahrten": [
@@ -8590,6 +9056,11 @@
      {
       "gleis": "502",
       "abfahrt": 71040
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 71340
      }
     ],
     "durchfahrten": [
@@ -8607,15 +9078,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 72480,
     "zielzeit": 74400,
-    "einbruch": 72720,
-    "abfahrt": 73020,
+    "einbruch": 72540,
+    "abfahrt": 72720,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 72720
+     },
      {
       "gleis": "502",
       "abfahrt": 73020
@@ -8686,6 +9162,11 @@
      {
       "gleis": "502",
       "abfahrt": 74640
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 74940
      }
     ],
     "durchfahrten": [
@@ -8703,15 +9184,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 76080,
     "zielzeit": 78060,
-    "einbruch": 76320,
-    "abfahrt": 76620,
+    "einbruch": 76140,
+    "abfahrt": 76320,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 76320
+     },
      {
       "gleis": "502",
       "abfahrt": 76620
@@ -8782,6 +9268,11 @@
      {
       "gleis": "502",
       "abfahrt": 87300
+     },
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 87600
      }
     ],
     "durchfahrten": [
@@ -8799,15 +9290,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 86100,
     "zielzeit": 88020,
-    "einbruch": 86340,
-    "abfahrt": 86640,
+    "einbruch": 86160,
+    "abfahrt": 86340,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 86340
+     },
      {
       "gleis": "502",
       "abfahrt": 86640
@@ -8917,15 +9413,20 @@
     "ziel": "Tübingen Hbf",
     "von": "5TH",
     "nach": "1TT",
-    "gleis": "502",
+    "gleis": "591",
     "startzeit": 72480,
     "zielzeit": 74400,
-    "einbruch": 72720,
-    "abfahrt": 73020,
+    "einbruch": 72540,
+    "abfahrt": 72720,
     "laenge": 55,
     "achsen": 16,
     "vmax": 120,
     "halte": [
+     {
+      "gleis": "591",
+      "halt": "Mühlen",
+      "abfahrt": 72720
+     },
      {
       "gleis": "502",
       "abfahrt": 73020
@@ -10926,10 +11427,6 @@
      "zfm": [
       402,
       95
-     ],
-     "erlaubnis": [
-      412,
-      95
      ]
     },
     "1TT": {
@@ -10960,10 +11457,6 @@
      "zfm": [
       402,
       246
-     ],
-     "erlaubnis": [
-      412,
-      246
      ]
     },
     "2TKC": {
@@ -10976,10 +11469,6 @@
      "name": "TKC",
      "zfm": [
       98,
-      246
-     ],
-     "erlaubnis": [
-      88,
       246
      ]
     },
@@ -11952,10 +12441,6 @@
       "zfm": [
        402,
        95
-      ],
-      "erlaubnis": [
-       412,
-       95
       ]
      },
      "1TT": {
@@ -11986,10 +12471,6 @@
       "zfm": [
        402,
        246
-      ],
-      "erlaubnis": [
-       412,
-       246
       ]
      },
      "2TKC": {
@@ -12002,10 +12483,6 @@
       "name": "TKC",
       "zfm": [
        98,
-       246
-      ],
-      "erlaubnis": [
-       88,
        246
       ]
      },
@@ -12119,6 +12596,14 @@
       "rechtsbuendig": true
      },
      {
+      "text": "Mühlen",
+      "ort": [
+       466,
+       213
+      ],
+      "rechtsbuendig": true
+     },
+     {
       "text": "n. Hechingen",
       "ort": [
        372,
@@ -12160,6 +12645,13 @@
       "ort": [
        241,
        196
+      ],
+      "breite": 16
+     },
+     {
+      "ort": [
+       440,
+       223
       ],
       "breite": 16
      }
@@ -12818,10 +13310,6 @@
       "zfm": [
        402,
        56
-      ],
-      "erlaubnis": [
-       412,
-       56
       ]
      },
      "4TRT": {
@@ -12834,10 +13322,6 @@
       "name": "TRT",
       "zfm": [
        98,
-       56
-      ],
-      "erlaubnis": [
-       88,
        56
       ]
      },
@@ -12869,10 +13353,6 @@
       "zfm": [
        98,
        240
-      ],
-      "erlaubnis": [
-       88,
-       240
       ]
      }
     },
@@ -12903,12 +13383,35 @@
      },
      {
       "ort": [
+       464,
+       240
+      ],
+      "name": "76,9"
+     },
+     {
+      "ort": [
+       480,
+       240
+      ],
+      "name": "79,1"
+     },
+     {
+      "ort": [
        44,
        240
       ],
       "name": "71,0"
      }
     ],
+    "schluessel": {
+     "5S11": {
+      "ort": [
+       238,
+       214
+      ],
+      "name": "S11"
+     }
+    },
     "oertlich": {
      "gleise": [
       [
@@ -12997,7 +13500,32 @@
      ]
     }
    ],
-   "texte": [],
+   "texte": [
+    {
+     "text": "Kiebingen",
+     "ort": [
+      262.6,
+      101
+     ],
+     "rechtsbuendig": true
+    },
+    {
+     "text": "Bad Niedernau",
+     "ort": [
+      500.2,
+      101
+     ],
+     "rechtsbuendig": true
+    },
+    {
+     "text": "Mühlen",
+     "ort": [
+      490.4,
+      196
+     ],
+     "rechtsbuendig": true
+    }
+   ],
    "bahnsteige": [
     {
      "ort": [
@@ -13015,6 +13543,13 @@
     },
     {
      "ort": [
+      243,
+      109
+     ],
+     "breite": 14
+    },
+    {
+     "ort": [
       368,
       109
      ],
@@ -13024,6 +13559,13 @@
      "ort": [
       368,
       74
+     ],
+     "breite": 14
+    },
+    {
+     "ort": [
+      475,
+      109
      ],
      "breite": 14
     },
@@ -13052,6 +13594,13 @@
      "ort": [
       368,
       169
+     ],
+     "breite": 14
+    },
+    {
+     "ort": [
+      475,
+      204
      ],
      "breite": 14
     }
@@ -14374,10 +14923,6 @@
      "zfm": [
       201,
       115
-     ],
-     "erlaubnis": [
-      210,
-      115
      ]
     },
     "1TT": {
@@ -14408,10 +14953,6 @@
      "zfm": [
       451,
       115
-     ],
-     "erlaubnis": [
-      460,
-      115
      ]
     },
     "2TKC": {
@@ -14424,10 +14965,6 @@
      "name": "TKC",
      "zfm": [
       299,
-      115
-     ],
-     "erlaubnis": [
-      290,
       115
      ]
     },
@@ -14442,10 +14979,6 @@
      "zfm": [
       201,
       210
-     ],
-     "erlaubnis": [
-      210,
-      210
      ]
     },
     "4TRT": {
@@ -14458,10 +14991,6 @@
      "name": "TRT",
      "zfm": [
       49,
-      210
-     ],
-     "erlaubnis": [
-      40,
       210
      ]
     },
@@ -14492,10 +15021,6 @@
      "name": "TBIE",
      "zfm": [
       299,
-      210
-     ],
-     "erlaubnis": [
-      290,
       210
      ]
     }
@@ -14530,15 +15055,14 @@
   "Rangierfahrstraßen nach G221X",
   "Geschwindigkeit in Gleis 1 in Rottenburg",
   "Bahnsteige in Kilchberg",
-  "Länge der Strecken nach Tübingen und Horb",
-  "Ortsweichen 11 und 13 in Eyach sind nur gezeichnet, nicht überwacht und nicht bedienbar",
+  "Schlüsselsperre S11 in Eyach: dass die Weichen 11 und 13 über einen Schlüssel freigegeben werden, ihre Bezeichnung und die Zeiten",
+  "Die Fahrt auf die Strecke nach Hechingen selbst wird nicht dargestellt",
   "Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5",
   "Bahnübergänge der Strecke sind nicht überwacht dargestellt",
   "Gleise einzelner Züge bei Kreuzungen, für die die Abfahrtstafeln zweimal dasselbe Gleis nennen",
   "Gleise und Durchfahrzeiten in Kilchberg",
-  "Lage der Haltepunkte Kiebingen und Bad Niedernau, aus Kursbuchkilometern",
   "Länge und Achszahl der Züge",
   "Kilometer von Horb und Lage der Betriebsstellen in der Netzübersicht",
-  "Bauart L90 am Ort, belegt ist die Fernsteuerzentrale"
+  "Bauart L90 für die Anzeige aller vier Bahnhöfe, belegt ist sie seit 2007 für den Bedienplatz in Rottenburg"
  ]
 }

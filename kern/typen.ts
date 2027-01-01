@@ -36,6 +36,10 @@ export interface FahrplanEintrag {
 export interface BetriebsstelleDaten { id: string; name: string; km: number; bahnhof?: string; halt?: string; strecke?: string; ort?: Punkt }
 /** Wahrer Lauf eines Zuges. `halte` folgt der Reihenfolge im Fahrplan. */
 export interface Zuglauf { halte: { an?: number; ab?: number; gleis?: string }[]; durch?: { gleis: string; zeit: number }[]; fertig?: boolean }
+/** Schlüsselsperre: ihr Schlüssel gibt ortsgestellte Weichen im Gleis `abschnitt` frei. */
+export interface SchluesselDaten { id: string; name: string; abschnitt: string; weichen: string[]; nach: string }
+/** `fest`: eingeschlossen und gesperrt, `frei`: darf entnommen werden. `bis` ist der Takt des nächsten Wechsels. */
+export interface SchluesselZustand { phase: 'fest' | 'frei' | 'entnommen'; bis: number }
 export interface Ansicht {
   breite: number; hoehe: number;
   gleise: Record<string, Punkt[]>;
@@ -64,6 +68,7 @@ export interface Lupenbild {
   fremde: { ort: Punkt; name: string }[];
   /** Ortsgestellte Gleise und Weichen: nicht überwacht, nur gezeichnet. */
   oertlich?: { gleise: Punkt[][]; prellboecke: Punkt[]; weichen: { ort: Punkt; name: string }[] };
+  schluessel?: Record<string, { ort: Punkt; name: string }>;
 }
 export interface Stellwerkspaket {
   format: 1; id: string; name: string; version: string; bauart: string; bezirk: string; beginn: number;
@@ -74,7 +79,7 @@ export interface Stellwerkspaket {
   echtzeit?: boolean; fahrplanjahr?: { zuege: FahrplanEintrag[]; plaene: number[][]; kalender: Record<string, number> };
   bahnhoefe?: { id: string; name: string }[];
   betriebsstellen?: BetriebsstelleDaten[];
-  bahnuebergaenge?: BahnuebergangDaten[]; quelle?: string; annahmen?: string[];
+  schluessel?: SchluesselDaten[]; bahnuebergaenge?: BahnuebergangDaten[]; quelle?: string; annahmen?: string[];
 }
 export interface Bauartprofil {
   id: string; name: string; trennerZug: string; trennerRangier: string;
@@ -117,6 +122,7 @@ export interface Zustand {
   lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>; tag?: string; ris?: RisZustand;
   /** Wahre Übergabezeiten an den Grenzen des Stellbereichs. */
   uebergabe?: Record<string, { ein?: number; aus?: number }>;
+  schluessel?: Record<string, SchluesselZustand>;
   leidis?: LeidisZustand;
   /** Mitgeteilte Gleiswechsel: Zugnummer, Nummer des Halts, neues Gleis. */
   umleitung?: Record<string, Record<number, string>>;

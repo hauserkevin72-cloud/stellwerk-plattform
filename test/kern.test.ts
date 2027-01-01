@@ -215,10 +215,18 @@ test('Rottenburg: jede Fahrstraße aller vier Bahnhöfe läuft ein, kommt in Fah
 
 test('Eigene Strecke: Erlaubnis liegt immer an genau einem Ende, keine Gegenausfahrt', () => {
   const k = rottenburg(), e = (id: string) => k.z.strecken[id]!.erlaubnis; assert.equal(e('1TRT'), 'eigen'); assert.equal(e('2TKC'), 'nachbar');
-  ab(k, '2P1.2TKC', /Erlaubnis fehlt/); ok(k, '1N1.TRT'); ab(k, 'EA,1TRT', /Ausfahrt ist eingestellt/); k.laufe(9); assert.equal(k.z.signale['1N1']!.begriff, 'Ks1');
+  ok(k, '2P1.2TKC'); assert.equal(e('1TRT'), 'nachbar'); assert.equal(e('2TKC'), 'eigen'); ab(k, '1N1.TRT', /Gegenausfahrt/); k.laufe(9); ok(k, 'HAGT,2P1'); ok(k, 'FHA,2TKC', true); ok(k, '1N1.TRT'); ab(k, 'EA,1TRT', /selbsttätig/); ab(k, '2P1.2TKC', /Gegenausfahrt/); k.laufe(9); assert.equal(k.z.signale['1N1']!.begriff, 'Ks1');
   k.setzeZug({ nr: '1', art: 'zug', richtung: 'west', laenge: 55, achsen: 16, vmax: 90, abschnitt: '101', mitte: true }); bis(k, () => k.belegt('191') && !k.belegt('111'));
-  ab(k, 'EA,1TRT', /nicht frei/); ab(k, '1N2.1TRT', /Block/); ok(k, '2A.2N1'); bis(k, () => k.belegt('201') && !k.belegt('221')); ok(k, 'EA,1TRT'); assert.equal(e('2TKC'), 'eigen'); assert.equal(e('1TRT'), 'nachbar');
-  ab(k, '1N2.1TRT', /Erlaubnis fehlt/);
+  ab(k, '2P2.2TKC', /Block/); ab(k, '1N2.1TRT', /Block/); ok(k, '2A.2N1'); bis(k, () => k.belegt('201') && !k.belegt('221')); assert.equal(e('1TRT'), 'eigen'); bis(k, () => k.z.fahrstrassen.length === 0); ok(k, '2P2.2TKC'); assert.equal(e('2TKC'), 'eigen'); assert.equal(e('1TRT'), 'nachbar');
+  ab(k, '1P1.1TT', /Erlaubnis fehlt/);
+});
+
+test('Eyach: Schlüssel für die Ortsweichen freigeben, entnehmen, zurückgeben', () => {
+  const k = rottenburg(), p = () => k.z.schluessel?.['5S11']?.phase; ab(k, 'SLE,5S11', /Kommandofreigabe/); ab(k, 'SLS,5S11', /bereits gesperrt/); ab(k, 'SLE,5S99', /unbekannt/, true);
+  ok(k, '5A.5N1'); ab(k, 'SLE,5S11', /verschlossen/, true); k.laufe(20); ok(k, 'HAGT,5A'); ok(k, 'FHA,5N1', true);
+  ok(k, 'SLE,5S11', true); ab(k, '5A.5N1', /S11 ist freigegeben/); ok(k, 'SLS,5S11'); assert.equal(p(), 'fest');
+  ok(k, 'SLE,5S11', true); k.laufe(21); assert.equal(p(), 'entnommen'); ab(k, 'SLS,5S11', /entnommen/); ab(k, '5F.5P1', /S11 ist entnommen/); ab(k, '5P1.5TBIE', /S11/); ok(k, '5A.5N2'); k.laufe(10); ok(k, 'HAGT,5A'); ok(k, 'FHA,5N2', true);
+  k.laufe(181); assert.equal(p(), 'fest'); ok(k, '5P1.5TBIE');
 });
 
 test('Weichenlaufkette lässt sich je Bahnhof sperren', () => {

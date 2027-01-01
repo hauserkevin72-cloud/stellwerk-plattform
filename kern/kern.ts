@@ -5,6 +5,8 @@ import { taktEreignisse } from './ereignisse.ts';
 export const TAKTE_JE_SEKUNDE = 10;
 /** Sekunden für Führerstandswechsel und neue Zugnummer. */
 const WENDEZEIT = 90;
+/** Sekunden bis der freigegebene Schlüssel entnommen wird, und Dauer der Arbeit mit ihm. Zeiten nach dem Handbuch von estw-simulator.de. */
+const SCHLUESSEL_ENTNAHME = 20, SCHLUESSEL_DAUER = 180;
 const DT = 1 / TAKTE_JE_SEKUNDE, ANFAHREN = 0.6, BREMSEN = 0.7;
 const kmh = (v: number) => v / 3.6;
 const ja = (text: string): Antwort => ({ ok: true, text });
@@ -99,10 +101,10 @@ export class Kern {
     const b = Object.hasOwn(this.profil.befehle, k) ? this.profil.befehle[k] : undefined;
     if (b?.element === 'merkhinweis') return this.merkhinweis(k, id, mehr, kf);
     if (!b || mehr.length) return nein('Befehl ist unbekannt');
-    const vorhanden = b.element === 'weiche' ? this.weichen.has(id) : b.element === 'signal' ? this.signale.has(id) : b.element === 'strecke' ? this.strecken.has(id) : b.element === 'lk' ? id === 'LK' || !!this.paket.bahnhoefe?.some(x => x.id === id) : b.element === 'bue' ? Object.hasOwn(this.z.bue, id) : b.element === 'ziel' ? this.paket.fahrstrassen.some(x => x.ziel === id) : Object.hasOwn(this.z.abschnitte, id);
+    const vorhanden = b.element === 'weiche' ? this.weichen.has(id) : b.element === 'signal' ? this.signale.has(id) : b.element === 'strecke' ? this.strecken.has(id) : b.element === 'lk' ? id === 'LK' || !!this.paket.bahnhoefe?.some(x => x.id === id) : b.element === 'bue' ? Object.hasOwn(this.z.bue, id) : b.element === 'schluessel' ? !!this.paket.schluessel?.some(x => x.id === id) : b.element === 'ziel' ? this.paket.fahrstrassen.some(x => x.ziel === id) : Object.hasOwn(this.z.abschnitte, id);
     if (!vorhanden && !(k === 'FA' && this.paket.fahrstrassen.some(x => x.ziel === id))) return nein('Element ist unbekannt');
     if (b.kf && !kf) return nein('Kommandofreigabe fehlt');
-    const a = b.element === 'weiche' ? this.weichenbefehl(k, id) : b.element === 'signal' ? this.signalbefehl(k, id) : b.element === 'lk' ? this.laufkette(k, id) : b.element === 'bue' ? this.uebergangsbefehl(k, id) : b.element === 'ziel' ? this.zielbefehl(k, id)
+    const a = b.element === 'weiche' ? this.weichenbefehl(k, id) : b.element === 'signal' ? this.signalbefehl(k, id) : b.element === 'lk' ? this.laufkette(k, id) : b.element === 'bue' ? this.uebergangsbefehl(k, id) : b.element === 'schluessel' ? this.schluesselbefehl(k, id) : b.element === 'ziel' ? this.zielbefehl(k, id)
       : k === 'EA' ? this.erlaubnisabgabe(id) : k === 'FHAE' ? this.einzelaufloesung(id) : this.achszaehlgrundstellung(id);
     if (b.kf && a.ok) this.z.zaehlwerk++;
     return a;
@@ -131,6 +133,34 @@ export class Kern {
     }
     const sperren = k === 'WLS'; if (this.z.lkGesperrt === sperren) return nein(sperren ? 'ist bereits gesperrt' : 'ist nicht gesperrt');
     this.z.lkGesperrt = sperren; return ja('');
+  }
+
+  /** Ein Schlüssel ist freigegeben oder entnommen: über sein Gleis darf keine Fahrstraße laufen. */
+  private schluesselGrund(d: FahrstrassenDaten): string | null {
+    for (const x of this.paket.schluessel ?? []) {
+      const p = this.z.schluessel?.[x.id]?.phase ?? 'fest'; if (p === 'fest' || !this.ueber(d, x.abschnitt)) continue;
+      return `Schlüssel ${x.name} ist ${p === 'frei' ? 'freigegeben' : 'entnommen'}`;
+    }
+    return null;
+  }
+  private ueber(d: FahrstrassenDaten, abschnitt: string) { return d.fahrweg.includes(abschnitt) || d.durchrutschweg.includes(abschnitt) || this.signale.get(d.start)?.abschnitt === abschnitt; }
+  private schluesselbefehl(k: string, id: string): Antwort {
+    const d = this.paket.schluessel!.find(x => x.id === id)!, s = (this.z.schluessel ??= {})[id] ??= { phase: 'fest', bis: 0 };
+    if (k === 'SLS') {
+      if (s.phase === 'entnommen') return nein('Schlüssel ist entnommen');
+      if (s.phase === 'fest') return nein('ist bereits gesperrt'); s.phase = 'fest'; return ja('');
+    }
+    if (s.phase !== 'fest') return nein(s.phase === 'frei' ? 'ist bereits freigegeben' : 'Schlüssel ist entnommen');
+    const f = this.z.fahrstrassen.find(x => this.ueber(this.daten(x.id), d.abschnitt)); if (f) return nein(`Schlüssel ist durch ${f.id} verschlossen`);
+    if (this.z.zuege.some(z => !z.steht && z.v > 0 && z.spur.includes(d.abschnitt))) return nein(`In Gleis ${d.abschnitt} fährt ein Zug`);
+    s.phase = 'frei'; s.bis = this.z.takt + SCHLUESSEL_ENTNAHME * TAKTE_JE_SEKUNDE; return ja('');
+  }
+  private taktSchluessel() {
+    for (const d of this.paket.schluessel ?? []) {
+      const s = this.z.schluessel?.[d.id]; if (!s || s.phase === 'fest' || this.z.takt < s.bis) continue;
+      if (s.phase === 'frei') { s.phase = 'entnommen'; s.bis = this.z.takt + SCHLUESSEL_DAUER * TAKTE_JE_SEKUNDE; this.meldung('betrieb', `Schlüssel ${d.name} entnommen`); }
+      else { s.phase = 'fest'; this.meldung('betrieb', `Schlüssel ${d.name} wieder eingeschlossen, Weichen ${d.weichen.join(' und ')} in Grundstellung`); }
+    }
   }
 
   private uebergangsbefehl(k: string, id: string): Antwort {
@@ -244,11 +274,11 @@ export class Kern {
 
   private erlaubnisabgabe(id: string): Antwort {
     const s = this.z.strecken[id]!, d = this.strecken.get(id)!;
+    if (d.gegen) return nein('Erlaubnis wechselt zwischen eigenen Bahnhöfen selbsttätig');
     if (s.erlaubnis !== 'eigen') return nein('Erlaubnis ist nicht vorhanden');
     if (this.belegt(d.abschnitt) || s.vorgeblockt) return nein('Strecke ist nicht frei');
     if (this.z.fahrstrassen.some(f => this.daten(f.id).strecke === id)) return nein('Ausfahrt ist eingestellt');
-    if (d.gegen && this.z.strecken[d.gegen]!.vorgeblockt) return nein('Strecke ist nicht frei');
-    s.erlaubnis = 'nachbar'; if (d.gegen) this.z.strecken[d.gegen]!.erlaubnis = 'eigen'; return ja('');
+    s.erlaubnis = 'nachbar'; return ja('');
   }
   private achszaehlgrundstellung(id: string): Antwort {
     const a = this.z.abschnitte[id]!;
@@ -261,7 +291,12 @@ export class Kern {
   private blockGrund(d: FahrstrassenDaten): string | null {
     if (!d.strecke) return null;
     const s = this.z.strecken[d.strecke]!;
-    if (s.erlaubnis !== 'eigen') return 'Erlaubnis fehlt';
+    if (s.erlaubnis !== 'eigen') {
+      // Zwischen eigenen Bahnhöfen holt sich die Ausfahrt die Erlaubnis selbst, sobald vom anderen Ende nichts entgegensteht.
+      const gegen = this.strecken.get(d.strecke)!.gegen; if (!gegen) return 'Erlaubnis fehlt';
+      if (this.z.fahrstrassen.some(f => this.daten(f.id).strecke === gegen)) return 'Gegenausfahrt ist eingestellt';
+      if (this.z.strecken[gegen]!.vorgeblockt) return 'Block ist nicht frei';
+    }
     return s.vorgeblockt || this.belegt(this.strecken.get(d.strecke)!.abschnitt) ? 'Block ist nicht frei' : null;
   }
   private fahrtGrund(f: FahrstrassenZustand, d: FahrstrassenDaten): string | null {
@@ -311,7 +346,8 @@ export class Kern {
       if (w.rest > 0) return nein(`Weiche ${id} läuft`);
       stellen.push([id, soll]);
     }
-    const g = this.blockGrund(d); if (g) return nein(g);
+    const g = this.schluesselGrund(d) ?? this.blockGrund(d); if (g) return nein(g);
+    const gegen = d.strecke && this.strecken.get(d.strecke)!.gegen; if (gegen) { this.z.strecken[d.strecke!]!.erlaubnis = 'eigen'; this.z.strecken[gegen]!.erlaubnis = 'nachbar'; }
     for (const [id, l] of stellen) this.stelleWeiche(id, l);
     this.z.fahrstrassen.push({ id: d.id, phase: 'lauf', seit: this.z.takt, befahren: d.fahrweg.map(() => false), aufgeloest: d.fahrweg.map(() => false), dweg: d.durchrutschweg.length > 0, dwegSeit: null, streckeBefahren: false, signalVerbraucht: false });
     return ja('');
@@ -509,6 +545,6 @@ export class Kern {
     }
   }
 
-  takt() { this.z.takt++; this.taktWeichen(); this.taktSignale(); this.taktStrecken(); this.taktZuege(); this.taktUebergaenge(); this.taktFahrstrassen(); taktEreignisse(this); }
+  takt() { this.z.takt++; this.taktWeichen(); this.taktSignale(); this.taktStrecken(); this.taktZuege(); this.taktUebergaenge(); this.taktSchluessel(); this.taktFahrstrassen(); taktEreignisse(this); }
   laufe(sekunden: number) { for (let i = 0; i < sekunden * TAKTE_JE_SEKUNDE; i++) this.takt(); }
 }

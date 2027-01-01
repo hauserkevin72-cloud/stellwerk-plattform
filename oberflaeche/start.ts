@@ -39,7 +39,8 @@ function menue(t: Treffer, x: number, y: number, profil: Bauartprofil, p: Paket)
   const zeile = lage?.platz.eingabe ?? ''; if (p.fahrstrassen?.some(f => f.id === zeile && zeile.endsWith(t.id))) eintrag('S,  Sperrumgehung', 'S,' + zeile);
   const passt = (e: string, k: string) => e === t.art || (t.art === 'ziel' && ((e === 'strecke' && p.strecken.some(s => s.id === t.id)) || k === 'FA')) || (t.art === 'signal' && e === 'ziel') || (t.art === 'bahnhof' && e === 'lk') || (t.art === 'weiche' && e === 'abschnitt');
   const reihe = ['', 'SB', 'Stellen', 'Merker', 'Andere'], liste = Object.entries(profil.befehle).filter(([k, b]) => passt(b.element, k)).sort((x, y) => reihe.indexOf(x[1].gruppe ?? '') - reihe.indexOf(y[1].gruppe ?? ''));
-  for (const [k, b] of liste) if (b.gruppe !== 'SB' || p.signale.find(s => s.id === t.id)?.sb) eintrag(`${k}  ${b.text}`, `${k},${id}`, b.gruppe);
+  const eigen = p.strecken.some(s => s.id === t.id && s.gegen); // Zwischen eigenen Bahnhöfen wechselt die Erlaubnis selbsttätig.
+  for (const [k, b] of liste) if (!(k === 'EA' && eigen) && (b.gruppe !== 'SB' || p.signale.find(s => s.id === t.id)?.sb)) eintrag(`${k}  ${b.text}`, `${k},${id}`, b.gruppe);
   if (t.art === 'weiche' || t.art === 'abschnitt') for (const [c, text] of Object.entries(profil.merkhinweise)) { const da = lage?.abschnitte[t.id]?.merk.includes(c); eintrag(`${da ? 'ML' : 'ME'},${c}  ${text}`, `${da ? 'ML' : 'ME'},${c},${id}`, 'Merker'); }
   if (m.childElementCount < 2) return;
   document.body.append(m); m.style.left = Math.min(x, innerWidth - m.offsetWidth) + 'px'; m.style.top = Math.min(y, innerHeight - m.offsetHeight) + 'px';
@@ -130,7 +131,10 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const zurueck = el('button', { textContent: 'Hauptmenü', title: 'Speichert und beendet die Simulation in diesem Fenster', onclick: () => { sessionStorage.removeItem('imSpiel'); neuLaden(); } });
   const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]), tonKnopf(), funkKnopf(name), ereignisschalter(sende, zeigen));
   const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
-  for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
+  // Welche Bahnhöfe eine Lupe zeigt, steht gleich am Knopf.
+  const orte = (i: number) => paket!.ansichten.lupen?.[i]?.titel.map(x => paket!.bahnhoefe.find(b => b.id === x.bahnhof)?.name.replace(/ \(.*/, '')).join(', '), lupe = (i: number) => `Lupe ${i + 1}: ${orte(i)}`;
+  if (zwei) d.append(el('button', { className: 'verteilen', textContent: 'Auf Monitore verteilen', title: 'Öffnet die Stellwerksbilder als eigene Fenster und legt sie auf deine Monitore', onclick: () => void verteile(name) }));
+  for (const [t, f] of [...(zwei ? [[lupe(0), 'lupe'], [lupe(1), 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
   d.append(el('button', { textContent: 'LeiDis', title: 'Leitsystem mit Zeit-Weg-Linien, Streckenspiegel, Knotengrafik und Fahrplan', onclick: () => void oeffneLeidis() }));
   d.append(el('button', { textContent: 'Fahrplan', title: 'Fahrplan als eigenes Fenster', onclick: () => void oeffne('fahrplan', `Fahrplan ${name}`) }));
   d.append(el('button', { textContent: 'RIS', title: 'Reisendeninformation: Züge verwalten', onclick: () => void oeffne('ris', `RIS-Eingabe ${name}`) }));
@@ -144,18 +148,44 @@ function funkKnopf(name: string) {
 const zeigeFahrplan = zeigen as unknown as ((l: FahrplanLage) => void)[];
 const offene = new Map<string, Window>();
 /** Im Programm als eigenes Fenster, im Browser als Aufklappfenster. */
-async function oeffne(f: string, titel: string) {
+async function oeffne(f: string, titel: string, platz?: Platz) {
   const ziel = f === 'lupe2' ? 'lupe&bild=1' : f;
-  const tauri = (window as unknown as { __TAURI__?: { webviewWindow: { WebviewWindow: { new (label: string, o: object): unknown; getByLabel(label: string): Promise<{ setFocus(): Promise<void> } | null> } } } }).__TAURI__;
-  const offen = await tauri?.webviewWindow.WebviewWindow.getByLabel(f); if (offen) { await offen.setFocus(); return; }
+  const tauri = (window as unknown as { __TAURI__?: FensterApi }).__TAURI__, T = tauri?.webviewWindow.WebviewWindow;
+  const offen = await T?.getByLabel(f); if (offen) { if (platz) await lege(offen, platz); await offen.setFocus(); return; }
   const [breit, hoch] = f === 'funk' ? [960, 720] : f === 'ris' ? [1400, 820] : [1200, 600];
-  if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: breit, height: hoch });
+  if (T) { const w = new T(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: breit, height: hoch }); if (platz) void w.once('tauri://created', () => void lege(w, platz)); }
   else { const da = offene.get(f); if (da && !da.closed) da.focus(); else { const w = window.open(`?fenster=${ziel}`, f, `popup,width=${breit},height=${hoch}`); if (w) offene.set(f, w); } }
 }
-type FensterApi = { webviewWindow: { WebviewWindow: { new (label: string, o: object): unknown; getByLabel(label: string): Promise<{ setFocus(): Promise<void> } | null> } } };
+/** Lage in Bildpunkten des Bildschirms. */
+type Platz = { x: number; y: number; breit: number; hoch: number };
+type Fenster = { setFocus(): Promise<void>; unmaximize(): Promise<void>; setPosition(p: object): Promise<void>; setSize(g: object): Promise<void>; once(e: string, f: () => void): Promise<unknown> };
+type Monitor = { position: { x: number; y: number }; size: { width: number; height: number }; workArea?: { position: { x: number; y: number }; size: { width: number; height: number } } };
+type FensterApi = { webviewWindow: { WebviewWindow: { new (label: string, o: object): Fenster; getByLabel(label: string): Promise<Fenster | null> } }; window: { availableMonitors(): Promise<Monitor[]>; currentMonitor(): Promise<Monitor | null> }; dpi: { PhysicalPosition: new (x: number, y: number) => object; PhysicalSize: new (b: number, h: number) => object } };
+const huelle = () => (window as unknown as { __TAURI__?: FensterApi }).__TAURI__;
+/** Titelzeile und Rahmen zählen nicht zur Fenstergröße, deshalb bleibt unten und rechts etwas Luft. */
+async function lege(w: Fenster, p: Platz) { const d = huelle()!.dpi, s = devicePixelRatio; await w.unmaximize(); await w.setPosition(new d.PhysicalPosition(p.x, p.y)); await w.setSize(new d.PhysicalSize(p.breit - Math.round(16 * s), p.hoch - Math.round(40 * s))); }
+/** Das Hauptfenster behält seinen Monitor und zeigt Lupe 1. Die übrigen Bilder kommen auf die anderen Monitore. */
+async function verteile(name: string) {
+  const t = huelle(), alle = await t?.window.availableMonitors() ?? [], hier = await t?.window.currentMonitor(), andere = alle.filter(m => !hier || m.position.x !== hier.position.x || m.position.y !== hier.position.y).sort((a, b) => a.position.x - b.position.x);
+  const namen: Record<string, string> = { lupe: 'Lupe 1', lupe2: 'Lupe 2', bereichsuebersicht: 'Bereichsübersicht' }, bilder = andere.length > 2 ? ['lupe', 'lupe2', 'bereichsuebersicht'] : ['lupe2', 'bereichsuebersicht'];
+  const ziele = andere;
+  for (const [i, f] of bilder.entries()) {
+    const m = ziele[i % ziele.length]; if (!m) { await oeffne(f, `${namen[f]} ${name}`); continue; }
+    // Teilen sich mehrere Bilder einen Monitor, liegen sie übereinander.
+    const g = bilder.filter((_, k) => k % ziele.length === i % ziele.length), b = m.workArea ?? m, hoch = Math.floor(b.size.height / g.length);
+    await oeffne(f, `${namen[f]} ${name}`, { x: b.position.x, y: b.position.y + g.indexOf(f) * hoch, breit: b.size.width, hoch });
+  }
+}
+const MERKBAR: Record<string, string> = { lupe: 'Lupe 1', lupe2: 'Lupe 2', bereichsuebersicht: 'Bereichsübersicht', kommunikation: 'Kommunikationsanzeige', funk: 'Funkgerät', fahrplan: 'Fahrplan', ris: 'RIS-Eingabe', leidis: 'LeiDis' };
+/** Öffnet beim Start die Fenster vom letzten Mal. Ihren Platz merkt sich die Hülle. */
+async function merkeFenster(name: string) {
+  const W = huelle()?.webviewWindow.WebviewWindow; if (!W) return;
+  for (const f of (localStorage.getItem('fenster') ?? '').split(',')) if (Object.hasOwn(MERKBAR, f)) await (f === 'leidis' ? oeffneLeidis() : oeffne(f, `${MERKBAR[f]} ${name}`));
+  setInterval(async () => { const da: string[] = []; for (const f of Object.keys(MERKBAR)) if (await W.getByLabel(f)) da.push(f); localStorage.setItem('fenster', da.join()); }, 3000);
+}
 /** LeiDis als ganzes Programm oder eine einzelne Anwendung daraus. Dieselbe Anwendung darf in mehreren Fenstern offen sein. */
 async function oeffneLeidis(art = '', titel = '', e = '') {
-  const W = (window as unknown as { __TAURI__?: FensterApi }).__TAURI__?.webviewWindow.WebviewWindow, frage = `?fenster=leidis${art ? `&app=${art}&e=${encodeURIComponent(e)}` : ''}`, grund = art ? `leidis-${art}` : 'leidis'; let name = grund;
+  const W = huelle()?.webviewWindow.WebviewWindow, frage = `?fenster=leidis${art ? `&app=${art}&e=${encodeURIComponent(e)}` : ''}`, grund = art ? `leidis-${art}` : 'leidis'; let name = grund;
   if (!W) { window.open(frage, art ? `${grund}-${Date.now()}` : grund, 'popup,width=1300,height=820'); return; }
   const da = await W.getByLabel(grund); if (da && !art) { await da.setFocus(); return; }
   for (let n = 2; await W.getByLabel(name); n++) name = `${grund}-${n}`;
@@ -212,7 +242,7 @@ function verbinde() {
       if (fenster === 'leidis') { const art = adresse.get('app'); leitsystem = leidis(p as unknown as LeidisAufbau, frage, (a, t, x) => void oeffneLeidis(a, t, x), art ? { art, e: adresse.get('e') ?? '' } : undefined); document.title = `LeiDis – ${p.name}`; app.append(leitsystem.feld); zeigen.push(l => leitsystem!.lage(l)); sende('leidis'); return; }
       if (fenster === 'ris') { document.title = `RIS-Eingabe – ${p.name}`; const r = ris(frage, p.name); zeigeRis = r.zeige; zeigen.push(l => r.uhr(l.zeit)); app.append(r.feld); return; }
       if (fenster === 'fahrplan') { app.append(fahrplan(p as unknown as FahrplanPaket, zeigeFahrplan)); return; }
-      if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), ereignisleiste(sende, zeigen));
+      if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), ereignisleiste(sende, zeigen)); if (fenster === 'gesamt') void merkeFenster(p.name);
       if (profil.id === 'l90' && fenster !== 'kommunikation' && fenster !== 'funk' && fenster !== 'messung') {
         document.body.classList.add('l90'); const lupen = p.ansichten.lupen ?? [p.ansichten.lupe as Lupenbild], alle = [...lupen, p.ansichten.bereichsuebersicht as Lupenbild], letztes = alle.length - 1;
         let akt = fenster === 'bereichsuebersicht' ? letztes : Math.min(Number(adresse.get('bild')) || 0, letztes - 1), vorher = Math.min(akt, letztes - 1);
