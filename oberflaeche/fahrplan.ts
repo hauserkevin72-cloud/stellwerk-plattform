@@ -21,7 +21,7 @@ export function fahrplan(p: FahrplanPaket, zeigen: ((l: FahrplanLage) => void)[]
   for (const x of p.fahrplan) {
     const w = west(x), h = halte(x), ganzVon = !!strecke(x.von), ganzNach = !!strecke(x.nach), ein = ganzVon ? uhr(x.startzeit ?? x.einbruch) : '', aus = ganzNach && x.zielzeit !== undefined ? uhr(x.zielzeit) : '';
     const zelle = (ort: string) => { const q = h.find(y => y.ort === ort); if (!q) return el('td'); const ab = x.wird && q === h.at(-1) ? '' : uhr(q.ab); return el('td', { className: q.durch ? 'durch' : '', title: q.durch ? 'Durchfahrt, Zeit geschätzt' : '' }, q.durch ? `(${ab})` : [q.an === undefined ? '' : uhr(q.an), ab].filter(Boolean).join(' – '), ...(q.gleis ? [el('small', { textContent: `Gl. ${q.gleis}` })] : [])); };
-    const z = el('tr', {}, el('td', { className: 'nr', textContent: x.nr }), el('td', { textContent: x.linie ?? x.gattung }), el('td', { className: 'weg', textContent: `${x.start ?? strecke(x.von)?.nachbar ?? ''} → ${x.ziel ?? strecke(x.nach)?.nachbar ?? ''}` }),
+    const z = el('tr', {}, el('td', { className: 'nr', textContent: x.nr }), el('td', { textContent: x.linie ?? x.gattung }), el('td', { className: 'weg', textContent: `${x.herkunft?.ort ?? x.start ?? strecke(x.von)?.nachbar ?? ''} → ${x.endziel?.ort ?? x.ziel ?? strecke(x.nach)?.nachbar ?? ''}`, title: [x.herkunft && `${x.herkunft.ort} ab ${uhr(x.herkunft.zeit)}`, x.endziel && `${x.endziel.ort} an ${uhr(x.endziel.zeit)}`].filter(Boolean).join(', ') }),
       el('td', { textContent: w ? ein : aus }), ...orte.map(zelle), el('td', { textContent: w ? aus : ein }), el('td', { className: 'folge', textContent: x.wird ? `wird ${x.wird}` : '' }), el('td', { className: 'lage' }));
     zeilen.set(x.nr, z); koerper.append(z);
   }

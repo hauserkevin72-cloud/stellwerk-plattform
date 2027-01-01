@@ -163,7 +163,7 @@ export function risBild(k: Kern): RisBild {
     // Eine offene Störung begründet jede Verspätung, für die es keinen eigenen Grund gibt.
     for (const z of zeilen) { if (z.fest) { const i = zeilen.indexOf(z), g = zeilen.slice(0, i).findLast(x => x.nr >= 0)?.grund; if (g) z.grund = g; } if (!z.grund && allgemein && !z.vorbei && (z.ausfall || z.spaetAn > 0 || z.spaetAb > 0)) z.grund = allgemein; }
     const grund = (zeilen.find(z => !z.vorbei && z.grund) ?? zeilen.findLast(z => z.grund))?.grund, stand = ohne || (l?.fertig && (!sz || ende.istAn !== undefined)) || (aus && p.einbruch + 3600 < jetzt) ? 'x' : ist.length ? 'f' : '';
-    const e = { ende: schluss, bild: { nr: p.nr, linie: p.linie ?? p.gattung, start: p.start ?? sa?.nachbar ?? ort(k, p.von), ziel: p.ziel ?? sz?.nachbar ?? ort(k, p.nach), stand, ausfall: aus, spaet, ...(grund ? { grund } : {}), qualitaet: f.qualitaet ?? [], halte: zeilen, ist: ist.map(({ sek, ...x }) => ({ ...x, zeit: Math.floor(x.zeit), spaet: minuten(sek) })).reverse(),
+    const e = { ende: schluss, bild: { nr: p.nr, linie: p.linie ?? p.gattung, start: p.herkunft?.ort ?? p.start ?? sa?.nachbar ?? ort(k, p.von), ziel: p.endziel?.ort ?? p.ziel ?? sz?.nachbar ?? ort(k, p.nach), stand, ausfall: aus, spaet, ...(grund ? { grund } : {}), qualitaet: f.qualitaet ?? [], halte: zeilen, ist: ist.map(({ sek, ...x }) => ({ ...x, zeit: Math.floor(x.zeit), spaet: minuten(sek) })).reverse(),
       meldungen: (r?.protokoll ?? []).filter(m => m.zug === p.nr).reverse(), nachrichten: (r?.nachrichten ?? []).filter(m => m.zug === p.nr).reverse() } satisfies RisFahrtbild };
     fertig.set(p.nr, e); return e;
   };

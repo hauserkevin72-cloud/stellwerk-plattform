@@ -29,6 +29,11 @@ test('Echtzeit: deutsche Uhrzeit, Betriebstag und Feiertage', () => {
   assert.ok(nr('2027-01-14').includes('3853') && !nr('2027-01-14').includes('32549')); // Donnerstag
   assert.ok(nr('2027-01-01').includes('32549') && nr('2027-01-01').includes('3865') && !nr('2027-01-01').includes('3853')); // Neujahr
   assert.ok(nr('2027-01-15').includes('32592') && !nr('2027-01-15').includes('32590')); // Nacht auf Samstag
+  const zug = (tag: string, n: string) => tagesplan(p, tag).find(x => x.nr === n)!, uhr = (h: number, m: number) => (h * 60 + m) * 60;
+  assert.deepEqual([zug('2027-01-29', '3853').startzeit, zug('2027-02-01', '3853').startzeit], [uhr(6, 50), uhr(6, 52)]); // Zeitenwechsel Ende Januar
+  assert.deepEqual(zug('2027-01-15', '3859').herkunft, { ort: 'Stuttgart Hbf', zeit: uhr(12, 7) }); assert.equal(zug('2027-01-14', '3859').herkunft, undefined); // nur freitags ab Stuttgart
+  assert.equal(zug('2027-01-14', '3861').herkunft?.ort, 'Stuttgart Hbf'); assert.deepEqual(zug('2027-01-14', '3852').endziel, { ort: 'Stuttgart Hbf', zeit: uhr(7, 53) });
+  assert.equal(zug('2027-01-14', '32515').endziel?.ort, 'Pforzheim Hbf'); assert.equal(zug('2027-01-16', '32515').endziel, undefined);
   assert.deepEqual(nr('2028-01-13'), nr('2027-12-09')); // nach Ende des Fahrplanjahrs gilt derselbe Wochentag
 });
 

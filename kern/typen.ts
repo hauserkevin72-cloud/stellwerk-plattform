@@ -23,12 +23,13 @@ export interface BahnuebergangDaten { id: string; name: string; abschnitt: strin
 /**
  * `von` und `nach` nennen eine Strecke oder, wenn der Zug im Stellbereich beginnt oder endet, ein Gleis.
  * Ein endender Zug fährt als Zug `wird` zurück. Bei einem Haltepunkt ist `gleis` der Streckenabschnitt und `halt` sein Name.
- * `start`, `ziel`, `startzeit` und `zielzeit` gelten für den ganzen Zuglauf auf der Linie, alle Zeiten in Sekunden ab Mitternacht.
+ * `start`, `ziel`, `startzeit` und `zielzeit` gelten für den Lauf bis zum Nachbarbahnhof, alle Zeiten in Sekunden ab Mitternacht.
+ * `herkunft` und `endziel` stehen nur bei Zügen, die weiter entfernt beginnen oder enden.
  */
 export interface FahrplanEintrag {
   nr: string; gattung: string; von: string; nach: string; gleis: string; einbruch: number; abfahrt: number; laenge: number; achsen: number; vmax: number;
   halte?: { gleis: string; abfahrt: number; ankunft?: number; halt?: string }[]; durchfahrten?: { gleis: string; zeit: number }[];
-  linie?: string; start?: string; ziel?: string; startzeit?: number; zielzeit?: number; wird?: string;
+  linie?: string; start?: string; ziel?: string; startzeit?: number; zielzeit?: number; wird?: string; herkunft?: { ort: string; zeit: number }; endziel?: { ort: string; zeit: number };
 }
 /**
  * Betriebsstelle für LeiDis. `bahnhof` nennt den Bahnhof, `halt` den Haltepunkt, `strecke` das Streckenkennzeichen zum Nachbarn, an dem der Stellbereich endet.
