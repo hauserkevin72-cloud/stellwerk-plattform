@@ -22,10 +22,12 @@ export interface Gehoert { text: string; worte: string[]; zahlen: string[]; glei
 /** Zerlegt Gesprochenes oder Getipptes. Einzeln gesprochene Ziffern werden zu einer Zahl verbunden. */
 export function hoere(roh: string): Gehoert {
   const worte: string[] = [];
-  const teile = roh.toLowerCase().replaceAll('ß', 'ss').replace(/gleis(?=[a-zäöü0-9]{2,})(?!e\b|es\b|en\b|wechsel|änderung)/g, 'gleis ').replace(/([a-zäöü])(?=\d)/g, '$1 ').replace(/[^a-zäöü0-9]+/g, ' ').trim().split(' ');
+  const teile = roh.toLowerCase().replaceAll('ß', 'ss').replace(/gleis(?=[a-zäöü0-9]{2,})(?!e\b|es\b|en\b|wechsel|änderung)/g, 'gleis ').replace(/([a-zäöü])(?=\d)/g, '$1 ').replace(/(\d{3,})(?=[a-zäöü]{2,})/g, '$1 ').replace(/[^a-zäöü0-9]+/g, ' ').trim()
+    // Kurze Wörter hält die Erkennung gern für Englisch.
+    .replace(/\b(yeah|yes|yep)\b/g, 'ja').replace(/(\d{3,}) ?a$/, '$1 ja').replace(/(\d) zoja$/, '$1 zu ja').replace(/^(and( uh| a|e)?|ender)$/, 'ende').split(' ');
   for (const [i, w0] of teile.entries()) {
     // „Zug zu 358“ war „Zug zwo drei fünf acht“.
-    if (/^(zu|zwoh|zo|zow)$/.test(w0) && (worte.at(-1) === 'zug' || /^\d+$/.test(worte.at(-1) ?? '')) && zahlwort2(teile[i + 1])) { worte.push('2'); continue; }
+    if (/^(zu|zwoh|zo|zow)$/.test(w0) && (worte.at(-1) === 'zug' || /^\d+$/.test(worte.at(-1) ?? '')) && (zahlwort2(teile[i + 1]) || (worte.at(-1) !== 'zug' && /^jah?r?$/.test(teile[i + 1] ?? '')))) { worte.push('2'); continue; }
     const vor = worte.at(-1), nachGleis = vor === 'gleis', n = w0 === 'ein' && !nachGleis ? null : zahlwort(w0);
     if (w0) worte.push(nachGleis && w0 in ROEMISCH ? ROEMISCH[w0]! : nachGleis && ZWO.has(w0) ? '2' : nachGleis && w0 === 'ins' ? '1' : n === null ? w0 : String(n));
   }
