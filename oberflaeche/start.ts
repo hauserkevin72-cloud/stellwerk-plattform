@@ -3,6 +3,7 @@ import { GleisbildL90 } from './gleisbild-l90.ts';
 import { ereignisleiste, ereignisschalter } from './ereignisse.ts';
 import { messung } from './messung.ts';
 import { dialog, hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.ts';
+import { ENTWURF } from './creator.ts';
 import type { Stand } from '../server/quelle.ts';
 import { tonKnopf, tonLage, tonStart, type TonAufbau } from './ton.ts';
 import { befehlsfenster } from './befehl.ts';
@@ -35,12 +36,16 @@ function menue(t: Treffer, x: number, y: number, profil: Bauartprofil, p: Paket)
       ort = gruppen.get(gruppe) ?? el('div', { className: 'unter' });
       if (!gruppen.has(gruppe)) { gruppen.set(gruppe, ort); const g = el('button', { className: 'gruppe', textContent: gruppe }), h = el('div', { className: 'gruppenfeld' }, g, ort); g.onclick = () => { const auf = h.classList.contains('auf'); m.querySelectorAll('.auf').forEach(x => x.classList.remove('auf')); h.classList.toggle('auf', !auf); }; m.append(h); }
     }
-    ort.append(el('button', { textContent: text, onclick: () => { sende('eingabe', befehl); m.remove(); } }));
+    ort.append(el('button', { textContent: text, onclick: () => { sende('eingabe', befehl); m.remove(); if (befehl.startsWith('ERS,')) document.querySelector<HTMLInputElement>('.z4 input, .eingabe')?.focus(); } }));
   };
   // Bei gewählter Fahrstraße bietet das Ziel die Sperrumgehung an.
   const zeile = lage?.platz.eingabe ?? ''; if (p.fahrstrassen?.some(f => f.id === zeile && zeile.endsWith(t.id))) eintrag('S,  Sperrumgehung', 'S,' + zeile);
-  const passt = (e: string, k: string) => e === t.art || (t.art === 'ziel' && ((e === 'strecke' && p.strecken.some(s => s.id === t.id)) || k === 'FA')) || (t.art === 'signal' && e === 'ziel') || (t.art === 'bahnhof' && e === 'lk') || (t.art === 'weiche' && e === 'abschnitt');
+  const passt = (e: string, k: string) => e === t.art || (t.art === 'erlaubnis' && e === 'strecke') || (t.art === 'ziel' && k === 'FA') || (t.art === 'signal' && e === 'ziel') || (t.art === 'bahnhof' && e === 'lk') || (t.art === 'weiche' && e === 'abschnitt');
   const reihe = ['', 'SB', 'Stellen', 'Merker', 'Andere'], liste = Object.entries(profil.befehle).filter(([k, b]) => passt(b.element, k)).sort((x, y) => reihe.indexOf(x[1].gruppe ?? '') - reihe.indexOf(y[1].gruppe ?? ''));
+  // Anbietefeld: Siemens hat kein eigenes, dort gilt das Ziel zur Strecke.
+  const zug = t.art === 'abschnitt' ? lage?.zuege.find(z => z.ort === t.id && !z.angeboten) : undefined, text = (k: string) => `${k}  ${profil.befehle[k]!.text}`;
+  if (t.art === 'anbieten' || (t.art === 'ziel' && profil.id !== 'l90' && p.strecken.some(s => s.id === t.id && !s.gegen))) for (const k of ['ANN', 'LOE']) eintrag(text(k), `${k},${id}`);
+  if (zug) { eintrag(text('ERS'), `ERS,${id},`); if (zug.zn !== '') { eintrag(text('ANB'), `ANB,${id},`); eintrag(text('LOE'), `LOE,${id}`); } }
   const eigen = p.strecken.some(s => s.id === t.id && s.gegen); // Zwischen eigenen Bahnhöfen wechselt die Erlaubnis selbsttätig.
   for (const [k, b] of liste) if (!(k === 'EA' && eigen) && (b.gruppe !== 'SB' || p.signale.find(s => s.id === t.id)?.sb)) eintrag(`${k}  ${b.text}`, `${k},${id}`, b.gruppe);
   if (t.art === 'weiche' || t.art === 'abschnitt') for (const [c, text] of Object.entries(profil.merkhinweise)) { const da = lage?.abschnitte[t.id]?.merk.includes(c); eintrag(`${da ? 'ML' : 'ME'},${c}  ${text}`, `${da ? 'ML' : 'ME'},${c},${id}`, 'Merker'); }
@@ -53,7 +58,11 @@ function bild(a: Ansicht | Lupenbild, p: Paket, profil: Bauartprofil, lupe: bool
   const g = 'zeichen' in a ? new GleisbildL90(a, p, profil, lupe) : new Gleisbild(a, p, profil.farben, lupe), d = el('div', { className: 'bild' }, g.canvas);
   const t = (e: MouseEvent) => { const r = g.canvas.getBoundingClientRect(); return g.treffer(e.clientX - r.left, e.clientY - r.top); };
   g.canvas.onclick = e => {
-    const x = t(e); if (x?.art === 'bahnhof') { beiBahnhof?.(x.id); return; } if (!x || (x.art !== 'signal' && x.art !== 'ziel')) return;
+    const x = t(e); if (x?.art === 'bahnhof') { beiBahnhof?.(x.id); return; }
+    // ANB wartet auf das Anbietefeld. Ein Klick auf den Erlaubnispfeil bereitet die Abgabe vor.
+    const offenAnb = /^ANB,[^,]+,/.exec(lage?.platz.eingabe ?? ''); if (x && offenAnb && ['anbieten', 'ziel', 'erlaubnis'].includes(x.art)) { sende('eingabe', offenAnb[0] + p.bezirk + x.id); return; }
+    if (x?.art === 'erlaubnis') { if (!p.strecken.some(s => s.id === x.id && s.gegen)) sende('eingabe', `EA,${p.bezirk}${x.id}`); return; }
+    if (!x || (x.art !== 'signal' && x.art !== 'ziel')) return;
     // Der Startpunkt gilt nur, solange er noch in der Eingabezeile steht, auch wenn ein anderes Fenster ihn gesetzt hat.
     const zeile = lage?.platz.eingabe ?? '', offen = p.signale.some(s => zeile === p.bezirk + s.id || zeile === p.bezirk + s.id + profil.trennerRangier);
     if (offen) { const rangier = zeile.endsWith(profil.trennerRangier); sende('eingabe', (rangier ? zeile : zeile + profil.trennerZug) + p.bezirk + x.id); }
@@ -211,7 +220,7 @@ const frage: Frage = (typ, wert = {}) => new Promise(gut => {
 });
 const neuLaden = () => { ws.onclose = ws.onmessage = null; ws.close(); location.reload(); };
 const hinweis = () => { const h = sessionStorage.getItem('hinweis') ?? ''; sessionStorage.removeItem('hinweis'); return h; };
-function starteSpiel(id?: string) { sessionStorage.setItem('imSpiel', '1'); app.replaceChildren(); sende('spiel', id); }
+function starteSpiel(id?: string) { sessionStorage.setItem('imSpiel', id ?? '1'); app.replaceChildren(); sende('spiel', id); }
 /** Nach jedem Verbindungsaufbau: gemerkte Sitzung vorlegen, sonst Anmeldung zeigen. */
 let stand: Stand = { art: 'test', anbieter: [] }, vomAnbieter: ((r: Antwort) => void) | null = null;
 async function begruesse() {
@@ -225,7 +234,7 @@ async function begruesse() {
   sessionStorage.removeItem('imSpiel'); if (!app.querySelector('.zugang')) vomAnbieter = zugang(app, frage, stand, hinweis() || r?.text || '', a => { localStorage.setItem('sitzung', a.sitzung!); angemeldet(a); });
 }
 function angemeldet(r: Antwort) {
-  if (gebaut || fenster !== 'gesamt' || sessionStorage.getItem('imSpiel')) sende('spiel');
+  if (gebaut || fenster !== 'gesamt' || sessionStorage.getItem('imSpiel')) { const s = sessionStorage.getItem('imSpiel'); sende('spiel', s?.startsWith(ENTWURF) && fenster === 'gesamt' ? s : undefined); }
   else if (!app.querySelector('.menueseite')) vomAnbieter = hauptmenue(app, frage, stand, r as unknown as Ich, starteSpiel, t => sessionStorage.setItem('hinweis', t));
 }
 // Zusatzfenster folgen der Anmeldung im Hauptfenster.

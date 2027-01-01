@@ -17,6 +17,8 @@ export interface FahrstrassenDaten {
   id: string; art: 'zug' | 'rangier'; start: string; ziel: string; vmax: number;
   fahrweg: string[]; durchrutschweg: string[]; lagen: Record<string, Lage>;
   flankenschutz: string[]; zwischensignale: string[]; strecke?: string;
+  /** Weichen neben dem Fahrweg, die abweisend liegen müssen. */
+  schutzweichen?: Record<string, Lage>;
 }
 /** Bahnübergang in Signalabhängigkeit (HP): das deckende Signal kommt erst bei geschlossenem Übergang in Fahrt. */
 export interface BahnuebergangDaten { id: string; name: string; abschnitt: string; schliesszeit: number; oeffnungszeit: number; hoechstzeit: number }
@@ -76,11 +78,15 @@ export interface Stellwerkspaket {
   abschnitte: AbschnittDaten[]; weichen: WeichenDaten[]; signale: SignalDaten[]; halttafeln: HalttafelDaten[];
   strecken: StreckenDaten[]; fahrstrassen: FahrstrassenDaten[]; dwegAufloesezeit: number;
   fahrplan: FahrplanEintrag[]; ansichten: { lupe: Ansicht; bereichsuebersicht: Ansicht } | { lupe: Lupenbild; lupen: Lupenbild[]; bereichsuebersicht: Lupenbild };
+  /** Nummer der Strecke für die Titelzeile der Zeit-Weg-Linien. */
+  streckennummer?: string;
   /** Uhrzeit, Datum und Züge folgen der echten Zeit in Deutschland. `fahrplan` ist dann ein gewöhnlicher Werktag, `fahrplanjahr` nennt die Züge je Datum. */
   echtzeit?: boolean; fahrplanjahr?: { zuege: FahrplanEintrag[]; plaene: number[][]; kalender: Record<string, number> };
   bahnhoefe?: { id: string; name: string }[];
   betriebsstellen?: BetriebsstelleDaten[];
   schluessel?: SchluesselDaten[]; bahnuebergaenge?: BahnuebergangDaten[]; quelle?: string; annahmen?: string[];
+  /** Aus dem Bauplan eines Erstellers errechnet. */
+  werkstatt?: boolean;
 }
 export interface Bauartprofil {
   id: string; name: string; trennerZug: string; trennerRangier: string;
@@ -106,6 +112,8 @@ export interface ZugZustand {
   wartet?: 'nothalt' | 'zustimmung' | 'fertig' | 'befehl';
   /** Kennung des Lokführers. Bleibt beim Wenden gleich, damit auch die Stimme bleibt. */
   tf?: string;
+  /** Angezeigte Zugnummer, wenn sie nicht die richtige ist. Leer heißt gelöscht. */
+  zn?: string;
   /** Halt zeigendes Signal, an dem der Zug auf Befehl vorbeifahren darf. */
   vorbei?: string;
   /** Weitere Signale aus demselben Befehl 1, in der Reihenfolge der Fahrt. */
@@ -130,6 +138,8 @@ export interface Zustand {
   /** Wahre Übergabezeiten an den Grenzen des Stellbereichs. */
   uebergabe?: Record<string, { ein?: number; aus?: number }>;
   schluessel?: Record<string, SchluesselZustand>;
+  /** Zugnummern an den Grenzen: `ein` vom Nachbarn angeboten, `aus` dem Nachbarn angeboten, `fehler` ist die letzte Fehlernummer. */
+  zn?: { ein: Record<string, 'angenommen' | 'geloescht'>; aus: Record<string, { strecke: string; angenommen: boolean; seit: number }>; fehler: number };
   leidis?: LeidisZustand;
   /** Mitgeteilte Gleiswechsel: Zugnummer, Nummer des Halts, neues Gleis. */
   umleitung?: Record<string, Record<number, string>>;

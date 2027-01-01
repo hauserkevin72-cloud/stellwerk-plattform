@@ -164,6 +164,64 @@ Add exactly the four entities below to the app, including every `rls` rule at en
 }
 ```
 
+## Dritter Text: Tabellen für den Stellwerks-Creator
+
+Diesen Text ebenso in den Chat von Base44 kopieren. Der zweite Text muss vorher eingefügt sein.
+
+Add exactly the three entities below to the app, including every `rls` rule at entity level and at field level, without changes. Do not change the existing entities, the User entity, the page or any setting. Do not add sample data, other entities, pages or backend functions.
+
+```json
+{
+  "name": "Einreichung",
+  "type": "object",
+  "properties": {
+    "stellwerk": { "type": "string" },
+    "name": { "type": "string" },
+    "daten": { "type": "string", "description": "Bauplan, gepackt" },
+    "zustand": { "type": "string", "enum": ["veroeffentlicht", "abgelehnt"], "rls": { "write": { "user_condition": { "role": "admin" } } } },
+    "grund": { "type": "string", "rls": { "write": { "user_condition": { "role": "admin" } } } }
+  },
+  "required": ["stellwerk", "name", "daten"],
+  "rls": {
+    "create": true,
+    "read": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }
+  }
+}
+```
+
+```json
+{
+  "name": "Katalog",
+  "type": "object",
+  "properties": {
+    "stellwerk": { "type": "string" },
+    "name": { "type": "string" },
+    "art": { "type": "string" },
+    "text": { "type": "string" },
+    "autor": { "type": "string", "description": "Benutzername des Erstellers" },
+    "autor_id": { "type": "string" },
+    "aktiv": { "type": "boolean", "description": "Im Angebot" }
+  },
+  "required": ["stellwerk", "name", "aktiv"],
+  "rls": { "create": { "user_condition": { "role": "admin" } }, "read": true, "update": { "user_condition": { "role": "admin" } }, "delete": { "user_condition": { "role": "admin" } } }
+}
+```
+
+```json
+{
+  "name": "Freidatei",
+  "type": "object",
+  "properties": {
+    "stellwerk": { "type": "string" },
+    "daten": { "type": "string", "description": "Kostenloses Stellwerk, gepackt" }
+  },
+  "required": ["stellwerk", "daten"],
+  "rls": { "create": { "user_condition": { "role": "admin" } }, "read": true, "update": { "user_condition": { "role": "admin" } }, "delete": { "user_condition": { "role": "admin" } } }
+}
+```
+
 ## Danach
 
 Im Hauptmenü unter „Verwaltung“ mit einem zweiten, normalen Konto „Schutz prüfen“ ausführen. Erst wenn alle Versuche abgewiesen werden, den Verkauf öffnen.

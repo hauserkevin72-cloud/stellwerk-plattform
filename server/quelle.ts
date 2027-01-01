@@ -1,7 +1,7 @@
 // Woher die Konten kommen: aus der Datenbank hier (Testbetrieb und Kontodienst) oder über das Netz vom Kontodienst (`fern.ts`).
 import type { Angebot, Ergebnis, Konten, Konto, KontoId, Mail, Rolle } from './konten.ts';
 import type { Anbieterdienst } from './anbieter.ts';
-import { KATALOG, type Katalogeintrag } from './katalog.ts';
+import { alleStellwerke, type Katalogeintrag } from './katalog.ts';
 
 export type W = Record<string, unknown>;
 export type Antwort = W & { ok: boolean; text: string; sitzung?: string; konto?: Konto; abgemeldet?: boolean; geloescht?: boolean };
@@ -24,11 +24,11 @@ export interface Quelle {
   datei?(sitzung: string, k: Konto, stellwerk: string): Promise<string | null>;
   ende(): Promise<void>;
 }
-export const KONTOFRAGEN = new Set(['registrieren', 'bestaetigen', 'erneut', 'anmelden', 'vergessen', 'neuesPasswort', 'sitzung', 'benutzername', 'anbieterTrennen', 'ich', 'abmelden', 'ueberallAbmelden', 'passwortAendern', 'kontoLoeschen', 'meineDaten', 'nutzer', 'rolle', 'sperren', 'angebot', 'freischalten', 'kaufen', 'einloesen', 'verkauf', 'kasse', 'bestellung', 'schluesselErzeugen', 'schluesselLoeschen', 'hochladen', 'schutz']);
+export const KONTOFRAGEN = new Set(['registrieren', 'bestaetigen', 'erneut', 'anmelden', 'vergessen', 'neuesPasswort', 'sitzung', 'benutzername', 'anbieterTrennen', 'ich', 'abmelden', 'ueberallAbmelden', 'passwortAendern', 'kontoLoeschen', 'meineDaten', 'nutzer', 'rolle', 'sperren', 'angebot', 'freischalten', 'kaufen', 'einloesen', 'verkauf', 'kasse', 'bestellung', 'schluesselErzeugen', 'schluesselLoeschen', 'hochladen', 'schutz', 'einreichen', 'meineEinreichungen', 'einreichungen', 'einreichungPlan', 'veroeffentlichen', 'ablehnen', 'zuruecknehmen']);
 export const txt = (w: W, k: string) => typeof w[k] === 'string' ? (w[k] as string).slice(0, 300) : '';
 export const nein = (text: string, feld?: string) => ({ ok: false, text, ...(feld ? { feld } : {}) });
-export const kennt = (stellwerk: string) => KATALOG.some(s => s.id === stellwerk);
-export const katalog = (rolle: Rolle, angebot: (id: string) => Angebot, besitz: string[]) => KATALOG.map(s => { const { frei, cent } = angebot(s.id); return { ...s, frei, cent, meins: frei || rolle === 'administrator' || besitz.includes(s.id) }; });
+export const kennt = (stellwerk: string) => alleStellwerke().some(s => s.id === stellwerk);
+export const katalog = (rolle: Rolle, angebot: (id: string) => Angebot, besitz: string[]) => alleStellwerke().filter(s => !s.zurueck || rolle === 'administrator' || besitz.includes(s.id)).map(s => { const { frei, cent } = angebot(s.id); return { ...s, frei: frei && !s.zurueck, cent, meins: (frei && !s.zurueck) || rolle === 'administrator' || besitz.includes(s.id) }; });
 export const angabenAus = (w: W) => ({ name: txt(w, 'name'), mail: txt(w, 'mail'), passwort: txt(w, 'passwort'), wiederholung: txt(w, 'wiederholung'), zustimmung: w.zustimmung === true });
 
 /** Konten in der Datenbank auf diesem Rechner. */

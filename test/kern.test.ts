@@ -188,10 +188,12 @@ test('Fahrplanbetrieb: alle Züge fahren nur über Bedienbefehle durch, gespeich
   for (let i = 0; i < 90 * 600 && (k.z.zuege.length || k.z.offen.length); i++) {
     k.takt();
     if (i % 50 === 0) {
+      for (const s of ['AF', 'NH']) if (i % 600 === 0) k.bediene('ANN,' + s);
       const offen = p.fahrplan.find(x => k.z.offen.includes(x.nr));
       if (offen && k.z.strecken[offen.von]!.erlaubnis === 'eigen' && offen.einbruch - k.zeit < 120 && !k.z.zuege.some(z => p.fahrplan.find(q => q.nr === z.plan)!.nach === offen.von)) k.bediene('EA,' + offen.von);
       for (const z of k.z.zuege) { const q = p.fahrplan.find(x => x.nr === z.plan)!, g = q.gleis.slice(1), ost = q.von === 'AF';
         if (z.spur.length === 1 && z.spur[0] === (ost ? 'AF1' : 'NH1') && !k.z.fahrstrassen.length) k.bediene(ost ? `A.N${g}` : `F.P${g}`);
+        if (z.steht && !k.z.zn?.aus[z.nr]) k.bediene(`ANB,${z.spur.at(-1)},${ost ? 'NH' : 'AF'}`);
         if (z.steht && k.zeit >= q.abfahrt - 20 && !k.z.fahrstrassen.some(f => f.id.startsWith(ost ? 'N' : 'P'))) k.bediene(ost ? `N${g}.NH` : `P${g}.AF`); }
       if (!geladen && k.z.zuege[0]?.spur.includes('W1')) { k = new Kern(paket(false), profil, JSON.parse(JSON.stringify(k.z))); geladen = true; }
     }

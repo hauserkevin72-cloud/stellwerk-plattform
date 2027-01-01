@@ -1,5 +1,6 @@
 // Zuglaufdaten für LeiDis, das Leitsystem zur Netzdisposition: Soll, Ist und Prognose je Betriebsstelle, Verspätungsursachen, Störfälle.
 // Aufbau nach dem Bedienerhandbuch LeiDis-NK Basisversion (DB Netz, 20.11.2023) und der Produktbeschreibung der Premiumversion (DB InfraGO, 01.01.2026).
+import { gleisnummer } from './gleisnummer.ts';
 import { zeigeEreignisse } from './ereignisse.ts';
 import type { Kern } from './kern.ts';
 import type { Antwort, BetriebsstelleDaten, FahrplanEintrag, Stellwerkspaket } from './typen.ts';
@@ -41,7 +42,7 @@ export interface LeidisZug {
   stand: '' | 'f' | 'x' | 'a'; delta?: number; meldungen: LeidisMeldung[]; verspaetungen: LeidisVerspaetung[]; bemerkungen: { zeit: number; text: string }[];
 }
 export interface LeidisSperre { art: 'strecke' | 'gleis' | 'weiche' | 'signal'; element: string; von: string; bis: string; gleis?: string }
-export interface LeidisBild { tag: string; stellen: (BetriebsstelleDaten & { gleise: string[] })[]; zuege: LeidisZug[]; stoerfaelle: { nr: number; stoerung: boolean; titel: string; text: string }[]; sperren: LeidisSperre[] }
+export interface LeidisBild { tag: string; nummer: string; stellen: (BetriebsstelleDaten & { gleise: string[] })[]; zuege: LeidisZug[]; stoerfaelle: { nr: number; stoerung: boolean; titel: string; text: string }[]; sperren: LeidisSperre[] }
 
 /** Betriebsstellen des Pakets. Ohne Angabe entstehen sie aus den Strecken und der Gleislänge. */
 export function betriebsstellen(p: Stellwerkspaket): BetriebsstelleDaten[] {
@@ -56,7 +57,7 @@ export const deltaMin = (sek: number) => Math.round(sek / 60) || 0;
 export function leidisBild(k: Kern): LeidisBild {
   const p = k.paket, stellen = betriebsstellen(p), jetzt = k.zeit, fertig = new Map<string, LeidisZug>(), vorgaenger = new Map(p.fahrplan.filter(x => x.wird).map(x => [x.wird!, x.nr]));
   const bahnhof = (g: string) => p.abschnitte.find(a => a.id === g)?.bahnhof ?? p.weichen.find(a => a.id === g)?.bahnhof ?? '', grenze = (id: string) => stellen.find(s => s.strecke === id), stelle = (g: string, halt?: string) => (halt ? stellen.find(s => s.halt === halt) : stellen.find(s => s.bahnhof === bahnhof(g)))!.id;
-  const nummer = (g: string) => g.slice(-1), platz = (id: string) => stellen.findIndex(s => s.id === id);
+  const nummer = gleisnummer, platz = (id: string) => stellen.findIndex(s => s.id === id);
   /** Sekunden zwischen Nachbarbahnhof und Grenze des Stellbereichs. */
   const zulauf = (strecke: string) => { const x = p.fahrplan.find(q => q.von === strecke && q.startzeit !== undefined); return x ? x.einbruch - x.startzeit! : 0; };
 
@@ -74,7 +75,7 @@ export function leidisBild(k: Kern): LeidisBild {
       if (n < halte.length - 1 || nach) melde(bst, 4, h.abfahrt, i?.ab, g, ig);
     });
     for (const d of x.durchfahrten ?? []) { const i = l?.durch?.find(q => bahnhof(q.gleis) === bahnhof(d.gleis)); melde(stelle(d.gleis), 5, d.zeit, i?.zeit, nummer(d.gleis), i && nummer(i.gleis)); }
-    if (nach) { const aus = u?.aus === undefined ? undefined : u.aus + zulauf(x.nach), letzte = halte.at(-1)!.abfahrt, s = p.strecken.find(q => q.id === x.nach)!; melde(nach.id, 3, x.zielzeit ?? Math.round(letzte + p.abschnitte.find(a => a.id === s.abschnitt)!.laenge / (Math.min(x.vmax, s.vmax) / 3.6) + 60), aus !== undefined && aus <= jetzt ? aus : undefined); }
+    if (nach) { const aus = u?.aus === undefined ? undefined : u.aus + zulauf(x.nach), letzte = halte.at(-1)?.abfahrt ?? x.abfahrt, s = p.strecken.find(q => q.id === x.nach)!; melde(nach.id, 3, x.zielzeit ?? Math.round(letzte + p.abschnitte.find(a => a.id === s.abschnitt)!.laenge / (Math.min(x.vmax, s.vmax) / 3.6) + 60), aus !== undefined && aus <= jetzt ? aus : undefined); }
     const rechts = platz(m.at(-1)!.bst) > platz(m[0]!.bst); m.sort((a, b) => a.soll - b.soll || (platz(a.bst) - platz(b.bst)) * (rechts ? 1 : -1) || a.fs - b.fs);
 
     const letzte = m.findLastIndex(q => q.ist !== undefined), vor = vorgaenger.get(x.nr);
@@ -96,7 +97,7 @@ export function leidisBild(k: Kern): LeidisBild {
   for (const w of p.weichen) if (k.befahrGesperrt(w.id)) da('weiche', w.id, stelle(w.id));
   for (const s of p.signale) if (k.z.signale[s.id]!.gesperrt) { const a = p.abschnitte.find(q => q.id === s.abschnitt)!, b = a.art === 'gleis' ? a.id : a[s.richtung]; if (b) da('signal', s.id, stelle(b)); }
   const gleise = (b?: string) => b === undefined ? [] : p.abschnitte.filter(a => (a.bahnhof ?? '') === b && a.art === 'gleis' && p.signale.some(s => s.art === 'ausfahr' && s.abschnitt === a.id)).map(a => nummer(a.id)).sort();
-  return { tag: k.z.tag ?? '', stellen: stellen.map(s => ({ ...s, gleise: gleise(s.bahnhof) })), zuege: p.fahrplan.map(x => fertig.get(x.nr)!), stoerfaelle: zeigeEreignisse(k).liste.map(({ nr, stoerung, titel, text }) => ({ nr, stoerung, titel, text })), sperren };
+  return { tag: k.z.tag ?? '', nummer: p.streckennummer ?? '', stellen: stellen.map(s => ({ ...s, gleise: gleise(s.bahnhof) })), zuege: p.fahrplan.map(x => fertig.get(x.nr)!), stoerfaelle: zeigeEreignisse(k).liste.map(({ nr, stoerung, titel, text }) => ({ nr, stoerung, titel, text })), sperren };
 }
 
 /** Schreibt die letzte Meldung jedes Zuges bis zum Ziel fort: planmäßige Fahrzeiten, kürzester Aufenthalt, kürzeste Wende.

@@ -4,6 +4,8 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { mailForm, pruefeAngaben, pruefeName, pruefePasswort, pruefePreis, streu, type Konto, type Rolle } from './konten.ts';
+import { Veroeffentlichung } from './base44-werkstatt.ts';
+import { ZUSATZ_ID } from './katalog.ts';
 import { Verkauf, type Satz } from './base44-verkauf.ts';
 import { schutz } from './base44-schutz.ts';
 import { angabenAus, katalog, kennt, nein, txt, type Antwort, type Ich, type Nutzung, type Quelle, type Stand, type W } from './quelle.ts';
@@ -25,13 +27,13 @@ const zeit = (s: string | undefined) => Date.parse(s && !/(Z|[+-]\d\d:?\d\d)$/.t
 const sicher = (u: string) => { const x = new URL(u); if (x.protocol !== 'https:' && x.hostname !== '127.0.0.1') throw new Error('Der Anmeldeserver braucht https'); return u.replace(/\/$/, ''); };
 
 export class Base44 implements Quelle {
-  /** Wartezeit vor der zweiten Nachfrage. */ pause = 1500; stand: Stand; private verkauf: Verkauf; private z: Base44Zugang; private api: string; private merkDatei: string; private offenDatei: string; private jetzt: () => number;
+  /** Wartezeit vor der zweiten Nachfrage. */ pause = 1500; stand: Stand; private verkauf: Verkauf; private werke: Veroeffentlichung; private z: Base44Zugang; private api: string; private merkDatei: string; private offenDatei: string; private jetzt: () => number;
   private vorgaenge = new Map<string, { mail: string; name: string; token?: string; bis: number }>(); private geprueft = new Map<string, number>(); private token = new Map<string, string>();
   private merk: Record<string, { ich: Ich; bis: number; bleiben: boolean }>; private offen: Record<string, Record<string, { sekunden: number; zuege: number }>>; private gebucht = 0; private laeuft: Promise<void> | null = null;
   constructor(z: Base44Zugang, ordner: string, jetzt = Date.now) {
     if (!/^[\w-]+$/.test(z.app)) throw new Error('Kennung der Base44-App fehlt'); this.z = { ...z, adresse: sicher(z.adresse) }; this.api = sicher(z.schnittstelle ?? 'https://base44.app'); this.jetzt = jetzt;
     this.stand = { art: 'base44', anbieter: z.anbieter.filter(a => WEGE[a]) }; this.merkDatei = resolve(ordner, 'anmeldung.json'); this.offenDatei = resolve(ordner, 'nutzung-offen.json');
-    this.verkauf = new Verkauf(this, ordner); const lies = (f: string) => { try { return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}; } catch { return {}; } }; this.merk = Object.fromEntries(Object.entries(lies(this.merkDatei) as Base44['merk']).filter(([, m]) => m.bleiben)); this.offen = lies(this.offenDatei);
+    this.verkauf = new Verkauf(this, ordner); this.werke = new Veroeffentlichung(this, this.verkauf); const lies = (f: string) => { try { return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}; } catch { return {}; } }; this.merk = Object.fromEntries(Object.entries(lies(this.merkDatei) as Base44['merk']).filter(([, m]) => m.bleiben)); this.offen = lies(this.offenDatei);
   }
 
   private async ruf<T>(art: string, pfad: string, token = '', inhalt?: object): Promise<T> {
@@ -51,7 +53,7 @@ export class Base44 implements Quelle {
 
   private async hole(token: string, bleiben?: boolean): Promise<Ich | 'neu' | 'gesperrt'> {
     const u = await this.ruf<Nutzer>('GET', `/apps/${this.z.app}/entities/User/me`, token);
-    const [spieler, angebote, besitz, genutzt, verkauf] = await Promise.all([this.liste<Spieler>('Spieler', token, { created_by_id: u.id }, 'created_date', 1), this.liste<Angebotssatz>('Angebot', token), this.liste<Besitz>('Besitz', token, { nutzer_id: u.id }), this.liste<Nutzungssatz>('Nutzung', token, { created_by_id: u.id }), this.verkauf.stand(token, u.id)]);
+    const [spieler, angebote, besitz, genutzt, verkauf] = await Promise.all([this.liste<Spieler>('Spieler', token, { created_by_id: u.id }, 'created_date', 1), this.liste<Angebotssatz>('Angebot', token), this.liste<Besitz>('Besitz', token, { nutzer_id: u.id }), this.liste<Nutzungssatz>('Nutzung', token, { created_by_id: u.id }), this.verkauf.stand(token, u.id), this.werke.katalog(token)]);
     const k = this.konto(u, spieler[0]); if (k.gesperrt) return 'gesperrt'; if (!spieler[0]) return 'neu';
     const nutzung = new Map<string, Nutzung>(); for (const n of genutzt) { const d = nutzung.get(n.stellwerk); nutzung.set(n.stellwerk, { stellwerk: n.stellwerk, sekunden: n.sekunden + (d?.sekunden ?? 0), zuege: n.zuege + (d?.zuege ?? 0), zuletzt: Math.max(zeit(n.updated_date), d?.zuletzt ?? 0) }); }
     const ich: Ich = { konto: k, nutzung: [...nutzung.values()].sort((a, b) => b.zuletzt - a.zuletzt), stellwerke: katalog(k.rolle, id => { const a = angebote.find(x => x.stellwerk === id); return { stellwerk: id, frei: a?.frei ?? true, cent: a?.cent ?? 0 }; }, besitz.map(b => b.stellwerk)), ...(verkauf ? { verkauf } : {}) };
@@ -130,10 +132,11 @@ export class Base44 implements Quelle {
   private async eigene(typ: string, w: W, t: string): Promise<Antwort> {
     const u = typ === 'abmelden' ? null : await this.ruf<Nutzer>('GET', `/apps/${this.z.app}/entities/User/me`, t), stellwerk = txt(w, 'stellwerk'), id = txt(w, 'id');
     // Base44 weist Unberechtigte selbst ab. Diese Prüfung sorgt nur für eine verständliche Antwort.
-    if (['nutzer', 'rolle', 'sperren', 'angebot', 'freischalten', 'verkauf', 'kasse', 'bestellung', 'schluesselErzeugen', 'schluesselLoeschen', 'hochladen', 'schutz'].includes(typ) && u!.role !== 'admin') return nein('Dafür fehlt dir die Berechtigung.');
+    if (['nutzer', 'rolle', 'sperren', 'angebot', 'freischalten', 'verkauf', 'kasse', 'bestellung', 'schluesselErzeugen', 'schluesselLoeschen', 'hochladen', 'schutz', 'einreichungen', 'einreichungPlan', 'veroeffentlichen', 'ablehnen', 'zuruecknehmen'].includes(typ) && u!.role !== 'admin') return nein('Dafür fehlt dir die Berechtigung.');
     if (['angebot', 'freischalten', 'schluesselErzeugen', 'hochladen'].includes(typ) && !kennt(stellwerk)) return nein('Dieses Stellwerk gibt es nicht.');
     const spielerVon = async (x: string) => (await this.liste<Spieler>('Spieler', t, { created_by_id: x }, 'created_date', 1))[0];
     const aendere = async (was: object, text: (n: string) => string) => { const s = await spielerVon(id); if (!s) return nein('Diese Person hat noch keinen Benutzernamen gewählt.'); await this.satz('PUT', 'Spieler', t, s.id, was); return { ok: true, text: text(s.name) }; };
+    const setzePreis = async (stellwerk: string, frei: boolean, cent: number) => { const da = (await this.liste<Angebotssatz>('Angebot', t, { stellwerk }))[0]; return this.satz(da ? 'PUT' : 'POST', 'Angebot', t, da?.id ?? '', { stellwerk, frei, cent }); };
     switch (typ) {
       case 'ich': { const i = await this.hole(t); return typeof i === 'object' ? { ok: true, text: '', ...i } : { ...nein('Bitte melde dich neu an.'), abgemeldet: true }; }
       case 'abmelden': this.vergiss(t); return { ok: true, text: '', abgemeldet: true };
@@ -155,7 +158,14 @@ export class Base44 implements Quelle {
       }
       case 'rolle': { const rolle = txt(w, 'rolle'); if (rolle === 'administrator') return nein('Weitere Administratoren ernennst du in Base44 unter „Users“.'); return ['benutzer', 'moderator', 'entwickler'].includes(rolle) ? aendere({ rolle }, n => `Rolle von ${n} geändert.`) : nein('Diese Rolle gibt es nicht.'); }
       case 'sperren': return id === u!.id ? nein('Das eigene Konto lässt sich hier nicht ändern.') : aendere({ gesperrt: w.zu === true }, n => `${n} wurde ${w.zu === true ? 'gesperrt' : 'entsperrt'}.`);
-      case 'angebot': { const cent = Number(w.cent), n = pruefePreis(cent); if (n) return { ...n }; const da = (await this.liste<Angebotssatz>('Angebot', t, { stellwerk }))[0], x = { stellwerk, frei: w.frei === true, cent }; await this.satz(da ? 'PUT' : 'POST', 'Angebot', t, da?.id ?? '', x); return { ok: true, text: 'Gespeichert.' }; }
+      case 'angebot': { const cent = Number(w.cent), n = pruefePreis(cent); if (n) return { ...n }; await setzePreis(stellwerk, w.frei === true, cent); if (ZUSATZ_ID.test(stellwerk)) await this.werke.passeAn(t, stellwerk, w.frei === true); return { ok: true, text: 'Gespeichert.' }; }
+      case 'einreichen': { const s = await spielerVon(u!.id); return u!.role === 'admin' || s?.rolle === 'entwickler' ? this.werke.reicheEin(t, u!.id, w.plan) : nein('Einreichen können nur Ersteller.'); }
+      case 'meineEinreichungen': { const l = await this.werke.meine(t, u!.id); return l ? { ok: true, text: '', meine: l } : nein('In Base44 fehlen noch die Tabellen für den Creator.'); }
+      case 'einreichungen': return this.werke.uebersicht(t, u!.id);
+      case 'einreichungPlan': return this.werke.plan(t, id);
+      case 'veroeffentlichen': { const frei = w.frei === true, cent = frei ? 0 : Number(w.cent), n = pruefePreis(cent); return n ? { ...n } : this.werke.veroeffentliche(t, u!.id, id, w.plan, frei, cent, x => setzePreis(x, frei, cent)); }
+      case 'ablehnen': return this.werke.lehneAb(t, id, txt(w, 'grund').trim());
+      case 'zuruecknehmen': return this.werke.nimmZurueck(t, stellwerk, w.aktiv === true);
       case 'freischalten': {
         if (w.an === true) await this.verkauf.gib(t, id, stellwerk, 'freigeschaltet'); else await this.verkauf.nimm(t, id, stellwerk);
         return { ok: true, text: `Stellwerk ${w.an === true ? 'freigeschaltet' : 'entzogen'}.` };

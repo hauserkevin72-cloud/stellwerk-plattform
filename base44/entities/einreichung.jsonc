@@ -1,0 +1,18 @@
+{
+  "name": "Einreichung",
+  "type": "object",
+  "properties": {
+    "stellwerk": { "type": "string" },
+    "name": { "type": "string" },
+    "daten": { "type": "string", "description": "Bauplan, gepackt" },
+    "zustand": { "type": "string", "enum": ["veroeffentlicht", "abgelehnt"], "rls": { "write": { "user_condition": { "role": "admin" } } } },
+    "grund": { "type": "string", "rls": { "write": { "user_condition": { "role": "admin" } } } }
+  },
+  "required": ["stellwerk", "name", "daten"],
+  "rls": {
+    "create": true,
+    "read": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "$or": [{ "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } }] }
+  }
+}

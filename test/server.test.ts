@@ -2,6 +2,9 @@ import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer, type AddressInfo } from 'node:net';
+import { createHash } from 'node:crypto';
+import { neuerPlan, zeichneVorlage } from '../kern/bauplan.ts';
+import { baue, beispielfahrplan, schlageSignaleVor } from '../kern/werkstatt.ts';
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -61,4 +64,15 @@ test('Base44 im Programm: Google-Anmeldung, Name, Spiel', async t => {
   const neu = await c.warte(m => m.typ === 'anbieter'); assert.ok(neu.neu); const { sitzung } = await c.frage('benutzername', { vorgang: neu.vorgang, name: 'Gerd', zustimmung: true }); assert.ok(sitzung.length > 1000); c.sende('spiel'); await c.warte(m => m.typ === 'aufbau');
   // Weitere Fenster legen dieselbe Anmeldung vor, auch viele zugleich, und niemand wird abgemeldet.
   const mehr = await Promise.all(Array.from({ length: 9 }, async () => { const f = await s.verbinde(); assert.ok((await f.frage('sitzung', { sitzung })).ok); f.sende('spiel'); await f.warte(m => m.typ === 'aufbau'); return f; })); assert.ok(![c, ...mehr].some(f => f.post.some(m => m.typ === 'abgemeldet'))); await c.frage('abmelden'); await c.warte(m => m.typ === 'abgemeldet');
+});
+test('Creator: Nur Ersteller speichern Entwürfe, jeder spielt nur die eigenen, ohne Spielzeit zu zählen', async t => {
+  const s = await starte(t, { HAUPTADMIN_SHA256: createHash('sha256').update('chef@beispiel.test').digest('hex') }), rein = async (name: string) => { const c = await s.verbinde(), r = await c.frage('registrieren', daten(name)), b = await c.frage('bestaetigen', { vorgang: r.vorgang, code: /\n(\d{6})\n/.exec(r.testmail.text)![1] }); assert.ok(b.sitzung); return { ...c, konto: b.konto }; };
+  const chef = await rein('Chef'), anna = await rein('Anna'), bernd = await rein('Bernd'), plan = neuerPlan('wabcdef0123456789', 'Waldheim'); zeichneVorlage(plan, { links: 'Altfeld', rechts: 'Neustadt', gleise: 2, zweigleisig: false }); schlageSignaleVor(plan); beispielfahrplan(plan, baue(plan));
+  assert.equal((await anna.frage('werkstatt', { tu: 'speichere', plan })).ok, false); anna.sende('spiel', 'entwurf-' + plan.id); assert.match((await anna.warte(m => m.typ === 'gesperrt')).text, /nicht freigeschaltet/); anna.post.length = 0;
+  for (const c of [anna, bernd]) assert.ok((await chef.frage('rolle', { id: c.konto.id, rolle: 'entwickler' })).ok); await anna.frage('ich'); await bernd.frage('ich'); assert.ok((await anna.frage('werkstatt', { tu: 'speichere', plan })).ok);
+  bernd.sende('spiel', 'entwurf-' + plan.id); assert.match((await bernd.warte(m => m.typ === 'gesperrt')).text, /Entwurf/);
+  anna.sende('spiel', 'entwurf-' + plan.id); const a = await anna.warte(m => m.typ === 'aufbau'); assert.equal(a.paket.name, 'Waldheim'); assert.ok(a.auswahl.some((x: M) => x.name === 'Entwurf Waldheim')); await anna.warte(m => m.typ === 'lage');
+  // Geändert und neu geöffnet: Es läuft die neue Fassung. Ein zweites Fenster bleibt beim Entwurf.
+  anna.sende('verlassen'); anna.post.length = 0; assert.ok((await anna.frage('werkstatt', { tu: 'speichere', plan: { ...plan, name: 'Talheim' } })).ok); anna.sende('spiel', 'entwurf-' + plan.id); assert.equal((await anna.warte(m => m.typ === 'aufbau')).paket.name, 'Talheim'); assert.deepEqual((await anna.frage('ich')).nutzung, []);
+  anna.sende('spiel', 'entwurf-../../x'); assert.match((await anna.warte(m => m.typ === 'gesperrt')).text, /Entwurf/);
 });

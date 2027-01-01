@@ -8,7 +8,7 @@ Keine Verbindung zur Deutschen Bahn oder zu Stellwerksherstellern.
 | `kern/` | Stellwerkslogik ohne Bildschirm und ohne Wissen über Spieler |
 | `profile/` | Bauartprofil: Befehle, KF-Pflicht, Farben |
 | `stellwerke/` | Stellwerke als Datenpakete, ohne Programmcode |
-| `werkzeuge/` | Erzeugt Rottenburg (Neckar) und den erfundenen Testbahnhof Lindental |
+| `werkzeuge/` | Erzeugt Rottenburg (Neckar), den erfundenen Testbahnhof Lindental und das erfundene Übungsstellwerk Testhausen |
 | `server/` | Konten und Rollen, führt den Kern aus, prüft jeden Befehl, speichert den Spielstand |
 | `oberflaeche/` | Gleisbild und Bedienfenster |
 | `base44/` | Datentabellen und Regeln der Konten bei Base44 |
@@ -51,6 +51,18 @@ Bei Base44 entscheiden allein die Regeln in `base44/entities`, was jemand lesen 
 
 Grenzen: Zurzeit liegen beide Stellwerke im Programm. Wer ein Stellwerk kosten lassen will, setzt `geladen`. Wer berechtigt ist und sich auskennt, kann den Inhalt aus dem laufenden Programm kopieren. Mehrere Leute mit einem gemeinsamen Konto werden nicht erkannt. Kaufen ist noch nicht mit dem echten PayPal geprüft. Mit der echten App bei Base44 sind Erreichbarkeit, abgelehnte Anmeldung und der Schreibschutz ohne Konto geprüft, Registrierung, Codes, Google und Verwaltung bisher nur gegen Nachbauten.
 
+## Stellwerks-Creator
+
+Administratoren und Ersteller (Rolle `entwickler`) finden im Hauptmenü die Seite „Stellwerks-Creator“. Dort zeichnen sie Gleise, tragen den Fahrplan ein und spielen den Entwurf zur Probe.
+
+- **Bauplan** (`kern/bauplan.ts`): was der Ersteller zeichnet und einträgt. Fremde Pläne liest nur `liesPlan`, es lehnt alles Unbekannte ab.
+- **Umrechnung** (`kern/werkstatt.ts`): macht daraus Weichen, Abschnitte, Signale, Fahrstraßen mit Durchrutschweg, Flankenschutz und Schutzweichen, das Gleisbild beider Bauarten und den Fahrplan. Fehler nennt sie mit Ort oder Zug.
+- **Probefahrt** (`kern/lenker.ts`): bedient das Stellwerk einen ganzen Tag lang selbst und meldet Züge, die hängen bleiben oder zu spät kommen.
+- **Editor** (`oberflaeche/werkstatt.ts`), Seite im Hauptmenü (`oberflaeche/creator.ts`), Entwürfe je Konto auf dem Rechner (`server/werkstatt.ts`).
+- **Veröffentlichen** (`server/base44-werkstatt.ts`, nur mit Base44): Ersteller reichen den Bauplan ein. Der Administrator testet ihn, legt den Preis fest und veröffentlicht ihn. Das spielbare Paket errechnet immer das Programm des Administrators. Danach gelten Shop, Kauf und Schlüssel wie bei jedem Stellwerk.
+
+Grenzen: ein Bahnhof je Stellwerk, keine Gleiskreuzungen, keine Haltepunkte auf der Strecke, der Fahrplan gilt an allen Tagen gleich.
+
 ## Funk und Telefon
 
 Der Knopf „Funk“ öffnet das Funkgerät als eigenes Fenster, das sich auf jeden Monitor legen lässt. Alle Nebenfenster merken sich im Programm ihren Platz. Der Aufbau folgt dem Foto eines ortsfesten GSM-R-Fernsprechers (vermutlich Dicora-S), unleserliche Beschriftungen sind Annahmen. Lokführer, Nachbarstellwerke, Instandhaltung und Bauleitung antworten nach dem wirklichen Zustand im Stellwerk. Aufträge werden wiederholt und gelten erst nach der Bestätigung. Ohne Mikrofon gehen angeklickte oder getippte Sätze. Das Gespräch wird nicht mitgeschrieben, wie am echten Gerät: Wer etwas überhört, sagt „Bitte wiederholen“.
@@ -80,7 +92,7 @@ Prognose: Die letzte Meldung wird mit planmäßigen Fahrzeiten, 30 s Mindestaufe
 
 Annahmen: Bedeutung der Linienfarben und des Fahrstatus (aus den Abbildungen abgeleitet), geschätzte Ankunfts- und Durchfahrzeiten, wo das Kursbuch keine nennt, gerundete Lage von Horb. Bahnhofsgrafik, Anschlusskonflikte und Störfallübersicht sind ohne Bildvorlage gestaltet. Anschlüsse sind bisher nur Wenden.
 
-Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
+Noch nicht vorhanden: Mehrspieler und Originaltöne.
 
 ## Geräusche
 
@@ -89,5 +101,7 @@ Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 Gleisdaten von Rottenburg (`stellwerke/rottenburg.json`): © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://www.openstreetmap.org/copyright). Annahmen stehen dort im Feld `annahmen`.
 
 Fahrplan von Rottenburg (`werkzeuge/fahrplan-rottenburg.ts`): Kursbuch der Deutschen Bahn 2027, Tabelle 774, 13.12.2026 bis 11.12.2027, ohne kurzfristige Bauarbeiten. Rottenburg läuft in Echtzeit: Uhrzeit und Datum wie in Deutschland, ohne Zeitraffer und Pause. War niemand am Platz, hat die Automatik den Dienst geführt. Die Weiterverarbeitung braucht laut Kursbuch eine Genehmigung. Vor einer Veröffentlichung klären oder auf offene Daten umstellen.
+
+Übungsstellwerk Testhausen (`werkzeuge/uebung.ts`, Fahrplan in `werkzeuge/fahrplan-uebung.ts`): Ort, Gleisplan und Fahrplan sind selbst erdacht. Ein Bahnhof mit vier Gleisen, Bahnübergang 25,1, Schlüssel S1 zum Sägewerk, Haltepunkt Mühlgrund. Es läuft in Echtzeit, der Fahrplan wiederholt sich jede Woche. Den Namen legt `NAME` fest, außerdem stehen er und die Beschreibung in `server/katalog.ts`, `werkzeuge/fahrplan-uebung.ts` und `werkzeuge/programmpaket.ts`.
 
 Das Windows-Programm und die Installationsdatei (`huelle/installation.iss`) baut und prüft `.github/workflows/windows.yml`. Beide sind noch nicht signiert, Windows warnt deshalb beim ersten Start. Der Lasttest des Gleisbilds startet mit `?fenster=messung`.

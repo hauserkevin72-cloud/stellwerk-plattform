@@ -1,4 +1,5 @@
 // Fahrplan für den Spieler: je Zug eine Zeile, die Orte in der Reihenfolge des Gleisbilds.
+import { gleisnummer } from '../kern/gleisnummer.ts';
 import type { FahrplanEintrag, StreckenDaten } from '../kern/typen.ts';
 import type { Zuglage } from '../kern/zuglage.ts';
 
@@ -11,8 +12,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...kind
 export function fahrplan(p: FahrplanPaket, zeigen: ((l: FahrplanLage) => void)[]): HTMLElement {
   const strecke = (id: string) => p.strecken.find(s => s.id === id), west = (x: FahrplanEintrag) => (strecke(x.nach)?.seite ?? (strecke(x.von)?.seite === 'ost' ? 'west' : 'ost')) === 'west';
   const halte = (x: FahrplanEintrag): Halt[] => [
-    ...(x.halte ?? [{ gleis: x.gleis, abfahrt: x.abfahrt }]).map((h): Halt => ({ ort: 'halt' in h && h.halt ? h.halt : p.gleisorte[h.gleis] ?? p.name, gleis: 'halt' in h && h.halt ? '' : h.gleis.at(-1)!, ...('ankunft' in h && h.ankunft !== undefined ? { an: h.ankunft } : {}), ab: h.abfahrt, durch: false })),
-    ...(x.durchfahrten ?? []).map((d): Halt => ({ ort: p.gleisorte[d.gleis] ?? '', gleis: d.gleis.at(-1)!, ab: d.zeit, durch: true })),
+    ...(x.halte ?? [{ gleis: x.gleis, abfahrt: x.abfahrt }]).map((h): Halt => ({ ort: 'halt' in h && h.halt ? h.halt : p.gleisorte[h.gleis] ?? p.name, gleis: 'halt' in h && h.halt ? '' : gleisnummer(h.gleis), ...('ankunft' in h && h.ankunft !== undefined ? { an: h.ankunft } : {}), ab: h.abfahrt, durch: false })),
+    ...(x.durchfahrten ?? []).map((d): Halt => ({ ort: p.gleisorte[d.gleis] ?? '', gleis: gleisnummer(d.gleis), ab: d.zeit, durch: true })),
   ].sort((a, b) => a.ab - b.ab);
   // Spalten nach dem Zug mit den meisten Orten, in Fahrtrichtung Westen gelesen.
   const laengster = p.fahrplan.map(x => ({ x, h: halte(x) })).sort((a, b) => b.h.length - a.h.length)[0], orte = laengster ? laengster.h.map(h => h.ort) : []; if (laengster && !west(laengster.x)) orte.reverse();
