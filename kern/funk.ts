@@ -173,7 +173,9 @@ export class Funk {
   private gleiswechsel(h: Gehoert, x?: ZugZustand) {
     const g = this.z.gespraech!, nr = g.partner.id, p = this.plan(nr), neu = h.gleise.find(q => q.rolle === 'nach') ?? h.gleise.find(q => q.rolle === '') ?? h.gleise[0]!;
     if (g.anliegen?.typ === 'gleis' && this.nummer(g.anliegen.ist) === neu.nr) { this.ende(`Verstanden, es bleibt bei Gleis ${neu.nr}. Ende.`); return; }
-    const bf = this.k.paket.bahnhoefe?.find(b => h.worte.some(w => w === b.name.toLowerCase() || (b.name === 'Rottenburg' && /^rot+h?en?b[uo]rg/.test(w)) || (b.name === 'Eyach' && /^e[iy]ach?$/.test(w)) || (w.length > 6 && w.slice(0, 5) === b.name.toLowerCase().slice(0, 5))));
+    // „Hier Fahrdienstleiter Rottenburg“ nennt den Sprecher, nicht das Ziel. Ein Ort nach „in“ geht vor.
+    const heisst = (b: { name: string }, w: string) => w === b.name.toLowerCase() || (b.name === 'Rottenburg' && /^rot+h?en?b[uo]rg/.test(w)) || (b.name === 'Eyach' && /^e[iy]ach?$/.test(w)) || (w.length > 6 && w.slice(0, 5) === b.name.toLowerCase().slice(0, 5));
+    const orte = h.worte.flatMap((w, i) => { const b = this.k.paket.bahnhoefe?.find(q => heisst(q, w)), v = h.worte[i - 1] ?? ''; return b && !/^(hier|fahrdienst\w*|fdl|leiter|stellwerk)$/.test(v) ? [{ b, in: v === 'in' }] : []; }), bf = (orte.find(o => o.in) ?? orte[0])?.b;
     const halte = p ? this.halte(p) : [], ab = x ? x.haltNr ?? 0 : 0;
     let i = halte.findIndex((q, j) => j >= ab && !!this.gleis(q.gleis) && (!bf || this.gleis(q.gleis)?.bahnhof === bf.id)); const bahnhof = bf?.id ?? (i >= 0 ? this.gleis(halte[i]!.gleis)?.bahnhof : undefined), ziel = this.gleisIn(neu.nr, bahnhof);
     if (!ziel) { this.sagt(`Gleis ${neu.nr} gibt es in ${this.bahnhof(bahnhof)} nicht. Bitte prüfen Sie das.`); return; }

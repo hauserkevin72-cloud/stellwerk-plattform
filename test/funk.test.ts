@@ -87,6 +87,11 @@ test('Jeder Vorschlag wird verstanden', () => {
   for (const halt of ['191', '203']) { const { k, f, ruf, letztes } = neu([G('61002', { gattung: 'G' })]); steht(k, halt, { richtung: halt === '191' ? 'west' : 'ost', haltIn: '201' }); ruf('61002'); for (const v of f.vorschlaege()) { f.sage(v); assert.doesNotMatch(letztes(), /nicht verstanden/, v); if (f.z.gespraech!.frage) f.sage('Nein'); } }
 });
 
+test('Gleiswechsel gilt für den genannten Bahnhof, nicht für den Namen des Fahrdienstleiters', () => {
+  const halte = [{ gleis: '201', abfahrt: 30000 }, { gleis: '501', abfahrt: 31000 }], { k, ruf, f, letztes } = neu([G('61002', { gattung: 'G', halte })]); steht(k, '191', { richtung: 'west', haltIn: '201' }); ruf('61002');
+  for (const [satz, ort] of [['Hier Fahrdienstleiter Rottenburg. Sie fahren in Eyach nach Gleis 2.', 'Eyach'], ['Fdl Rottenburg, Sie fahren heute in Eyach nach Gleis zwo', 'Eyach'], ['Hier Fahrdienstleiter Rottenburg. Sie fahren in Rottenburg nach Gleis 2.', 'Rottenburg'], ['Hier Fahrdienstleiter Rottenburg. Sie fahren nach Gleis 2.', 'Rottenburg']] as const) { f.sage(satz); assert.match(letztes(), new RegExp(`in ${ort} nach Gleis 2`), satz); f.sage('Nein'); }
+});
+
 test('Wendet der Zug, bleiben Lokführer, Stimme und Gespräch', () => {
   const a = G('22801', { nach: '201', wird: '22802', abfahrt: 0, halte: [{ gleis: '201', abfahrt: 0 }] }), b = G('22802', { von: '201', nach: '1TT' }), { k, f, ruf, bis, letztes } = neu([a, b]); steht(k, '201', { nr: '22801', richtung: 'west', laenge: 55, haltIn: '201' });
   ruf('22801'); const vorher = f.z.gespraech!.partner; bis(() => k.z.zuege[0]!.nr === '22802', 400); bis(() => f.z.gespraech!.partner.id === '22802', 2); assert.equal(f.z.gespraech!.partner.person, vorher.person); assert.deepEqual(f.z.gespraech!.partner.stimme, vorher.stimme);
