@@ -97,6 +97,11 @@ export interface Zustand {
   abschnitte: Record<string, AbschnittZustand>; weichen: Record<string, WeichenZustand>; signale: Record<string, SignalZustand>;
   strecken: Record<string, StreckenZustand>; fahrstrassen: FahrstrassenZustand[]; zuege: ZugZustand[]; offen: string[];
   meldungen: Meldung[]; meldungsNr: number; zaehlwerk: number;
-  lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>;
+  lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>; ris?: RisZustand;
 }
+/** Eingaben der Reisendeninformation. `halte` ist nach der Nummer des Halts im Fahrplan geordnet, `grund` und `qualitaet` sind Schlüssel aus kern/ris.ts. */
+export interface RisHalt { ausfall?: boolean; prognose?: number; gleis?: string }
+export interface RisFahrt { ausfall?: boolean; grund?: number; qualitaet?: number[]; freitext?: string; halte?: Record<number, RisHalt> }
+export interface RisStoerung { nr: number; seit: number; grund: number; text: string }
+export interface RisZustand { fahrten: Record<string, RisFahrt>; stoerungen: RisStoerung[]; nr: number }
 export interface Antwort { ok: boolean; text: string }

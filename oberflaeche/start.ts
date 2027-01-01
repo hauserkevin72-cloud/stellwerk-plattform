@@ -3,6 +3,8 @@ import { GleisbildL90 } from './gleisbild-l90.ts';
 import { messung } from './messung.ts';
 import { hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.ts';
 import { fahrplan, type FahrplanLage, type FahrplanPaket } from './fahrplan.ts';
+import { ris } from './ris.ts';
+import type { RisBild } from '../kern/ris.ts';
 import type { Ansicht, Bauartprofil, Lupenbild } from '../kern/typen.ts';
 
 type Paket = Aufbau & { name: string; bezirk: string; stellwerk: string; quelle: string; bahnhoefe: { id: string; name: string }[]; ansichten: { lupen?: Lupenbild[]; lupe: Ansicht | Lupenbild; bereichsuebersicht: Ansicht | Lupenbild } };
@@ -131,6 +133,7 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
   for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
   d.append(el('button', { textContent: 'Fahrplan', title: 'Fahrplan ein- und ausblenden', onclick: () => { tafel.hidden = !tafel.hidden; } }));
+  d.append(el('button', { textContent: 'RIS', title: 'Reisendeninformation: Züge verwalten', onclick: () => void oeffne('ris', `RIS-Eingabe ${name}`) }));
   if (bauart!.id === 'l90') d.append(neu); else d.append(z, u); return d;
 }
 const zeigeFahrplan = zeigen as unknown as ((l: FahrplanLage) => void)[];
@@ -141,8 +144,8 @@ function fahrplanTafel(p: Paket) { tafel = fahrplan(p as unknown as FahrplanPake
 async function oeffne(f: string, titel: string) {
   const ziel = f === 'lupe2' ? 'lupe&bild=1' : f;
   const tauri = (window as unknown as { __TAURI__?: { webviewWindow: { WebviewWindow: new (label: string, o: object) => unknown } } }).__TAURI__;
-  if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: 1200, height: 600 });
-  else window.open(`?fenster=${ziel}`, f, 'popup,width=1200,height=600');
+  if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: ziel === 'ris' ? 1400 : 1200, height: ziel === 'ris' ? 820 : 600 });
+  else window.open(`?fenster=${ziel}`, f, ziel === 'ris' ? 'popup,width=1400,height=820' : 'popup,width=1200,height=600');
 }
 function meldungen() {
   const d = el('div', { className: 'meldungen' }); let stand = '';
@@ -177,6 +180,7 @@ function angemeldet(r: Antwort) {
 // Zusatzfenster folgen der Anmeldung im Hauptfenster.
 addEventListener('storage', e => { if (e.key === 'sitzung' && e.newValue && !gebaut && fenster !== 'gesamt') neuLaden(); });
 
+let zeigeRis: ((b: RisBild) => void) | null = null;
 let gebaut = false, paket: Paket | null = null, bauart: Bauartprofil | null = null;
 function verbinde() {
   ws = new WebSocket(server);
@@ -186,8 +190,10 @@ function verbinde() {
     else if (m.typ === 'antwort') { wartend.get(m.nr)?.(m as Antwort); wartend.delete(m.nr); }
     else if (m.typ === 'abgemeldet') { localStorage.removeItem('sitzung'); sessionStorage.removeItem('imSpiel'); setTimeout(neuLaden, 0); }
     else if (m.typ === 'aufbau') {
+      if (fenster === 'ris') sende('ris');
       document.querySelector('.getrennt')?.remove(); if (gebaut) { if ((m.paket as Paket).stellwerk !== paket!.stellwerk) neuLaden(); return; } gebaut = true;
       const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.replaceChildren(); app.className = 'fenster-' + fenster;
+      if (fenster === 'ris') { document.title = `RIS-Eingabe – ${p.name}`; const r = ris(frage, p.name); zeigeRis = r.zeige; zeigen.push(l => r.uhr(l.zeit)); app.append(r.feld); return; }
       if (fenster === 'fahrplan') { app.append(fahrplan(p as unknown as FahrplanPaket, zeigeFahrplan)); return; }
       if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), fahrplanTafel(p));
       if (profil.id === 'l90' && fenster !== 'kommunikation' && fenster !== 'messung') {
@@ -202,7 +208,8 @@ function verbinde() {
       if (fenster === 'lupe' || fenster === 'gesamt') app.append(bild(p.ansichten.lupe, p, profil, true), tasten());
       if (fenster === 'bereichsuebersicht') app.append(bild(p.ansichten.bereichsuebersicht, p, profil, false), tasten());
       if (fenster === 'kommunikation' || fenster === 'gesamt') app.append(kommunikation());
-    } else if (m.typ === 'lage' && gebaut) {
+    } else if (m.typ === 'ris') zeigeRis?.(m as RisBild);
+    else if (m.typ === 'lage' && gebaut) {
       if (fenster === 'messung' && !lage) messung(app, paket!.ansichten.lupe as Ansicht, paket!, bauart!, m as Lage);
       lage = m as Lage; for (const f of zeigen) f(lage); }
   };

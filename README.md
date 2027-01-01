@@ -28,6 +28,10 @@ Ohne Mailversand läuft der Server im Testbetrieb: Der Code wird angezeigt statt
 
 Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehlen noch verschlüsselte Verbindung und Hosting.
 
+## RIS-Eingabe
+
+Der Knopf „RIS“ öffnet die Reisendeninformation als eigenes Fenster, nachgebaut nach der veröffentlichten Kurzbeschreibung des RIS-Eingabetools: Fahrt suchen, Prognose, Ausfall, Haltausfall, Gleiswechsel, Grund, Qualitätsmangel, Freitext und Störung. Regeln in `kern/ris.ts`. Schlüssel und Texte der Gründe stammen aus der freien Liste von [Travel::Status::DE::IRIS](https://github.com/derf/Travel-Status-DE-IRIS). Zusatzhalte, Sonderzüge, Anschlüsse und Zugvereinigungen fehlen noch.
+
 Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 
 Gleisdaten von Rottenburg (`stellwerke/rottenburg.json`): © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://www.openstreetmap.org/copyright). Annahmen stehen dort im Feld `annahmen`.
