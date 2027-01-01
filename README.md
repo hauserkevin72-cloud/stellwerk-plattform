@@ -30,7 +30,7 @@ Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehle
 
 ## RIS-Eingabe
 
-Der Knopf „RIS“ öffnet die Reisendeninformation als eigenes Fenster, nachgebaut nach der veröffentlichten Kurzbeschreibung des RIS-Eingabetools: Fahrt suchen, Prognose, Ausfall, Haltausfall, Gleiswechsel, Grund, Qualitätsmangel, Freitext und Störung. Regeln in `kern/ris.ts`. Schlüssel und Texte der Gründe stammen aus der freien Liste von [Travel::Status::DE::IRIS](https://github.com/derf/Travel-Status-DE-IRIS). Zusatzhalte, Sonderzüge, Anschlüsse und Zugvereinigungen fehlen noch.
+Der Knopf „RIS“ öffnet die Reisendeninformation als eigenes Fenster, nachgebaut nach dem Bildschirmfoto im [Überblick zum RIS-Eingabetool](https://www.dbinfrago.com/resource/blob/11199726/f2032d58092d39dceed13de3d63ef6fe/ueberblick_ris-eingabetool-data.pdf), ohne Logo und Hintergrundbild der Bahn: Fahrt suchen, Prognose, Ausfall, Haltausfall, Gleiswechsel, Grund, Qualitätsmangel, Freitext und Störung. Regeln in `kern/ris.ts`. Schlüssel und Texte der Gründe stammen aus der freien Liste von [Travel::Status::DE::IRIS](https://github.com/derf/Travel-Status-DE-IRIS). Zusatzhalte, Sonderzüge, Anschlüsse und Zugvereinigungen fehlen noch.
 
 Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 

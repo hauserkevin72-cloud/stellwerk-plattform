@@ -1,7 +1,7 @@
 // Reisendeninformation nach dem Vorbild des RIS-Eingabetools: Fahrten suchen, Abweichungen erfassen.
 // Ausfälle und Haltausfälle ändern den Lauf der Züge, alles andere ist Information für die Reisenden.
 import type { Kern } from './kern.ts';
-import type { Antwort, FahrplanEintrag, RisFahrt, RisHalt, RisStoerung } from './typen.ts';
+import type { Antwort, FahrplanEintrag, RisFahrt, RisHalt, RisMeldung, RisStoerung } from './typen.ts';
 import { zuglage } from './zuglage.ts';
 
 /** Schlüssel und Texte der Reisendeninformation, soweit sie für Regionalzüge passen. Quelle: Travel::Status::DE::IRIS. */
@@ -42,7 +42,8 @@ export function risEingabe(k: Kern, w: Record<string, unknown>): Antwort {
   const p = k.paket.fahrplan.find(x => x.nr === w.zug); if (!p) return nein('Diese Fahrt gibt es nicht.');
   const f = r.fahrten[p.nr] ?? {}, halte = halteVon(p), ab = offenAb(k, p);
   const merke = (q: string, x: RisFahrt) => { for (const s of Object.keys(x) as (keyof RisFahrt)[]) if (x[s] === undefined) delete x[s]; if (x.halte && !Object.keys(x.halte).length) delete x.halte; if (Object.keys(x).length) r.fahrten[q] = x; else delete r.fahrten[q]; };
-  const fertig = (was: string) => { merke(p.nr, f); k.meldung('bedienung', `RIS: Zug ${p.nr}, ${was}`); return gut(`Zug ${p.nr}: ${was}`); };
+  const notiere = (q: string, was: string) => { r.protokoll = [...r.protokoll ?? [], { zug: q, zeit: k.zeit, text: was }].slice(-400); };
+  const fertig = (was: string) => { merke(p.nr, f); notiere(p.nr, was); k.meldung('bedienung', `RIS: Zug ${p.nr}, ${was}`); return gut(`Zug ${p.nr}: ${was}`); };
   const schluessel = (x: unknown, liste: Record<number, string>) => Array.isArray(x) ? [...new Set(x.map(Number))].filter(n => Object.hasOwn(liste, n)).slice(0, 8) : [];
   if (art === 'qualitaet') { const q = schluessel(w.schluessel, QUALITAET); f.qualitaet = q.length ? q : undefined; return fertig(q.length ? `Qualitätsabweichung: ${q.map(n => QUALITAET[n]).join(', ')}` : 'keine Qualitätsabweichung mehr'); }
   if (art === 'freitext') { f.freitext = text || undefined; return fertig(text ? `Freitext „${text}“` : 'Freitext gelöscht'); }
@@ -52,7 +53,7 @@ export function risEingabe(k: Kern, w: Record<string, unknown>): Antwort {
     const an = w.an === true, kette = umlauf(k, p);
     if (an && !k.z.offen.includes(p.nr)) return nein(`Zug ${p.nr} ist schon unterwegs. Es können nur noch einzelne Halte ausfallen.`);
     const vor = k.paket.fahrplan.find(x => x.wird === p.nr); if (vor && (an || r.fahrten[vor.nr]?.ausfall)) return nein(`Zug ${p.nr} entsteht aus Zug ${vor.nr}. ${an ? 'Lass' : 'Nimm'} Zug ${vor.nr} ${an ? 'ausfallen, dann fällt auch dieser aus' : 'zurück, dann fährt auch dieser wieder'}.`);
-    for (const x of kette) { const y = x === p ? f : r.fahrten[x.nr] ?? {}; y.ausfall = an || undefined; merke(x.nr, y); }
+    for (const x of kette) { const y = x === p ? f : r.fahrten[x.nr] ?? {}; y.ausfall = an || undefined; merke(x.nr, y); if (x !== p) notiere(x.nr, an ? `Fahrt fällt aus, weil Zug ${p.nr} ausfällt` : 'Fahrt findet statt'); }
     // Die Bitte des Nachbarn käme sonst nur genau eine Minute vor der Ankunft.
     const s = k.paket.strecken.find(x => x.id === p.von); if (!an && s && p.einbruch - k.zeit < 60 && k.z.strecken[s.id]!.erlaubnis === 'eigen') k.meldung('betrieb', `${s.nachbar} bittet um die Erlaubnis für Zug ${p.nr}`);
     return fertig((an ? 'Fahrt fällt aus' : 'Fahrt findet statt') + (kette.length > 1 ? `, ebenso ${kette.slice(1).map(x => x.nr).join(', ')}` : ''));
@@ -80,10 +81,12 @@ export function risEingabe(k: Kern, w: Record<string, unknown>): Antwort {
   return nein('Unbekannte Eingabe.');
 }
 
-export interface RisZeile { name: string; an?: number; ab?: number; istAn?: number; istAb?: number; spaet: number; von: 'ist' | 'auto' | 'hand'; gleis: string; gleisNeu?: string; gleise: string[]; ausfall: boolean; vorbei: boolean; fest: boolean; nr: number }
-export interface RisFahrtbild { nr: string; linie: string; start: string; ziel: string; stand: '' | 'f' | 'x'; ausfall: boolean; spaet: number; grund?: number; stoerung?: number; qualitaet: number[]; freitext: string; halte: RisZeile[] }
-export interface RisBild { fahrten: RisFahrtbild[]; stoerungen: RisStoerung[]; haltestellen: string[] }
+export interface RisZeile { name: string; code: string; an?: number; ab?: number; istAn?: number; istAb?: number; spaet: number; von: 'ist' | 'auto' | 'hand'; gleis: string; gleisNeu?: string; gleise: string[]; ausfall: boolean; vorbei: boolean; fest: boolean; nr: number }
+export interface RisFahrtbild { nr: string; linie: string; start: string; ziel: string; stand: '' | 'f' | 'x'; ausfall: boolean; spaet: number; grund?: number; stoerung?: number; qualitaet: number[]; freitext: string; halte: RisZeile[]; meldungen: RisMeldung[] }
+export interface RisBild { fahrten: RisFahrtbild[]; stoerungen: RisStoerung[]; haltestellen: { name: string; code: string }[]; tag: string }
 
+/** Betriebsstellenkürzel (RL100), soweit das Stellwerk sie kennt: Die Streckenkennzeichen bestehen aus Bahnhofsnummer und Kürzel des Nachbarn. */
+const kuerzel = (k: Kern, name: string) => { const s = k.paket.strecken.find(x => x.nachbar === name)?.id ?? ''; return /^\d[A-Z]{2,5}$/.test(s) ? s.slice(1) : ''; };
 /** Alles, was das RIS-Fenster zeigt. Verspätungen sind auf volle Minuten abgerundet. */
 export function risBild(k: Kern): RisBild {
   const r = k.z.ris, strecke = (id: string) => k.paket.strecken.find(s => s.id === id), min = (s: number) => Math.max(0, Math.floor(s / 60)), allgemein = r?.stoerungen.at(-1), jetzt = k.zeit;
@@ -96,15 +99,15 @@ export function risBild(k: Kern): RisBild {
       const ziel = n === plan.length - 1 && istGleis(k, p.nach), an = h.ankunft ?? (ziel ? h.abfahrt : undefined);
       const ist = i?.ab !== undefined && !ziel ? min(i.ab - h.abfahrt) : ziel && i?.an !== undefined ? min(i.an - h.abfahrt) : undefined, name = nameVon(k, h), war = i?.gleis && i.gleis !== h.gleis && bahnsteige(k, h.gleis).includes(i.gleis) ? i.gleis : undefined, neu = war ?? (i?.gleis ? undefined : e?.gleis);
       haltestellen.add(name);
-      return { nr: n, name, ...(an !== undefined ? { an } : {}), ...(ziel ? {} : { ab: h.abfahrt }), ...(i?.an !== undefined ? { istAn: i.an } : {}), ...(i?.ab !== undefined ? { istAb: i.ab } : {}), spaet: ist ?? hand ?? auto, von: ist !== undefined ? 'ist' : hand !== null ? 'hand' : 'auto', gleis: h.halt ? '' : h.gleis, ...(neu ? { gleisNeu: neu } : {}), gleise: h.halt ? [] : bahnsteige(k, h.gleis), ausfall: !!f.ausfall || !!e?.ausfall, vorbei: n < ab, fest: false };
+      return { nr: n, name, code: h.halt ? '' : kuerzel(k, name), ...(an !== undefined ? { an } : {}), ...(ziel ? {} : { ab: h.abfahrt }), ...(i?.an !== undefined ? { istAn: i.an } : {}), ...(i?.ab !== undefined ? { istAb: i.ab } : {}), spaet: ist ?? hand ?? auto, von: ist !== undefined ? 'ist' : hand !== null ? 'hand' : 'auto', gleis: h.halt ? '' : h.gleis, ...(neu ? { gleisNeu: neu } : {}), gleise: h.halt ? [] : bahnsteige(k, h.gleis), ausfall: !!f.ausfall || !!e?.ausfall, vorbei: n < ab, fest: false };
     });
     const naechster = halte.find(h => !h.vorbei && !h.ausfall), spaet = f.ausfall ? 0 : naechster?.von !== 'ist' && naechster ? naechster.spaet : halte.findLast(h => h.von === 'ist')?.spaet ?? auto;
-    const rand = (name: string, zeit: number, vorn: boolean): RisZeile => ({ nr: -1, name, ...(vorn ? { ab: zeit } : { an: zeit }), spaet: vorn ? 0 : halte.findLast(h => !h.ausfall)?.spaet ?? spaet, von: vorn ? 'auto' : halte.at(-1)?.von === 'hand' ? 'hand' : 'auto', gleis: '', gleise: [], ausfall: !!f.ausfall, vorbei: vorn ? stand !== '' : stand === 'x', fest: true });
-    if (strecke(p.von)) halte.unshift(rand(p.start ?? strecke(p.von)!.nachbar, p.startzeit ?? p.einbruch, true));
-    if (strecke(p.nach) && p.zielzeit !== undefined) halte.push(rand(p.ziel ?? strecke(p.nach)!.nachbar, p.zielzeit, false));
+    const rand = (name: string, nachbar: string, zeit: number, vorn: boolean): RisZeile => ({ nr: -1, name, code: kuerzel(k, nachbar), ...(vorn ? { ab: zeit } : { an: zeit }), spaet: vorn ? 0 : halte.findLast(h => !h.ausfall)?.spaet ?? spaet, von: vorn ? 'auto' : halte.at(-1)?.von === 'hand' ? 'hand' : 'auto', gleis: '', gleise: [], ausfall: !!f.ausfall, vorbei: vorn ? stand !== '' : stand === 'x', fest: true });
+    if (strecke(p.von)) halte.unshift(rand(p.start ?? strecke(p.von)!.nachbar, strecke(p.von)!.nachbar, p.startzeit ?? p.einbruch, true));
+    if (strecke(p.nach) && p.zielzeit !== undefined) halte.push(rand(p.ziel ?? strecke(p.nach)!.nachbar, strecke(p.nach)!.nachbar, p.zielzeit, false));
     // Eine offene Störung begründet jede Verspätung, für die es keinen eigenen Grund gibt.
     const erbt = !f.grund && allgemein && stand !== 'x' && (spaet > 0 || f.ausfall) ? allgemein.grund : undefined;
-    return { nr: p.nr, linie: p.linie ?? p.gattung, start: p.start ?? strecke(p.von)?.nachbar ?? ort(k, p.von), ziel: p.ziel ?? strecke(p.nach)?.nachbar ?? ort(k, p.nach), stand: f.ausfall && p.einbruch + 3600 < jetzt ? 'x' : stand, ausfall: !!f.ausfall, spaet, ...(f.grund ? { grund: f.grund } : {}), ...(erbt ? { stoerung: erbt } : {}), qualitaet: f.qualitaet ?? [], freitext: f.freitext ?? '', halte };
+    return { nr: p.nr, linie: p.linie ?? p.gattung, start: p.start ?? strecke(p.von)?.nachbar ?? ort(k, p.von), ziel: p.ziel ?? strecke(p.nach)?.nachbar ?? ort(k, p.nach), stand: f.ausfall && p.einbruch + 3600 < jetzt ? 'x' : stand, ausfall: !!f.ausfall, spaet, ...(f.grund ? { grund: f.grund } : {}), ...(erbt ? { stoerung: erbt } : {}), qualitaet: f.qualitaet ?? [], freitext: f.freitext ?? '', halte, meldungen: (r?.protokoll ?? []).filter(m => m.zug === p.nr).reverse() };
   });
-  return { fahrten, stoerungen: r?.stoerungen ?? [], haltestellen: [...haltestellen] };
+  return { fahrten, stoerungen: r?.stoerungen ?? [], haltestellen: [...haltestellen].map(name => ({ name, code: kuerzel(k, name) })), tag: k.z.tag ?? '' };
 }

@@ -105,5 +105,7 @@ export interface Zustand {
 export interface RisHalt { ausfall?: boolean; prognose?: number; gleis?: string }
 export interface RisFahrt { ausfall?: boolean; grund?: number; qualitaet?: number[]; freitext?: string; halte?: Record<number, RisHalt> }
 export interface RisStoerung { nr: number; seit: number; grund: number; text: string }
-export interface RisZustand { fahrten: Record<string, RisFahrt>; stoerungen: RisStoerung[]; nr: number }
+/** Zeile der TP-Meldungen: was wann zu einem Zug eingegeben wurde. */
+export interface RisMeldung { zug: string; zeit: number; text: string }
+export interface RisZustand { fahrten: Record<string, RisFahrt>; stoerungen: RisStoerung[]; nr: number; protokoll?: RisMeldung[] }
 export interface Antwort { ok: boolean; text: string }
