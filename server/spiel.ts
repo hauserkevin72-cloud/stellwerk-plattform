@@ -12,7 +12,7 @@ import { Funk, leererFunk } from '../kern/funk.ts';
 import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten, Zustand } from '../kern/typen.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
-export const STELLWERKE = [{ id: 'rottenburg', name: 'Rottenburg (Neckar)', art: 'Bauart L90', text: 'Vier Bahnhöfe zwischen Tübingen und Horb: Kilchberg, Rottenburg, Bieringen und Eyach' }, { id: 'lindental', name: 'Lindental (Testbahnhof)', art: 'Bauart Siemens', text: 'Erfundener kleiner Bahnhof zum Üben' }];
+export const STELLWERKE = [{ id: 'rottenburg', name: 'Rottenburg (Neckar)', art: 'Bauart L90', text: 'Vier Bahnhöfe zwischen Tübingen und Horb: Kilchberg, Rottenburg, Bieringen und Eyach' }, { id: 'lindental', name: 'Lindental (Testbahnhof)', art: 'Bauart Siemens', text: 'Erfundener kleiner Bahnhof zum Üben' }, { id: 'uebung', name: 'Testhausen (Übungsstellwerk)', art: 'Bauart L90', text: 'Erfundener Bahnhof mit vier Gleisen, Bahnübergang, Gleisanschluss und eigenem Fahrplan' }];
 
 /** Bis zu so vielen Sekunden Rückstand holt das Spiel nach. Danach hat die Automatik den Dienst geführt. */
 const NACHHOLEN = 120;
