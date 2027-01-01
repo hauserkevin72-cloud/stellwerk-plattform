@@ -1,10 +1,10 @@
-// Stimmen im Funkklang, Freizeichen und Notrufton. Von mehreren Fenstern spricht nur eines.
+// Stimmen im Frequenzband eines Telefons. Berechnete Signaltöne gibt es bewusst nicht, gewünscht sind nur Originalaufnahmen. Von mehreren Fenstern spricht nur eines.
 import { daempfe } from './ton.ts';
 import type { FunkWort } from '../kern/typen.ts';
 
 const b64 = (s: string) => { const r = atob(s), x = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) x[i] = r.charCodeAt(i); return new Int16Array(x.buffer); };
 export class Funkton {
-  private ctx: AudioContext | null = null; private ziel: AudioNode | null = null; private ich = false; private letztes = -1; private reihe: FunkWort[] = []; private laeuft: FunkWort | null = null; private quelle: AudioBufferSourceNode | null = null; private frei: OscillatorNode | null = null; private anruf = 0; private sperre = 0;
+  private ctx: AudioContext | null = null; private ziel: AudioNode | null = null; private ich = false; private letztes = -1; private reihe: FunkWort[] = []; private laeuft: FunkWort | null = null; private quelle: AudioBufferSourceNode | null = null; private anruf = 0; private sperre = 0;
   private kanal = new BroadcastChannel('stellbezirk-funk'); private hole: (nr: number) => void; private systemstimme: () => boolean;
   /** Der Partner spricht gerade, das Mikrofon hört solange nicht zu. */
   spricht = false;
@@ -19,8 +19,8 @@ export class Funkton {
   }
   private melde(an: boolean) { this.spricht = an; this.kanal.postMessage(an); }
   lage(g: { nr: number; phase: string; richtung: string; art: string; worte: FunkWort[] } | null) {
-    daempfe(!!g); this.freizeichen(this.ich && g?.phase === 'ruft');
-    const nr = g?.nr ?? 0; if (nr !== this.anruf) { const vorher = this.anruf; this.anruf = nr; this.stopp(); if (this.ich && g?.art === 'notruf') this.toene([[960, 0, 0.25], [770, 0.3, 0.25], [960, 0.6, 0.25], [770, 0.9, 0.25]]); if (this.ich && vorher && !g) this.toene([[425, 0, 0.18], [425, 0.35, 0.18]]); }
+    daempfe(!!g);
+    const nr = g?.nr ?? 0; if (nr !== this.anruf) { this.anruf = nr; this.stopp(); }
     const neue = (g?.worte ?? []).filter(w => w.wer === 'partner'); if (this.letztes < 0) this.letztes = neue.at(-1)?.nr ?? 0;
     for (const w of neue) if (w.nr > this.letztes) { this.letztes = w.nr; if (this.ich) { this.reihe.push(w); this.weiter(); } }
   }
@@ -37,15 +37,8 @@ export class Funkton {
   ton(m: { nr: number; pcm?: string; rate?: number }) {
     const w = this.laeuft; if (!w || w.nr !== m.nr) return; if (!m.pcm || !this.ctx || this.ctx.state !== 'running') { this.fertig(w); return; }
     const c = this.ctx, x = b64(m.pcm), b = c.createBuffer(1, x.length, m.rate!), d = b.getChannelData(0); for (let i = 0; i < x.length; i++) d[i] = x[i]! / 32768;
-    const q = this.quelle = c.createBufferSource(); q.buffer = b; q.playbackRate.value = w.stimme!.hoehe; q.connect(this.ziel!); const t = c.currentTime + 0.12, lang = b.duration / w.stimme!.hoehe;
-    // Leises Rauschen der Funkstrecke, solange der Partner spricht.
-    const n = c.createBuffer(1, c.sampleRate, c.sampleRate), r = n.getChannelData(0); for (let i = 0; i < r.length; i++) r[i] = Math.random() * 2 - 1; const rq = c.createBufferSource(), rg = c.createGain(); rq.buffer = n; rq.loop = true; rg.gain.value = 0.009; rq.connect(rg).connect(this.ziel!); rq.start(); rq.stop(t + lang + 0.25);
-    q.onended = () => { try { rq.stop(); } catch { /* schon beendet */ } this.fertig(w); }; q.start(t);
+    const q = this.quelle = c.createBufferSource(); q.buffer = b; q.playbackRate.value = w.stimme!.hoehe; q.connect(this.ziel!);
+    q.onended = () => this.fertig(w); q.start(c.currentTime + 0.12);
   }
   private stopp() { this.reihe = []; this.laeuft = null; clearTimeout(this.sperre); const q = this.quelle; this.quelle = null; try { q?.stop(); } catch { /* lief nicht */ } if (this.ich) { globalThis.speechSynthesis?.cancel(); this.melde(false); } }
-  private toene(l: [number, number, number][]) { const c = this.ctx; if (!c || c.state !== 'running') return; for (const [f, ab, d] of l) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = 0.12; o.connect(g).connect(c.destination); o.start(c.currentTime + ab); o.stop(c.currentTime + ab + d); } }
-  private freizeichen(an: boolean) {
-    const c = this.ctx; if (!an) { this.frei?.stop(); this.frei = null; return; } if (this.frei || !c || c.state !== 'running') return;
-    const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 425; g.gain.value = 0; for (let i = 0; i < 10; i++) { g.gain.setValueAtTime(0.1, c.currentTime + i * 5); g.gain.setValueAtTime(0, c.currentTime + i * 5 + 1); } o.connect(g).connect(c.destination); o.start(); this.frei = o;
-  }
 }
