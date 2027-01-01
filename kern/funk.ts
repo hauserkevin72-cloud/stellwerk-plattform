@@ -9,6 +9,8 @@ const JA = /\b(ja|jawohl|richtig|korrekt|genau|stimmt|einverstanden|okay|ok|in o
 const RANGIER = /\b(ran[a-zäöü]{0,2}(g|ch|k|sch|v)[a-zäöü]*|umsetzen|setzen sie um)\b/;
 const NOTHALT = /sofort an ?halten|betrie?b?s?gefahr|sofort steh|nothalt|halten sie (sofort|an)\b/;
 const nothalt = (t: string) => NOTHALT.test(t) && !/aufgehoben|fortsetz|weiter ?fahr/.test(t);
+/** Zeigt den verstandenen Satz so, wie er gemeint ist: „Gleis zu“ war „Gleis zwo“. */
+const schreibweise = (t: string) => (t[0]!.toUpperCase() + t.slice(1)).replace(/\b(Gleis) (zu|zo|zwoh|zow|zwow|wo|wow|zog|zot)\b/gi, '$1 zwo');
 const GRUSS = /\b(hallo|guten (tag|morgen|abend)|servus|moin|grüss gott|fahrdienstleiter|hier ist|hier spricht)\b/;
 const ENDE = /\b(ende|tschüss|tschau|wiederhören|gute fahrt|gute weiterfahrt|danke)\b/;
 
@@ -102,7 +104,7 @@ export class Funk {
   /** Was der Fahrdienstleiter gesagt oder getippt hat. */
   sage(roh: string) {
     const g = this.z.gespraech, t = roh.trim().slice(0, 300); if (!g || g.phase !== 'spricht' || !t) return;
-    g.worte.push({ nr: ++this.z.nr, wer: 'fdl', name: 'Fdl', text: t[0]!.toUpperCase() + t.slice(1) }); g.schluss = 0; g.zuletzt = this.k.z.takt; if (g.worte.length > 60) g.worte.shift();
+    g.worte.push({ nr: ++this.z.nr, wer: 'fdl', name: 'Fdl', text: schreibweise(t) }); g.schluss = 0; g.zuletzt = this.k.z.takt; if (g.worte.length > 60) g.worte.shift();
     const h = hoere(t); if (!h.text) return;
     if (g.partner.art === 'notruf' || g.partner.art === 'gruppe') { this.anAlle(h); return; }
     if (/wiederhol|nochmal|noch (ein)?mal|wie bitte|nicht verstanden/.test(h.text) && !g.frage) { const l = g.worte.filter(w => w.wer === 'partner').at(-1); if (l) this.sagt(l.text); else this.sagt(this.meldeSich()); return; }
