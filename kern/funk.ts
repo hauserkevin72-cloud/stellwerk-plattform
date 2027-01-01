@@ -1,5 +1,6 @@
 import type { Kern } from './kern.ts';
 import type { AbschnittDaten, FahrplanEintrag, FunkPartner, FunkWort, FunkZustand, HalttafelDaten, Anliegen, Rangierauftrag, Richtung, StreckenDaten, ZugZustand } from './typen.ts';
+import { zuglage } from './zuglage.ts';
 import { findeZug, hoere, sprechform, type Gehoert } from './sprache.ts';
 
 const SEK = 10, NAMEN = ['Weber', 'Maier', 'Schäfer', 'Braun', 'Kaya', 'Hofmann', 'Lang', 'Vogt', 'Keller', 'Roth', 'Yilmaz', 'Beck', 'Haug', 'Winter', 'Sommer', 'Novak', 'Kurz', 'Bauer', 'Arnold', 'Frank', 'Seitz', 'Petrovic', 'Lutz'];
@@ -14,7 +15,7 @@ const schreibweise = (t: string) => (t[0]!.toUpperCase() + t.slice(1)).replace(/
 const GRUSS = /\b(hallo|guten (tag|morgen|abend)|servus|moin|grüss gott|fahrdienstleiter|hier ist|hier spricht)\b/;
 const ENDE = /\b(ende|tschüss|tschau|wiederhören|gute fahrt|gute weiterfahrt|danke)\b/;
 
-export const leererFunk = (): FunkZustand => ({ nr: 0, anrufe: [], gespraech: null, verlauf: [], rang: {}, steht: {}, naechster: {}, gemeldet: [], verspaetung: {} });
+export const leererFunk = (): FunkZustand => ({ nr: 0, anrufe: [], gespraech: null, verlauf: [], rang: {}, steht: {}, naechster: {}, gemeldet: [], nummern: {} });
 
 /**
  * Zugfunk und Telefon des Fahrdienstleiters. Lokführer und Nachbarn antworten nach dem wirklichen Zustand im Stellwerk.
@@ -36,13 +37,14 @@ export class Funk {
   private gleisIn(nr: string, bahnhof?: string) { return this.k.paket.abschnitte.find(a => this.gleis(a.id) && a.bahnhof === bahnhof && (this.nummer(a.id) === nr || a.id === nr)); }
   private halte(p: FahrplanEintrag) { return p.halte ?? [{ gleis: p.gleis, abfahrt: p.abfahrt }]; }
   /** Züge, die im Stellbereich fahren oder in den nächsten zehn Minuten kommen. */
-  private erreichbar() { return [...this.k.z.zuege.map(x => x.nr), ...this.k.paket.fahrplan.filter(p => this.k.z.offen.includes(p.nr) && p.einbruch - this.k.zeit < 600).map(p => p.nr)]; }
+  private erreichbar() { return [...this.k.z.zuege.map(x => x.nr), ...this.k.paket.fahrplan.filter(p => this.k.z.offen.includes(p.nr) && this.k.paket.strecken.some(s => s.id === p.von) && p.einbruch - this.k.zeit < 600).map(p => p.nr)]; }
   private signal(x: ZugZustand) { return this.k.paket.signale.find(s => s.abschnitt === x.spur.at(-1) && s.richtung === x.richtung); }
   private signalName(id: string) { return this.k.paket.bezirk + id; }
   private uhr(s: number) { const m = Math.max(0, Math.ceil(s / 60)); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
   private ortVon(nr: string): string {
     const x = this.zug(nr); if (!x) { const p = this.plan(nr), s = this.k.paket.strecken.find(q => q.id === p?.von); return `vor ${s?.nachbar ?? 'dem Stellbereich'}`; }
     const id = x.spur.at(-1)!, g = this.gleis(id); if (g) return `${this.bahnhof(g.bahnhof)}, Gleis ${this.nummer(id)}`;
+    const hp = this.k.paket.abschnitte.find(a => a.id === id)?.haltepunkt; if (x.steht && hp) return `Haltepunkt ${hp.name}`;
     const s = this.k.paket.strecken.filter(q => q.abschnitt === id); if (s.length) return s[0]!.bahnhof ? `zwischen ${this.bahnhof(s[0]!.bahnhof)} und ${s[0]!.nachbar}` : `zwischen ${s[0]!.nachbar} und ${this.ort}`;
     return `${this.bahnhof((this.k.paket.abschnitte.find(a => a.id === id) ?? this.k.paket.weichen.find(w => w.id === id))?.bahnhof)}, Weichenbereich`;
   }
@@ -50,7 +52,7 @@ export class Funk {
 
   // ---------- Partner und Stimmen ----------
   private stimme(schluessel: string, nr: number) { const h = streu(schluessel); return { nr: nr % 5, tempo: 0.94 + h % 17 / 100, hoehe: 0.92 + (h >>> 8) % 17 / 100 }; }
-  private partnerZug(nr: string): FunkPartner { return { art: 'zug', id: nr, name: `Zug ${nr}`, ruf: `2${nr}01`, person: NAMEN[streu(nr) % NAMEN.length]!, stimme: this.stimme(nr, Number(nr.replace(/\D/g, '').slice(-4) || 0)) }; }
+  private partnerZug(nr: string): FunkPartner { const tf = this.zug(nr)?.tf ?? nr; return { art: 'zug', id: nr, name: `Zug ${nr}`, ruf: `2${nr}01`, person: NAMEN[streu(tf) % NAMEN.length]!, stimme: this.stimme(tf, Number(tf.replace(/\D/g, '').slice(-4) || 0)) }; }
   private partnerStelle(s: StreckenDaten): FunkPartner { return { art: 'stelle', id: s.id, name: `Fdl ${s.nachbar}`, ruf: '7' + String(streu(s.nachbar) % 9000 + 1000), person: NAMEN[streu(s.nachbar) % NAMEN.length]!, stimme: this.stimme(s.nachbar, streu(s.nachbar)) }; }
   private nachbarn() { return this.k.paket.strecken.filter(s => !s.gegen); }
   private partner(art: string, id: string): FunkPartner | null {
@@ -152,7 +154,7 @@ export class Funk {
       const was = /kreuz|gegenzug/.test(t) ? `Ich warte die Kreuzung${anderer ? ` mit Zug ${anderer}` : ''} ab` : /überhol/.test(t) ? `Ich warte die Überholung${anderer ? ` durch Zug ${anderer}` : ''} ab` : /bahnübergang/.test(t) ? 'Störung am Bahnübergang, ich warte' : /störung|gestört/.test(t) ? 'Es liegt eine Störung vor, ich warte' : /bauarbeit|gesperrt|sperrung/.test(t) ? 'Das Gleis ist gesperrt, ich warte' : /besetzt|belegt|block|folge/.test(t) ? 'Der Abschnitt ist noch besetzt, ich warte' : 'Ich warte auf die Fahrtstellung';
       this.ende(`Verstanden. ${was}${h.minuten ? `, voraussichtlich ${h.minuten === 1 ? 'eine Minute' : `${h.minuten} Minuten`}` : ''}. Ende.`); return;
     }
-    if (/verspät|pünktlich/.test(t)) { const v = Math.round((this.z.verspaetung[nr] ?? 0) / 60); this.sagt(v > 0 ? `Zug ${nr} hat ${v === 1 ? 'eine Minute' : `${v} Minuten`} Verspätung.` : `Zug ${nr} ist pünktlich.`); return; }
+    if (/verspät|pünktlich/.test(t)) { const p = this.plan(nr), v = Math.round((p ? zuglage(this.k, p)[1] : 0) / 60); this.sagt(v > 0 ? `Zug ${nr} hat ${v === 1 ? 'eine Minute' : `${v} Minuten`} Verspätung.` : `Zug ${nr} ist pünktlich.`); return; }
     if (/abfahrbereit|fahrbereit|bereit/.test(t)) { this.sagt(x?.steht ? `Zug ${nr} hat noch Fahrgastwechsel oder wartet die Abfahrzeit ab.` : x && x.v > 0 ? 'Ich bin bereits in Fahrt.' : `Ja, Zug ${nr} ist fahrbereit.`); return; }
     if (/\bwo\b|standort|wie weit|position/.test(t)) { this.sagt(`Zug ${nr} ${x && x.v > 0 ? 'fährt' : 'steht'}: ${this.ortVon(nr)}.`); return; }
     if (/signal|stellung|fahrt\b|fahren|losfahren|abfahr|weiter/.test(t)) {
@@ -169,7 +171,7 @@ export class Funk {
     if (g.anliegen?.typ === 'gleis' && this.nummer(g.anliegen.ist) === neu.nr) { this.ende(`Verstanden, es bleibt bei Gleis ${neu.nr}. Ende.`); return; }
     const bf = this.k.paket.bahnhoefe?.find(b => h.worte.some(w => w === b.name.toLowerCase() || (b.name === 'Rottenburg' && /^rot+h?en?b[uo]rg/.test(w)) || (b.name === 'Eyach' && /^e[iy]ach?$/.test(w)) || (w.length > 6 && w.slice(0, 5) === b.name.toLowerCase().slice(0, 5))));
     const halte = p ? this.halte(p) : [], ab = x ? x.haltNr ?? 0 : 0;
-    let i = halte.findIndex((q, j) => j >= ab && (!bf || this.gleis(q.gleis)?.bahnhof === bf.id)); const bahnhof = bf?.id ?? (i >= 0 ? this.gleis(halte[i]!.gleis)?.bahnhof : undefined), ziel = this.gleisIn(neu.nr, bahnhof);
+    let i = halte.findIndex((q, j) => j >= ab && !!this.gleis(q.gleis) && (!bf || this.gleis(q.gleis)?.bahnhof === bf.id)); const bahnhof = bf?.id ?? (i >= 0 ? this.gleis(halte[i]!.gleis)?.bahnhof : undefined), ziel = this.gleisIn(neu.nr, bahnhof);
     if (!ziel) { this.sagt(`Gleis ${neu.nr} gibt es in ${this.bahnhof(bahnhof)} nicht. Bitte prüfen Sie das.`); return; }
     if (x?.spur.includes(ziel.id)) { this.sagt(`Ich stehe bereits in ${this.bahnhof(bahnhof)} in Gleis ${neu.nr}.`); return; }
     if (x && i === ab && this.gleis(x.spur.at(-1))?.bahnhof === bahnhof) { this.sagt(`Ich stehe schon in Gleis ${this.nummer(x.spur.at(-1)!)}. Dann müssten wir rangieren.`); return; }
@@ -276,16 +278,20 @@ export class Funk {
     }
     if (jetzt % SEK) return;
     for (const a of [...z.anrufe]) if (jetzt - a.seit > 60 * SEK && !g) { z.anrufe = z.anrufe.filter(x => x !== a); this.verlauf(a.partner, 'verpasst'); z.naechster[a.partner.id] = jetzt + 60 * SEK; if (a.anliegen.typ === 'meldung') this.k.meldung('betrieb', `${a.partner.name}: ${a.anliegen.text}`); }
+    for (const x of this.k.z.zuege) { const alt = z.nummern[x.tf ?? x.nr]; z.nummern[x.tf ?? x.nr] = x.nr; if (alt && alt !== x.nr) this.umbenannt(alt, x.nr); }
     for (const x of this.k.z.zuege) this.beobachte(x, jetzt);
     for (const s of this.nachbarn()) if (this.k.z.strecken[s.id]!.erlaubnis === 'eigen') for (const p of this.k.paket.fahrplan) if (p.von === s.id && this.k.z.offen.includes(p.nr) && !this.k.z.zurueck?.includes(p.nr) && p.einbruch - this.k.zeit <= 60 && this.einmal(`e${p.nr}`)) this.rufe(this.partnerStelle(s), { typ: 'erlaubnis', zug: p.nr });
     const da = new Set(this.k.z.zuege.map(x => x.nr)); z.anrufe = z.anrufe.filter(a => a.partner.art !== 'zug' || da.has(a.partner.id));
-    for (const m of [z.steht, z.naechster, z.verspaetung, z.rang]) for (const nr of Object.keys(m)) if (!da.has(nr) && /^\d/.test(nr) && !this.nachbarn().some(s => s.id === nr)) delete m[nr];
+    const tf = new Set(this.k.z.zuege.map(x => x.tf ?? x.nr)); for (const k of Object.keys(z.nummern)) if (!tf.has(k)) delete z.nummern[k];
+    for (const m of [z.steht, z.naechster, z.rang]) for (const nr of Object.keys(m)) if (!da.has(nr) && /^\d/.test(nr) && !this.nachbarn().some(s => s.id === nr)) delete m[nr];
   }
+  /** Nach dem Wenden hat der Zug eine neue Nummer. Laufende Gespräche und Rufe bleiben bei ihm. */
+  private umbenannt(alt: string, neu: string) { for (const q of [this.z.gespraech, ...this.z.anrufe]) if (q?.partner.art === 'zug' && q.partner.id === alt) q.partner = this.partnerZug(neu); for (const m of [this.z.steht, this.z.naechster]) if (m[alt] !== undefined) { m[neu] = m[alt]!; delete m[alt]; } }
   private einmal(was: string) { if (this.z.gemeldet.includes(was)) return false; this.z.gemeldet.push(was); if (this.z.gemeldet.length > 200) this.z.gemeldet.shift(); return true; }
   private darf(nr: string, jetzt: number) { return jetzt >= (this.z.naechster[nr] ?? 0) && this.z.gespraech?.partner.id !== nr; }
   private beobachte(x: ZugZustand, jetzt: number) {
     const z = this.z, nr = x.nr, r = z.rang[nr], p = this.plan(nr), ich = this.partnerZug(nr), letzte = x.spur.at(-1)!;
-    if (x.steht && p) { const i = x.haltNr ?? 0, h = this.halte(p)[i]; if (h) { z.verspaetung[nr] = Math.max(0, this.k.zeit - h.abfahrt); const soll = this.k.z.umleitung?.[nr]?.[i] ?? h.gleis; if (soll !== letzte && this.gleis(letzte) && this.einmal(`g${nr}-${i}`)) this.rufe(ich, { typ: 'gleis', ist: letzte, soll }); } }
+    if (x.steht && p) { const i = x.haltNr ?? 0, h = this.halte(p)[i]; if (h) { const soll = this.k.z.umleitung?.[nr]?.[i] ?? h.gleis; if (soll !== letzte && this.gleis(letzte) && this.gleis(soll) && this.einmal(`g${nr}-${i}`)) this.rufe(ich, { typ: 'gleis', ist: letzte, soll }); } }
     if (x.v > 0) { delete z.steht[nr]; if (!r) delete z.naechster[nr]; return; }
     z.steht[nr] ??= jetzt;
     if (r && x.v === 0) {
@@ -315,7 +321,7 @@ export class Funk {
     if (a?.typ === 'gleis') l.push('Ja, das ist richtig.');
     if (x && this.vorHalt(x)) l.push('Sie warten auf eine Kreuzung, noch 5 Minuten.', 'Der Abschnitt ist noch besetzt, es geht gleich weiter.', `Sie dürfen am Halt zeigenden Signal ${this.signalName(this.vorHalt(x)!)} vorbeifahren.`);
     if (x && steht && x.v === 0 && this.wegVon(steht.id)) for (const q of this.k.paket.abschnitte) if (this.gleis(q.id) && q.bahnhof === steht.bahnhof && q !== steht) l.push(`Sie rangieren von Gleis ${this.nummer(steht.id)} über die Rangierhalttafel nach Gleis ${this.nummer(q.id)}.`);
-    const i = x?.haltNr ?? 0, n = p && this.halte(p).slice(i).find(q => !steht || this.gleis(q.gleis)?.bahnhof !== steht.bahnhof); if (n) { const b = this.gleis(n.gleis)?.bahnhof; for (const q of this.k.paket.abschnitte) if (this.gleis(q.id) && q.bahnhof === b && q.id !== n.gleis && (q.bahnsteig || p!.gattung === 'G')) l.push(`${hier} Sie fahren in ${this.bahnhof(b)} nach Gleis ${this.nummer(q.id)} statt Gleis ${this.nummer(n.gleis)}.`); }
+    const i = x?.haltNr ?? 0, n = p && this.halte(p).slice(i).find(q => this.gleis(q.gleis) && (!steht || this.gleis(q.gleis)?.bahnhof !== steht.bahnhof)); if (n) { const b = this.gleis(n.gleis)?.bahnhof; for (const q of this.k.paket.abschnitte) if (this.gleis(q.id) && q.bahnhof === b && q.id !== n.gleis && (q.bahnsteig || p!.gattung === 'G')) l.push(`${hier} Sie fahren in ${this.bahnhof(b)} nach Gleis ${this.nummer(q.id)} statt Gleis ${this.nummer(n.gleis)}.`); }
     l.push('Wo befinden Sie sich?', 'Haben Sie Verspätung?', 'Danke, Ende.'); return l;
   }
   lage() {

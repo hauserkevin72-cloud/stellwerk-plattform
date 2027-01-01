@@ -110,3 +110,13 @@ body > .funk { display: none; position: fixed; top: 0; right: 0; bottom: 0; widt
 .simulation .funkknopf[aria-pressed=true] { background: #1f5c8f; } .simulation .funkknopf.ruft { background: #1c7a33; animation: ruft 1s steps(2, jump-none) infinite; }
 @media (max-width: 760px) { body > .funk { width: 100%; } .funkoffen #app { margin-right: 0; } }
 @media (prefers-reduced-motion: reduce) { .f-rufe button, .funkknopf.ruft { animation: none !important; } }
+
+/* Fahrplan, gehört zur Simulation und nicht zum nachgebildeten Arbeitsplatz. */
+.fahrplan { display: flex; flex-direction: column; min-height: 0; background: #141b22; color: #d8e0e8; font-size: 13px; }
+.fenster-gesamt .fahrplan { flex: 0 0 36%; order: 9; border-top: 1px solid #4a5c6e; } .fenster-fahrplan .fahrplan { height: 100%; }
+.fp-kopf { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 4px 8px; background: #1c2630; }
+.fp-kopf button, .fp-kopf input:not([type]) { background: #2c3a48; color: #fff; border: 1px solid #4a5c6e; padding: 2px 8px; min-height: 26px; } .fp-kopf label { display: flex; gap: 4px; align-items: center; }
+.fp-tafel { flex: 1; min-height: 0; overflow: auto; } .fahrplan table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.fahrplan th { position: sticky; top: 0; background: #24303c; text-align: left; font-weight: 600; } .fahrplan th, .fahrplan td { padding: 3px 8px; white-space: nowrap; border-bottom: 1px solid #26323e; }
+.fahrplan small { margin-left: 6px; color: #9fb0c0; } .fahrplan .nr { font-weight: 700; } .fahrplan .durch { color: #9fb0c0; }
+.fahrplan tr.da { background: #1d3a2a; } .fahrplan tr.spaet .lage { color: #ffb347; font-weight: 700; } .fahrplan tr.weg { opacity: .55; }

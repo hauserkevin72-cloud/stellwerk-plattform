@@ -9,7 +9,7 @@ import type { FahrplanEintrag, Stellwerkspaket } from '../kern/typen.ts';
 const lies = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const G = (nr: string, x: Partial<FahrplanEintrag> = {}): FahrplanEintrag => ({ nr, gattung: 'RB', von: '1TT', nach: '5TH', gleis: '201', einbruch: 99999, abfahrt: 99999, laenge: 55, achsen: 16, vmax: 120, halte: [{ gleis: '201', abfahrt: 99999 }], ...x });
 function neu(fahrplan: FahrplanEintrag[] = []) {
-  const p: Stellwerkspaket = lies('../stellwerke/rottenburg.json'); p.fahrplan = fahrplan; const k = new Kern(p, lies('../profile/l90.json')), f = new Funk(k); k.z.offen = fahrplan.filter(x => x.einbruch < 99999).map(x => x.nr);
+  const p: Stellwerkspaket = lies('../stellwerke/rottenburg.json'); p.fahrplan = fahrplan; p.beginn = 21600; const k = new Kern(p, lies('../profile/l90.json')), f = new Funk(k); k.z.offen = fahrplan.filter(x => x.einbruch < 99999).map(x => x.nr);
   const laufe = (s: number) => { for (let i = 0; i < s * 10; i++) { k.takt(); f.takt(); } };
   const bis = (wann: () => unknown, max = 900) => { for (let i = 0; i < max * 10; i++) { if (wann()) return; k.takt(); f.takt(); } assert.fail('nicht erreicht: ' + JSON.stringify({ z: k.z.zuege, f: k.z.funk, m: k.z.meldungen.slice(-3) })); };
   const ok = (b: string, kf = false) => { const a = k.bediene(b, kf); assert.ok(a.ok, `${b}: ${a.text}`); }, letztes = () => f.z.gespraech!.worte.filter(w => w.wer === 'partner').at(-1)!.text;
@@ -84,4 +84,15 @@ test('Andere Stellen rufen an, Funkzustand übersteht das Speichern', () => {
 
 test('Jeder Vorschlag wird verstanden', () => {
   for (const halt of ['191', '203']) { const { k, f, ruf, letztes } = neu([G('61002', { gattung: 'G' })]); steht(k, halt, { richtung: halt === '191' ? 'west' : 'ost', haltIn: '201' }); ruf('61002'); for (const v of f.vorschlaege()) { f.sage(v); assert.doesNotMatch(letztes(), /nicht verstanden/, v); if (f.z.gespraech!.frage) f.sage('Nein'); } }
+});
+
+test('Wendet der Zug, bleiben Lokführer, Stimme und Gespräch', () => {
+  const a = G('22801', { nach: '201', wird: '22802', abfahrt: 0, halte: [{ gleis: '201', abfahrt: 0 }] }), b = G('22802', { von: '201', nach: '1TT' }), { k, f, ruf, bis, letztes } = neu([a, b]); steht(k, '201', { nr: '22801', richtung: 'west', laenge: 55, haltIn: '201' });
+  ruf('22801'); const vorher = f.z.gespraech!.partner; bis(() => k.z.zuege[0]!.nr === '22802', 400); bis(() => f.z.gespraech!.partner.id === '22802', 2); assert.equal(f.z.gespraech!.partner.person, vorher.person); assert.deepEqual(f.z.gespraech!.partner.stimme, vorher.stimme);
+  f.sage('Wo stehen Sie?'); assert.match(letztes(), /Zug 22802 steht: Rottenburg, Gleis 1/);
+});
+
+test('Ein ganzer Betriebstag mit echtem Fahrplan läuft ohne Fehler, ungestellte Signale führen zu Anrufen', () => {
+  const p: Stellwerkspaket = lies('../stellwerke/rottenburg.json'), k = new Kern(p, lies('../profile/l90.json')), f = new Funk(k); let rufe = 0;
+  for (let i = 0; i < 3 * 36000; i++) { k.takt(); f.takt(); if (f.z.anrufe.length) { rufe++; f.annehmen(); for (const v of [`Fahrdienstleiter`, ...f.vorschlaege().slice(0, 1), 'Ja, das ist richtig', 'Ende']) f.sage(v); f.auflegen(); } if (i % 6000 === 0) JSON.stringify(f.lage()); } assert.ok(rufe > 3);
 });
