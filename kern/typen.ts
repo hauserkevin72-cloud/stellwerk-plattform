@@ -108,7 +108,7 @@ export interface Zustand {
   abschnitte: Record<string, AbschnittZustand>; weichen: Record<string, WeichenZustand>; signale: Record<string, SignalZustand>;
   strecken: Record<string, StreckenZustand>; fahrstrassen: FahrstrassenZustand[]; zuege: ZugZustand[]; offen: string[];
   meldungen: Meldung[]; meldungsNr: number; zaehlwerk: number;
-  lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>; tag?: string;
+  lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>; tag?: string; ris?: RisZustand;
   ereignisse?: EreignisZustand;
   /** Wahre Übergabezeiten an den Grenzen des Stellbereichs. */
   uebergabe?: Record<string, { ein?: number; aus?: number }>;
@@ -116,4 +116,13 @@ export interface Zustand {
 }
 /** Eingaben in LeiDis. `ursachen` ist nach Zug, Betriebsstelle und Fahrstatus geordnet: 32514/TRT/4. */
 export interface LeidisZustand { ursachen: Record<string, number>; bemerkungen: { zug: string; zeit: number; text: string }[] }
+/** Eingaben der Reisendeninformation. `halte` ist nach der Nummer des Halts im Fahrplan geordnet, `seit` ist die Uhrzeit der Prognose, `grund` und `qualitaet` sind Schlüssel aus kern/ris.ts. */
+export interface RisHalt { ausfall?: boolean; prognose?: number; seit?: number; gleis?: string; grund?: number }
+export interface RisFahrt { ausfall?: boolean; qualitaet?: number[]; halte?: Record<number, RisHalt> }
+export interface RisStoerung { nr: number; seit: number; grund: number; text: string }
+/** Zeile der TP-Meldungen: was wann zu einem Zug eingegeben wurde. */
+export interface RisMeldung { zug: string; zeit: number; text: string }
+/** Interne Meldung an Mitarbeiter. `gelesen` nennt je Empfänger die Uhrzeit der Lesebestätigung, sie kann in der Zukunft liegen. */
+export interface RisNachricht { nr: number; zug: string; zeit: number; an: string[]; text: string; gelesen: number[] }
+export interface RisZustand { fahrten: Record<string, RisFahrt>; stoerungen: RisStoerung[]; nr: number; protokoll?: RisMeldung[]; nachrichten?: RisNachricht[] }
 export interface Antwort { ok: boolean; text: string }

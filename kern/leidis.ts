@@ -25,8 +25,8 @@ export interface LeidisMeldung { bst: string; fs: Fs; soll: number; ist?: number
 export interface LeidisVerspaetung { bst: string; fs: Fs; zeit: number; sek: number; code?: number }
 export interface LeidisZug {
   nr: string; gattung: string; linie: string; start: string; ziel: string; rechts: boolean; laenge: number; achsen: number; vmax: number; wird?: string; aus?: string;
-  /** `f` fährt, `x` hat den Stellbereich verlassen. `delta` in Minuten aus der letzten Meldung. */
-  stand: '' | 'f' | 'x'; delta?: number; meldungen: LeidisMeldung[]; verspaetungen: LeidisVerspaetung[]; bemerkungen: { zeit: number; text: string }[];
+  /** `f` fährt, `x` hat den Stellbereich verlassen, `a` fällt nach der Eingabe im RIS aus. `delta` in Minuten aus der letzten Meldung. */
+  stand: '' | 'f' | 'x' | 'a'; delta?: number; meldungen: LeidisMeldung[]; verspaetungen: LeidisVerspaetung[]; bemerkungen: { zeit: number; text: string }[];
 }
 export interface LeidisSperre { art: 'strecke' | 'gleis' | 'weiche' | 'signal'; element: string; von: string; bis: string; gleis?: string }
 export interface LeidisBild { tag: string; stellen: (BetriebsstelleDaten & { gleise: string[] })[]; zuege: LeidisZug[]; stoerfaelle: { nr: number; stoerung: boolean; titel: string; text: string }[]; sperren: LeidisSperre[] }
@@ -53,8 +53,11 @@ export function leidisBild(k: Kern): LeidisBild {
     const melde = (bst: string, fs: Fs, soll: number, ist: number | undefined, g = '', ig?: string) => { m.push({ bst, fs, soll, ...(ist === undefined ? {} : { ist: Math.round(ist) }), sgl: g, ...(ig ? { igl: ig } : {}) }); };
     if (von) { const soll = x.startzeit ?? x.einbruch; melde(von.id, 4, soll, u?.ein === undefined ? undefined : u.ein - x.einbruch + soll); }
     const halte = x.halte ?? [{ gleis: x.gleis, abfahrt: x.abfahrt }];
+    const ris = k.z.ris?.fahrten[x.nr];
     halte.forEach((h, n) => {
       const i = l?.halte[n], hp = 'halt' in h ? h.halt : undefined, bst = stelle(h.gleis, hp), g = hp ? '' : nummer(h.gleis), ig = hp || !i?.gleis ? undefined : nummer(i.gleis), an = 'ankunft' in h ? h.ankunft : undefined;
+      // Fällt nur der Halt aus, fährt der Zug durch. An Haltepunkten gibt es dann keine Meldung.
+      if (ris?.halte?.[n]?.ausfall) { const d = l?.durch?.find(q => bahnhof(q.gleis) === bahnhof(h.gleis)); if (!hp) melde(bst, 5, h.abfahrt, d?.zeit, g, d && nummer(d.gleis)); return; }
       if (n || von) melde(bst, 3, an ?? h.abfahrt - HALTEZEIT, i?.an, g, ig);
       if (n < halte.length - 1 || nach) melde(bst, 4, h.abfahrt, i?.ab, g, ig);
     });
@@ -67,11 +70,11 @@ export function leidisBild(k: Kern): LeidisBild {
     const verspaetungen: LeidisVerspaetung[] = []; let bisher = 0;
     for (const q of m) { if (q.ist === undefined) continue; const d = q.ist - q.soll; if (d - bisher >= KODIERGRENZE) { const code = k.z.leidis?.ursachen[schluessel(x.nr, q)]; verspaetungen.push({ bst: q.bst, fs: q.fs, zeit: q.ist, sek: d - bisher, ...(code ? { code } : {}) }); bisher = d; } else if (d < bisher) bisher = Math.max(0, d); }
     const name = (i: number) => stellen.find(s => s.id === m.at(i)!.bst)!.name;
-    return { nr: x.nr, gattung: x.gattung, linie: x.linie ?? '', start: x.start ?? name(0), ziel: x.ziel ?? name(-1), rechts, laenge: x.laenge, achsen: x.achsen, vmax: x.vmax, ...(x.wird ? { wird: x.wird } : {}), ...(vor ? { aus: vor } : {}), stand: l?.fertig ? 'x' : faehrt ? 'f' : '', ...(letzte >= 0 ? { delta: deltaMin(m[letzte]!.ist! - m[letzte]!.soll) } : {}), meldungen: m, verspaetungen, bemerkungen: (k.z.leidis?.bemerkungen ?? []).filter(b => b.zug === x.nr).map(({ zeit, text }) => ({ zeit, text })) };
+    return { nr: x.nr, gattung: x.gattung, linie: x.linie ?? '', start: x.start ?? name(0), ziel: x.ziel ?? name(-1), rechts, laenge: x.laenge, achsen: x.achsen, vmax: x.vmax, ...(x.wird ? { wird: x.wird } : {}), ...(vor ? { aus: vor } : {}), stand: ris?.ausfall ? 'a' : l?.fertig ? 'x' : faehrt ? 'f' : '', ...(letzte >= 0 ? { delta: deltaMin(m[letzte]!.ist! - m[letzte]!.soll) } : {}), meldungen: m, verspaetungen, bemerkungen: (k.z.leidis?.bemerkungen ?? []).filter(b => b.zug === x.nr).map(({ zeit, text }) => ({ zeit, text })) };
   };
   for (const x of p.fahrplan) fertig.set(x.nr, baue(x));
   // Züge von vor dem Dienstbeginn haben keine Aufzeichnung und deshalb auch keine Prognose.
-  prognose([...fertig.values()].filter(z => z.stand !== 'x' || k.z.uebergabe?.[z.nr]?.aus !== undefined), new Set(stellen.filter(s => s.bahnhof !== undefined || s.strecke !== undefined).map(s => s.id)), new Map(stellen.filter(s => s.strecke !== undefined).map(s => [s.id, zulauf(s.strecke!)])), jetzt);
+  prognose([...fertig.values()].filter(z => z.stand !== 'a' && (z.stand !== 'x' || k.z.uebergabe?.[z.nr]?.aus !== undefined)), new Set(stellen.filter(s => s.bahnhof !== undefined || s.strecke !== undefined).map(s => s.id)), new Map(stellen.filter(s => s.strecke !== undefined).map(s => [s.id, zulauf(s.strecke!)])), jetzt);
 
   const sperren: LeidisSperre[] = [], da = (art: LeidisSperre['art'], element: string, von: string, bis = von, gleis?: string) => sperren.push({ art, element: p.bezirk + element, von, bis, ...(gleis ? { gleis } : {}) });
   for (const a of p.abschnitte) if (k.befahrGesperrt(a.id)) {

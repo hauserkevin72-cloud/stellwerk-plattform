@@ -6,7 +6,7 @@ export interface Lage {
   abschnitte: Record<string, { belegt: boolean; weg: 'zug' | 'rangier' | null; verschluss: { art: 'zug' | 'rangier' | null; flanke: boolean }; befahrsperre: boolean; merk: string[] }>; lkGesperrt: boolean; lkBahnhof: string[];
   weichen: Record<string, WeichenZustand>; signale: Record<string, SignalZustand>; strecken: Record<string, { erlaubnis: string; vorgeblockt: boolean }>;
   fahrstrassen: { id: string; phase: string; start: string; ziel: string; strecke: string | null; art: string; dwegSeit: number | null; signalVerbraucht: boolean }[];
-  zuege: { nr: string; ort: string; halt: boolean; angeboten: boolean }[];
+  zuege: { nr: string; ort: string; halt: boolean; angeboten: boolean; richtung?: Richtung }[];
   meldungen: { nr: number; zeit: number; art: string; text: string; quittiert: boolean }[];
   bue: Record<string, BahnuebergangZustand>;
   ereignisse?: { an: boolean; liste: EreignisAnzeige[] };

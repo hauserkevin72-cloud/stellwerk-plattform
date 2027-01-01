@@ -31,7 +31,7 @@ export function fahrplan(p: FahrplanPaket, zeigen: ((l: FahrplanLage) => void)[]
   zeigen.push(l => {
     if (d.hidden) return; const s = suche.value.trim();
     for (const x of p.fahrplan) {
-      const z = zeilen.get(x.nr)!, [stand, sek] = l.zuglagen[x.nr] ?? ['', 0], min = Math.floor(sek / 60), text = stand === 'x' ? 'durch' : min > 0 ? `+${min} min` : stand === 'f' ? 'pünktlich' : x.einbruch - l.zeit < 600 ? 'kommt' : '';
+      const z = zeilen.get(x.nr)!, [stand, sek] = l.zuglagen[x.nr] ?? ['', 0], min = Math.floor(sek / 60), text = stand === 'a' ? 'fällt aus' : stand === 'x' ? 'durch' : min > 0 ? `+${min} min` : stand === 'f' ? 'pünktlich' : x.einbruch - l.zeit < 600 ? 'kommt' : '';
       z.hidden = (stand === 'x' && !alle.checked) || (s !== '' && !x.nr.includes(s)); const k = [stand === 'f' ? 'da' : stand === 'x' ? 'weg' : '', min > 2 && stand !== 'x' ? 'spaet' : ''].filter(Boolean).join(' '); if (z.className !== k) z.className = k;
       const f = z.lastElementChild!; if (f.textContent !== text) f.textContent = text;
     }

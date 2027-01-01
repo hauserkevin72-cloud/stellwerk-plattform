@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { tagesplan, uebernimm } from '../kern/echtzeit.ts';
 import { Kern } from '../kern/kern.ts';
 import { betriebsstellen, leidisBild, leidisEingabe } from '../kern/leidis.ts';
+import { risEingabe } from '../kern/ris.ts';
 import type { Stellwerkspaket } from '../kern/typen.ts';
 
 const lies = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -37,4 +38,10 @@ test('LeiDis: Zusatzverspätung ab 90 Sekunden lässt sich begründen, falsche E
 test('LeiDis: Sperren stehen mit ihren Betriebsstellen im Bild, der Testbahnhof braucht keine Zusatzdaten', () => {
   const k = um(11, 29); assert.deepEqual(leidisBild(k).sperren, []); k.bediene('ME,X,291'); k.laufe(1); const s = leidisBild(k).sperren; assert.deepEqual([s[0]!.art, s[0]!.von, s[0]!.bis], ['strecke', 'TRT', 'TBIE']);
   const p = lies('../stellwerke/lindental.json') as Stellwerkspaket; assert.equal(betriebsstellen(p).length, 3); const b = leidisBild(new Kern(p, lies('../profile/siemens.json'))); assert.ok(b.zuege.length > 0 && b.zuege.every(z => z.meldungen.length >= 2));
+});
+
+test('LeiDis: Ausfall und Haltausfall aus dem RIS gelten auch hier', () => {
+  const k = um(11, 29); assert.ok(risEingabe(k, { art: 'ausfall', zug: '32591', an: true }).ok); for (const nr of ['32591', '32566']) { assert.equal(zug(k, nr).stand, 'a'); assert.ok(zug(k, nr).meldungen.every(m => m.prog === undefined)); }
+  const h = k.paket.fahrplan.find(x => x.nr === '32521')!.halte!, n = h.findIndex(x => x.abfahrt === 12 * 3600 + 39 * 60); assert.ok(risEingabe(k, { art: 'haltausfall', zug: '32521', halte: [n], an: true }).ok);
+  assert.deepEqual(zug(k, '32521').meldungen.filter(m => m.bst === 'TBIE').map(m => m.fs), [5]); assert.ok(am(k, '32521', 'THB', 3).prog);
 });
