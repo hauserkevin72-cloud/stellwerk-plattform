@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Spiel } from '../server/spiel.ts';
 import { Kern } from '../kern/kern.ts';
 import { beginne, rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import type { Ereignis } from '../kern/typen.ts';
@@ -81,4 +85,15 @@ test('Dauerlauf: viele Zufallsereignisse in beiden Stellwerken lassen sich mit d
     assert.ok(k.z.ereignisse!.nr > 15, String(k.z.ereignisse!.nr)); assert.ok(!meldet(k, /abgesagt|unterbrochen|Arbeitsstelle/));
   }
   assert.equal(arten.size, 8, [...arten].join());
+});
+
+test('Echtzeit: Der Schalter bleibt nach Pause und Tageswechsel an, laufende Ereignisse enden', t => {
+  const ordner = mkdtempSync(join(tmpdir(), 'stw-')), wurzel = fileURLToPath(new URL('..', import.meta.url)); t.after(() => rmSync(ordner, { recursive: true, force: true }));
+  let uhr = Date.parse('2027-01-04T10:00:00+01:00'); const neuesSpiel = () => new Spiel(wurzel, ordner, 'rottenburg', () => new Date(uhr)), s = neuesSpiel();
+  assert.equal(zeigeEreignisse(s.kern).an, false); s.handle('ereignisse', true); beginne(s.kern, { art: 'bauarbeiten', ort: 'gleis', element: '203' }); s.speichere();
+  uhr += 30_000; s.laufe(30); assert.equal(s.kern.z.ereignisse!.liste.length, 1); s.speichere();
+  assert.equal(neuesSpiel().kern.z.ereignisse!.liste.length, 1, 'kurz zu: geht weiter');
+  uhr += 3_600_000; assert.deepEqual(zeigeEreignisse(neuesSpiel().kern), { an: true, liste: [] }, 'lange zu: neuer Dienst');
+  uhr += 24 * 3_600_000; s.laufe(1); assert.deepEqual(zeigeEreignisse(s.kern), { an: true, liste: [] });
+  s.handle('ereignisse', false); uhr += 3_600_000; s.laufe(1); assert.equal(zeigeEreignisse(s.kern).an, false);
 });

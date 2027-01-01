@@ -26,20 +26,20 @@ export class Spiel {
     this.setze(this.paket.echtzeit ? this.ladeEchtzeit() : this.lade()); this.tempo = 1; this.pause = false; this.rest = 0;
   }
   private setze(k: Kern) { this.kern = k; this.paket = k.paket; this.platz = new Bedienplatz(k); this.funk = new Funk(k); this.funk.z.gespraech = null; }
-  /** Nach einer Übernahme gelten Ereignisschalter, Rufliste und laufende Nummern weiter, offene Gespräche und Ereignisse nicht. */
-  private uebergib(alt: Zustand | null, k: Kern) {
-    if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32));
-    if (alt?.funk) k.z.funk = { ...leererFunk(), nr: alt.funk.nr, verlauf: alt.funk.verlauf }; return k;
-  }
   private ladeEchtzeit(): Kern {
     const { tag, zeit } = betriebstag(this.paket, this.jetzt()); let alt = null; try { if (existsSync(this.datei)) alt = json(this.datei); } catch (e) { console.error('Spielstand nicht geladen:', (e as Error).message); }
     if (alt?.version === this.paket.version && alt.tag === tag) { const k = new Kern({ ...this.paket, fahrplan: tagesplan(this.paket, tag) }, this.profil, alt); if (Math.abs(zeit - k.zeit) <= NACHHOLEN) return k; }
-    return this.uebergib(alt, uebernimm(this.paket, this.profil, tag, zeit));
+    return this.dienstbeginn(tag, zeit, alt);
+  }
+  /** Neuer Dienst: Der Schalter für Ereignisse und die Rufliste bleiben, Gespräche und laufende Ereignisse enden. Solange die Automatik fährt, entstehen keine. */
+  private dienstbeginn(tag: string, zeit: number, alt: Zustand | null): Kern {
+    const k = uebernimm(this.paket, this.profil, tag, zeit); if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32));
+    if (alt?.funk) k.z.funk = { ...leererFunk(), nr: alt.funk.nr, verlauf: alt.funk.verlauf }; return k;
   }
   /** Führt die Spieluhr der echten Uhr nach. */
   private folgeUhr() {
     const { tag, zeit } = betriebstag(this.paket, this.jetzt()), rest = zeit - this.kern.zeit;
-    if (tag !== this.kern.z.tag || Math.abs(rest) > NACHHOLEN) { this.neuerTag ||= tag !== this.kern.z.tag; const zw = this.kern.z.zaehlwerk; this.setze(this.uebergib(this.kern.z, uebernimm(this.paket, this.profil, tag, zeit))); this.kern.z.zaehlwerk = zw; return 0; }
+    if (tag !== this.kern.z.tag || Math.abs(rest) > NACHHOLEN) { this.neuerTag ||= tag !== this.kern.z.tag; const zw = this.kern.z.zaehlwerk; this.setze(this.dienstbeginn(tag, zeit, this.kern.z)); this.kern.z.zaehlwerk = zw; return 0; }
     return Math.max(0, Math.round(rest * TAKTE_JE_SEKUNDE));
   }
   private lade(): Kern {
