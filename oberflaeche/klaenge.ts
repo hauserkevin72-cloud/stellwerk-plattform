@@ -35,9 +35,9 @@ function diesel(drehzahl: number, last: number, keim: number): Ton {
     for (let i = 0; i < lang; i++) { const t = i / lang, j = (ab + i) % n; tief[j]! += g * Math.sin(Math.PI * t) * (1 - t); hart[j]! += g * r[j]! * Math.exp(-t * 7); }
   }
   const x = leer(s);
-  misch(x, filter(filter(tief, 'hoch', 28, 0.7, true), 'tief', 240 + 160 * last, 0.8, true), 1);
-  for (const [f, q, g] of [[95, 3, 0.9], [170, 3, 0.5], [310, 3, 0.35]] as const) misch(x, filter(tief, 'band', f, q, true), g);
-  for (const [f, q, g] of [[780, 1.6, 0.5], [1650, 1.8, 0.4], [3100, 2, 0.16]] as const) misch(x, filter(hart, 'band', f, q, true), g);
+  misch(x, filter(filter(tief, 'hoch', 60, 0.7, true), 'tief', 240 + 160 * last, 0.8, true), 1);
+  for (const [f, q, g] of [[110, 3, 0.9], [190, 3, 0.9], [330, 3, 0.8]] as const) misch(x, filter(tief, 'band', f, q, true), g);
+  for (const [f, q, g] of [[780, 1.6, 1], [1650, 1.8, 0.8], [3100, 2, 0.32]] as const) misch(x, filter(hart, 'band', f, q, true), g);
   misch(x, band(s, keim + 2, [[420, 0.8, 0.1], [1100, 0.8, 0.07]]), 0.5 + last);
   return pegel(x, 0.8);
 }

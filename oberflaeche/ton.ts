@@ -4,7 +4,7 @@ import type { Aufbau, Lage } from './gleisbild.ts';
 
 export interface TonAufbau extends Omit<Aufbau, 'signale'> { stellwerk: string; signale: { id: string; art: string; richtung: string; abschnitt: string }[]; bahnhoefe: { id: string; name: string }[]; weichenorte: Record<string, string>; bueorte: Record<string, string> }
 export interface TonWerte { an: boolean; gesamt: number; melde: number; raum: number; draussen: number; ort: string }
-const GRUND: TonWerte = { an: true, gesamt: 0.7, melde: 0.7, raum: 0.4, draussen: 0.6, ort: '' };
+const GRUND: TonWerte = { an: true, gesamt: 0.7, melde: 0.7, raum: 0.4, draussen: 0.7, ort: '' };
 type Gruppe = 'melde' | 'raum' | 'draussen';
 
 /** Lautstärke je nach Entfernung in Metern, am Bahnsteig 1. */
@@ -63,7 +63,7 @@ export class Klangwerk {
     hall.buffer = b; this.ruhe.connect(this.haupt); this.ruhe.connect(hall).connect(anteil).connect(this.haupt); this.stelle(werte, 0);
   }
   puffer(k: Klang) { let b = this.speicher.get(k); if (!b) { const x = KLAENGE[k](); b = this.a.createBuffer(1, x.length, RATE); b.getChannelData(0).set(x); this.speicher.set(k, b); } return b; }
-  stelle(w: TonWerte, t: number) { if (w.ort !== this.werte.ort) this.leeren(t); this.werte = w; const s = (g: GainNode, x: number) => g.gain.setTargetAtTime(x * x, t, 0.05); s(this.haupt, w.an ? w.gesamt * 1.2 : 0); for (const k of ['melde', 'raum', 'draussen'] as const) s(this.gruppe[k], w[k]); }
+  stelle(w: TonWerte, t: number) { if (w.ort !== this.werte.ort) this.leeren(t); this.werte = w; const s = (g: GainNode, x: number) => g.gain.setTargetAtTime(x * x, t, 0.05); s(this.haupt, w.an ? w.gesamt * 1.2 : 0); for (const k of ['melde', 'raum', 'draussen'] as const) s(this.gruppe[k], w[k] * (k === 'draussen' ? 1.3 : 1)); }
   daempfe(an: boolean, t: number) { this.daempfer.gain.setTargetAtTime(an ? 0.08 : 1, t, 0.08); }
   einmal(k: Klang, ziel: AudioNode, t: number, g = 1, tempo = 1, dauer?: number) { const q = this.a.createBufferSource(), v = this.a.createGain(); q.buffer = this.puffer(k); q.playbackRate.value = tempo; v.gain.value = g; q.connect(v).connect(ziel); if (SCHLEIFEN.includes(k)) q.loop = true; q.start(t); if (dauer) { v.gain.setTargetAtTime(0, t + dauer, 0.03); q.stop(t + dauer + 0.3); } q.onended = () => v.disconnect(); }
   /** Dauerton, solange `an` gilt. */
