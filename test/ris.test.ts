@@ -67,9 +67,9 @@ test('RIS: IST-Meldungen an jeder Betriebsstelle, auch bei Durchfahrt, und danac
   fahreBis(k, 18400); assert.equal(fahrt(k, nr).ist[0]!.ort, 'Eyach'); assert.deepEqual([bier().von, bier().spaetAb], ['auto', 0]); nein(k, { art: 'gleis', zug: nr, halte: [0], gleis: '502' }, /hinter sich/);
   fahreBis(k, 20400); const f = fahrt(k, nr); assert.equal(f.stand, 'x'); assert.deepEqual(f.ist.map(i => `${i.ort} ${i.art}`).reverse().filter(x => !/Ankunft/.test(x)), ['Horb Abfahrt', 'Mühlen Abfahrt', 'Eyach Abfahrt', 'Bieringen Abfahrt', 'Bad Niedernau Abfahrt', 'Rottenburg Abfahrt', 'Kiebingen Abfahrt', 'Kilchberg Durchfahrt']); assert.equal(f.ist[0]!.ort, 'Tübingen Hbf'); assert.equal(f.ist.find(i => i.art === 'Durchfahrt')!.code, 'TKC');
 });
-test('RIS: Gestellte Fahrstraße meldet den Gleiswechsel, Nachrichten an Mitarbeiter werden gelesen', () => {
+test('RIS: Gestellte Fahrstraße meldet den Gleiswechsel, Mitarbeiterkommunikation zeigt nur den eingegebenen Text', () => {
   const k = neu(), nr = '32500'; k.laufe(490); assert.ok(k.z.zuege.some(z => z.plan === nr)); const eyach = () => fahrt(k, nr).halte.find(h => h.name === 'Eyach')!.gleisNeu;
   assert.equal(eyach(), undefined); assert.ok(k.bediene('5F.5P2').ok); assert.equal(eyach(), '502');
-  ok(k, { art: 'mitarbeiter', zug: nr, an: ['tf', 'tp'], text: 'Kreuzung in Eyach' }); ok(k, { art: 'gleis', zug: nr, halte: [4], gleis: '201', melden: true, intern: 'Bitte ansagen' }); const n = () => fahrt(k, nr).nachrichten;
-  assert.deepEqual(n().map(m => [m.text, m.gelesen.length, m.gelesen.every(x => x === null)]), [['Rottenburg heute Gleis 1 statt 2. Bitte ansagen', 3, true], ['Kreuzung in Eyach', 2, true]]); k.laufe(90); assert.ok(n().every(m => m.gelesen.every(x => x !== null)));
+  ok(k, { art: 'mitarbeiter', zug: nr, an: ['tf', 'tp'], text: 'Kreuzung in Eyach' }); ok(k, { art: 'gleis', zug: nr, halte: [4], gleis: '201', intern: 'Bitte ansagen' }); const n = () => fahrt(k, nr).nachrichten;
+  assert.deepEqual(n().map(m => m.text), ['Bitte ansagen', 'Kreuzung in Eyach']);
 });

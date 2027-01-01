@@ -169,7 +169,7 @@ export interface RisFahrt { ausfall?: boolean; qualitaet?: number[]; halte?: Rec
 export interface RisStoerung { nr: number; seit: number; grund: number; text: string }
 /** Zeile der TP-Meldungen: was wann zu einem Zug eingegeben wurde. */
 export interface RisMeldung { zug: string; zeit: number; text: string }
-/** Interne Meldung an Mitarbeiter. `gelesen` nennt je Empfänger die Uhrzeit der Lesebestätigung, sie kann in der Zukunft liegen. */
-export interface RisNachricht { nr: number; zug: string; zeit: number; an: string[]; text: string; gelesen: number[] }
+/** Interne Nachricht an Mitarbeiter, so wie sie eingegeben wurde. */
+export interface RisNachricht { nr: number; zug: string; zeit: number; an: string[]; text: string }
 export interface RisZustand { fahrten: Record<string, RisFahrt>; stoerungen: RisStoerung[]; nr: number; protokoll?: RisMeldung[]; nachrichten?: RisNachricht[] }
 export interface Antwort { ok: boolean; text: string }
