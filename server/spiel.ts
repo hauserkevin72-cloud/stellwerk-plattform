@@ -36,7 +36,7 @@ export class Spiel {
   /** Neuer Dienst: Der Schalter für Ereignisse und die Rufliste bleiben, Gespräche und laufende Ereignisse enden. Eingaben im RIS gelten am selben Tag weiter. Solange die Automatik fährt, entstehen keine. */
   private dienstbeginn(tag: string, zeit: number, alt: Zustand | null): Kern {
     const k = uebernimm(this.paket, this.profil, tag, zeit, alt?.version === this.paket.version && alt.tag === tag ? alt.ris : undefined); if (alt?.leidis && alt.version === this.paket.version && alt.tag === tag) k.z.leidis = alt.leidis; if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32));
-    if (alt?.funk) k.z.funk = { ...leererFunk(), nr: alt.funk.nr, verlauf: alt.funk.verlauf }; return k;
+    if (alt?.funk) k.z.funk = { ...leererFunk(), nr: alt.funk.nr, verlauf: alt.funk.verlauf, ...(alt.tag === tag ? { befehlNr: alt.funk.befehlNr ?? 0, befehle: alt.funk.befehle ?? [] } : {}) }; return k;
   }
   /** Führt die Spieluhr der echten Uhr nach. */
   private folgeUhr() {
@@ -62,7 +62,7 @@ export class Spiel {
       case 'ruecknehmen': platz.ruecknehmen(); break; case 'abbrechen': platz.abbrechen(); break; case 'quittieren': kern.quittieren(); break;
       case 'tempo': if (w === 1 || w === 2 || w === 4 || w === 8) this.tempo = w; break; case 'pause': this.pause = w === true; break;
       case 'waehle': { const z = (w ?? {}) as { art?: unknown; id?: unknown }; this.funk.waehle(String(z.art), String(z.id)); break; } case 'nummer': if (typeof w === 'string') this.funk.waehleNummer(w); break;
-      case 'annehmen': this.funk.annehmen(typeof w === 'number' ? w : undefined); break; case 'auflegen': this.funk.auflegen(); break; case 'sage': if (typeof w === 'string') this.funk.sage(w); break;
+      case 'annehmen': this.funk.annehmen(typeof w === 'number' ? w : undefined); break; case 'auflegen': this.funk.auflegen(); break; case 'entwurf': this.funk.setzeEntwurf(w); break; case 'sage': if (typeof w === 'string') this.funk.sage(w); break;
       case 'ereignisse': if (typeof w === 'boolean') { schalteEreignisse(kern, w, Math.floor(Math.random() * 2 ** 32)); this.speichere(); } break;
       case 'entstoerer': if (typeof w === 'number') { rufeEntstoerer(kern, w); this.speichere(); } break;
     }

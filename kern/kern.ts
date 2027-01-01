@@ -484,7 +484,7 @@ export class Kern {
       // Zulässige Geschwindigkeit aus allen Bedingungen voraus
       let erlaubt = Math.min(x.vmax, x.vzul), weg = this.laenge(x.spur.at(-1)!) - x.pos, ort = x.spur.at(-1)!;
       const ziel = (d: number, v: number) => { erlaubt = Math.min(erlaubt, 3.6 * Math.sqrt(kmh(v) ** 2 + 2 * BREMSEN * Math.max(0, d))); };
-      if (x.steht) ziel(0, 0);
+      if (x.steht) ziel(0, 0); for (const l of x.langsam ?? []) if (x.spur.some(id => l.orte.includes(id))) erlaubt = Math.min(erlaubt, l.v);
       for (let n = 0; n < 12 && weg < 2500; n++) {
         if (this.haeltHier(x, ort)) { const h = this.haltepunkt(x, ort); ziel(h === null ? weg - 20 : weg - this.laenge(ort) + h, 0); if (h === null) break; }
         const s = this.signalAn(ort, x.richtung);
@@ -496,6 +496,8 @@ export class Kern {
         if (x.art === 'rangier' && this.paket.halttafeln.some(h => h.abschnitt === ort && h.richtung === x.richtung)) { ziel(weg - 10, 0); break; }
         const next = this.weiter(ort, x.richtung);
         if (!next) { if (this.weichen.has(ort)) ziel(weg - 5, 0); break; }
+        if (x.bueHalt?.includes(next)) { ziel(weg - 10, 0); if (x.v === 0 && !x.wartet && !x.steht && weg < 40 && (x.bueRest = (x.bueRest ?? 15 * TAKTE_JE_SEKUNDE) - 1) <= 0) { x.bueHalt = x.bueHalt.filter(q => q !== next); delete x.bueRest; } break; }
+        for (const l of x.langsam ?? []) if (l.orte.includes(next)) ziel(weg, l.v);
         ort = next; weg += this.laenge(next);
       }
       if (x.wartet) erlaubt = 0;
@@ -519,7 +521,7 @@ export class Kern {
           if (this.weichen.has(von)) { x.pos = this.laenge(von) - 0.1; x.v = 0; break; }
           break; // Zug verlässt den Stellbereich
         }
-        if (s && s.art !== 'sperr' && x.art === 'zug') { const q = this.z.signale[s.id]!; x.vzul = q.vmax || 40; if (x.vorbei === s.id) delete x.vorbei; if (q.begriff.startsWith('Zs')) this.halt(s.id); }
+        if (s && s.art !== 'sperr' && x.art === 'zug') { const q = this.z.signale[s.id]!; x.vzul = q.vmax || 40; if (x.vorbei === s.id) { const n = x.vorbeiWeiter?.shift(); if (n) x.vorbei = n; else { delete x.vorbei; delete x.vorbeiWeiter; } } if (q.begriff.startsWith('Zs')) this.halt(s.id); }
         x.pos -= this.laenge(von); x.spur.push(nach); this.zaehle(nach, x.achsen, 'ein');
         if (x.plan && this.signalAn(nach, x.richtung)?.art === 'ausfahr' && !this.haeltHier(x, nach)) { const l = (this.z.laeufe ??= {})[x.plan] ??= { halte: [] }; (l.durch ??= []).push({ gleis: nach, zeit: this.zeit }); }
         const w = this.weichen.get(nach), wz = this.z.weichen[nach];

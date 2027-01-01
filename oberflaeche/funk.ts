@@ -49,12 +49,12 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void) {
   // Zifferntasten
   const anzeige = el('output'), ziffern = el('section', { className: 'f-ziffern' }, anzeige, el('div', { className: 'f-tasten' }, ...['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Löschen', '0', 'Leeren'].map(t => el('button', { textContent: t, onclick: () => { nummer = t === 'Löschen' ? nummer.slice(0, -1) : t === 'Leeren' ? '' : (nummer + t).slice(0, 12); fehler = ''; neu(); } }))));
 
-  // Gespräch
-  const wer = el('b'), ruf = el('span'), stand = el('span', { className: 'f-dauer' }), worte = el('div', { className: 'f-worte', ariaLive: 'polite' }), texte = el('div', { className: 'f-texte' }), pegel = el('i');
+  // Gespräch: nur Sprechtexte und Eingabe. Wie am echten Gerät wird nichts mitgeschrieben.
+  const wer = el('b'), ruf = el('span'), stand = el('span', { className: 'f-dauer' }), ohne = el('div', { className: 'f-ohne' }, el('span', { textContent: 'Das Sprachpaket fehlt. Die Gegenstelle ist nur zu hören, wenn das Betriebssystem eine deutsche Stimme hat.' }), el('button', { textContent: 'Sprachpaket', onclick: () => geh('sprache') })), texte = el('div', { className: 'f-texte' }), pegel = el('i');
   const zeile = el('input', { placeholder: 'Texteingabe', ariaLabel: 'Nachricht tippen', maxLength: 200, autocomplete: 'off', onkeydown: (e: KeyboardEvent) => { e.stopPropagation(); if (e.key === 'Enter' && zeile.value.trim()) { nimm('sage', zeile.value); zeile.value = ''; } } });
   const sprich = el('button', { className: 'f-taste', textContent: 'Sprechtaste (F8)', onpointerdown: (e: PointerEvent) => { sprich.setPointerCapture(e.pointerId); gehalten = true; }, onpointerup: () => { gehalten = false; }, onpointercancel: () => { gehalten = false; } });
   addEventListener('keydown', e => { if (e.key === 'F8') { e.preventDefault(); gehalten = true; } }); addEventListener('keyup', e => { if (e.key === 'F8') gehalten = false; }); addEventListener('blur', () => { gehalten = false; });
-  const gespraech = el('section', { className: 'f-gespraech' }, el('div', { className: 'f-wer' }, el('span', { textContent: 'Verbindung' }), wer, ruf, stand), worte, el('div', { className: 'f-titel', textContent: 'Sprechtexte' }), texte, el('div', { className: 'f-eingabe' }, sprich, zeile));
+  const gespraech = el('section', { className: 'f-gespraech' }, el('div', { className: 'f-wer' }, el('span', { textContent: 'Verbindung' }), wer, ruf, stand), ohne, el('div', { className: 'f-titel', textContent: 'Sprechtexte' }), texte, el('div', { className: 'f-eingabe' }, sprich, zeile));
 
   // Mikrofon und Stimmen
   const sprache = el('div'), artKnopf = el('button', { onclick: () => { taste = !taste; localStorage.setItem('funkTaste', taste ? '1' : '0'); neu(); } });
@@ -127,8 +127,8 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void) {
     const ab = x.verlauf.some(v => v.art === 'ab' && v.partner.art !== 'notruf'); hoerer.disabled = !!g || !(ruft || (ansicht === 'nummer' ? nummer : wahl)); hoerer.classList.toggle('ruft', ruft); auf.disabled = !g; nochmal.disabled = !!g || !ab; notruf.disabled = sammel.disabled = !!g; mikKnopf.setAttribute('aria-pressed', String(mikAn && bereit)); mikKnopf.disabled = !bereit;
     if (!g) { wortStempel = textStempel = ''; const a = x.anrufe.find(q => q.nr === anruf) ?? x.anrufe[0]; feldName.textContent = a ? a.name : ansicht === 'nummer' ? nummer : wahl?.name ?? ''; feldText.textContent = fehler || (a ? 'Ankommender Ruf' : ansicht === 'nummer' ? '' : wahl ? wahl.ruf : bereit ? 'Teilnehmer wählen' : x.sprache.zustand === 'laedt' ? `Sprachpaket wird geladen: ${x.sprache.anteil} %` : x.sprache.zustand === 'startet' ? 'Spracherkennung startet' : 'Sprachpaket fehlt (Taste Sprache)'); return; }
     wer.textContent = g.art === 'zug' ? `${g.name} Tf` : g.name; ruf.textContent = g.ruf; stand.textContent = g.phase === 'ruft' ? 'wird gerufen' : dauer(g.dauer); feldName.textContent = g.name;
-    const ws = g.worte.map(w => w.nr).join(); if (ws !== wortStempel) { wortStempel = ws; wartet = 0; worte.replaceChildren(...g.worte.map(w => el('p', { className: w.wer }, el('b', { textContent: w.wer === 'fdl' ? 'Fdl' : g.art === 'zug' ? `Tf ${w.name.replace(/\D/g, '')}` : w.name }), el('span', { textContent: w.text })))); worte.scrollTop = worte.scrollHeight; }
-    const ts = x.vorschlaege.join('|'); if (ts !== textStempel) { textStempel = ts; texte.replaceChildren(...x.vorschlaege.map(t => el('button', { textContent: t, onclick: () => nimm('sage', t) }))); }
+    const ws = g.worte.map(w => w.nr).join(); if (ws !== wortStempel) { wortStempel = ws; wartet = 0; }
+    ohne.hidden = bereit; const saetze = ['zug', 'stelle', 'extern'].includes(g.art) && g.worte.some(w => w.wer === 'partner') ? [...x.vorschlaege, 'Bitte wiederholen.'] : x.vorschlaege, ts = saetze.join('|'); if (ts !== textStempel) { textStempel = ts; texte.replaceChildren(...saetze.map(t => el('button', { textContent: t, onclick: () => nimm('sage', t) }))); }
     zeile.disabled = g.phase === 'ruft'; sprich.hidden = !taste || !mikAn || !bereit;
   }
   setInterval(() => {
