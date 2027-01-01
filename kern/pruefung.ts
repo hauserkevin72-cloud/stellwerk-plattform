@@ -42,6 +42,7 @@ export function pruefePaket(p: Stellwerkspaket): string[] {
       const we = w.get(n); if (we && we.spitze === start.richtung && we[x.lagen[n]!] !== ort) f.push(`Fahrstraße ${x.id}: Weiche ${n} liegt falsch`);
       ort = n;
     }
+    for (const [q, t] of Object.entries(x.schutzweichen ?? {})) if (!w.has(q) || ![...x.fahrweg, ...x.durchrutschweg].includes(t.fuer)) f.push(`Fahrstraße ${x.id}: Schutzweiche ${q} ist falsch`);
     for (const q of [...x.flankenschutz, ...x.zwischensignale]) if (!s.has(q)) f.push(`Fahrstraße ${x.id}: Signal ${q} fehlt`);
   }
   for (const x of p.schluessel ?? []) if (a.get(x.abschnitt)?.art !== 'gleis') f.push(`Schlüssel ${x.id}: Gleis ${x.abschnitt} fehlt`);

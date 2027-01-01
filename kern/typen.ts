@@ -19,6 +19,8 @@ export interface FahrstrassenDaten {
   id: string; art: 'zug' | 'rangier'; start: string; ziel: string; vmax: number;
   fahrweg: string[]; durchrutschweg: string[]; lagen: Record<string, Lage>;
   flankenschutz: string[]; zwischensignale: string[]; strecke?: string;
+  /** Schutzweichen: Lage, in der sie eine Fahrt aus der Flanke ablenken. Sie gelten, solange der Abschnitt `fuer` verschlossen ist. */
+  schutzweichen?: Record<string, { lage: Lage; fuer: string }>;
 }
 /** Bahnübergang in Signalabhängigkeit (HP): das deckende Signal kommt erst bei geschlossenem Übergang in Fahrt. */
 export interface BahnuebergangDaten { id: string; name: string; abschnitt: string; schliesszeit: number; oeffnungszeit: number; hoechstzeit: number }
@@ -114,6 +116,8 @@ export interface ZugZustand {
   wartet?: 'nothalt' | 'zustimmung' | 'fertig' | 'befehl';
   /** Kennung des Lokführers. Bleibt beim Wenden gleich, damit auch die Stimme bleibt. */
   tf?: string;
+  /** Angezeigte Zugnummer, wenn sie nicht die richtige ist. Leer heißt gelöscht. */
+  zn?: string;
   /** Halt zeigendes Signal, an dem der Zug auf Befehl vorbeifahren darf. */
   vorbei?: string;
   /** Weitere Signale aus demselben Befehl 1, in der Reihenfolge der Fahrt. */
@@ -138,6 +142,8 @@ export interface Zustand {
   /** Wahre Übergabezeiten an den Grenzen des Stellbereichs. */
   uebergabe?: Record<string, { ein?: number; aus?: number }>;
   schluessel?: Record<string, SchluesselZustand>;
+  /** Zugnummern an den Grenzen: `ein` vom Nachbarn angeboten, `aus` dem Nachbarn angeboten, `fehler` ist die letzte Fehlernummer. */
+  zn?: { ein: Record<string, 'angenommen' | 'geloescht'>; aus: Record<string, { strecke: string; angenommen: boolean; seit: number }>; fehler: number };
   leidis?: LeidisZustand;
   /** Mitgeteilte Gleiswechsel: Zugnummer, Nummer des Halts, neues Gleis. */
   umleitung?: Record<string, Record<number, string>>;

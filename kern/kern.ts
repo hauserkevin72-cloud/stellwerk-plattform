@@ -1,6 +1,8 @@
 import type { Antwort, Bauartprofil, FahrplanEintrag, FahrstrassenDaten, FahrstrassenZustand, Lage, Meldung, Richtung, SignalDaten, SignalZustand, Stellwerkspaket, StreckenDaten, WeichenDaten, Zustand, ZugZustand, AbschnittDaten } from './typen.ts';
 import { pruefePaket } from './pruefung.ts';
 import { taktEreignisse } from './ereignisse.ts';
+import { eingefahren, taktZugnummern, zugnummernbefehl } from './zugnummern.ts';
+import { flanke, type Flanke } from './flankenschutz.ts';
 
 export const TAKTE_JE_SEKUNDE = 10;
 /** Sekunden für Führerstandswechsel und neue Zugnummer. */
@@ -17,6 +19,8 @@ export class Kern {
   readonly paket: Stellwerkspaket; readonly profil: Bauartprofil; z: Zustand;
   private abschnitte: Map<string, AbschnittDaten>; private weichen: Map<string, WeichenDaten>; private signale: Map<string, SignalDaten>;
   private strecken: Map<string, StreckenDaten>; private fstr: Map<string, FahrstrassenDaten>;
+  /** Flankenschutz aus dem Gleisplan: für den Fahrweg und, solange er besteht, für den Durchrutschweg. */
+  private flanken: Map<string, { weg: Flanke; dweg: Flanke }>;
 
   constructor(paket: Stellwerkspaket, profil: Bauartprofil, zustand?: Zustand) {
     const fehler = pruefePaket(paket);
@@ -27,6 +31,7 @@ export class Kern {
     this.abschnitte = new Map(paket.abschnitte.map(x => [x.id, x])); this.weichen = new Map(paket.weichen.map(x => [x.id, x]));
     this.signale = new Map(paket.signale.map(x => [x.id, x])); this.strecken = new Map(paket.strecken.map(x => [x.id, x]));
     this.fstr = new Map(paket.fahrstrassen.map(x => [x.id, x]));
+    this.flanken = new Map(paket.fahrstrassen.filter(x => x.art === 'zug').map(x => { const weg = flanke(paket, x, x.fahrweg); weg.signale = [...new Set([...x.flankenschutz, ...weg.signale])]; return [x.id, { weg, dweg: flanke(paket, x, x.durchrutschweg) }]; }));
     this.z = zustand ?? {
       paket: paket.id, version: paket.version, takt: 0,
       abschnitte: Object.fromEntries([...paket.abschnitte, ...paket.weichen].map(x => [x.id, { zaehler: 0, letzteZaehlung: null, zaehlfehler: 0 }])),
@@ -54,7 +59,9 @@ export class Kern {
     if (i >= 0 && !f.aufgeloest[i]) return 'fahrweg';
     return f.dweg && d.durchrutschweg.includes(id) ? 'dweg' : null;
   }
-  verschlossen(id: string) { return this.z.fahrstrassen.some(f => this.haelt(f, id)); }
+  /** Lage, in der die Fahrstraße die Weiche als Schutzweiche festhält. */
+  private schutzlage(f: FahrstrassenZustand, id: string): Lage | null { const s = this.daten(f.id).schutzweichen?.[id]; return s && this.haelt(f, s.fuer) ? s.lage : null; }
+  verschlossen(id: string) { return this.z.fahrstrassen.some(f => this.haelt(f, id) || this.schutzlage(f, id)); }
   /** Farbe des Fahrwegs im Gleisbild. */
   beansprucht(id: string): 'zug' | 'rangier' | null {
     // Das Band läuft vom Ziel zum Start ein.
@@ -99,6 +106,7 @@ export class Kern {
     const [k, id, ...mehr] = text.split(',') as [string, string, ...string[]];
     if (Object.hasOwn(this.profil.nichtVerfuegbar, k)) return nein('noch nicht verfügbar');
     const b = Object.hasOwn(this.profil.befehle, k) ? this.profil.befehle[k] : undefined;
+    if (b?.element === 'zugnummer') return id ? zugnummernbefehl(this, k, id, mehr) : nein('Element ist unbekannt');
     if (b?.element === 'merkhinweis') return this.merkhinweis(k, id, mehr, kf);
     if (!b || mehr.length) return nein('Befehl ist unbekannt');
     const vorhanden = b.element === 'weiche' ? this.weichen.has(id) : b.element === 'signal' ? this.signale.has(id) : b.element === 'strecke' ? this.strecken.has(id) : b.element === 'lk' ? id === 'LK' || !!this.paket.bahnhoefe?.some(x => x.id === id) : b.element === 'bue' ? Object.hasOwn(this.z.bue, id) : b.element === 'schluessel' ? !!this.paket.schluessel?.some(x => x.id === id) : b.element === 'ziel' ? this.paket.fahrstrassen.some(x => x.ziel === id) : Object.hasOwn(this.z.abschnitte, id);
@@ -300,11 +308,18 @@ export class Kern {
     }
     return s.vorgeblockt || this.belegt(this.strecken.get(d.strecke)!.abschnitt) ? 'Block ist nicht frei' : null;
   }
+  private flankeVon(d: FahrstrassenDaten, dweg: boolean): Pick<Flanke, 'signale' | 'raum'> {
+    const f = this.flanken.get(d.id); if (!f) return { signale: d.flankenschutz, raum: [] };
+    return dweg ? { signale: [...f.weg.signale, ...f.dweg.signale], raum: [...f.weg.raum, ...f.dweg.raum] } : f.weg;
+  }
   private fahrtGrund(f: FahrstrassenZustand, d: FahrstrassenDaten): string | null {
     if (this.z.signale[d.start]!.gesperrt) return 'Startsignal ist gesperrt';
     for (const [id, l] of Object.entries(d.lagen)) if (this.haelt(f, id) && (this.z.weichen[id]!.lage !== l || this.z.weichen[id]!.aufgefahren)) return `Weiche ${id} ist nicht in Endlage`;
+    for (const id of Object.keys(d.schutzweichen ?? {})) { const l = this.schutzlage(f, id), w = this.z.weichen[id]!; if (l && (w.lage !== l || w.aufgefahren)) return `Schutzweiche ${id} ist nicht in Endlage`; }
     if (d.art === 'zug') for (const id of [...d.fahrweg, ...d.durchrutschweg]) if (this.belegt(id)) return `Abschnitt ${id} ist besetzt`;
-    for (const q of d.flankenschutz) if (this.z.signale[q]!.begriff !== 'Halt') return `Flankenschutz durch ${q} fehlt`;
+    const schutz = this.flankeVon(d, f.dweg);
+    for (const q of schutz.signale) if (this.z.signale[q]!.begriff !== 'Halt') return `Flankenschutz durch ${q} fehlt`;
+    for (const q of schutz.raum) if (this.belegt(q)) return `Flankenschutzraum ${q} ist besetzt`;
     for (const u of this.uebergaenge) if (this.haelt(f, u.abschnitt) === 'fahrweg' && !this.z.bue[u.id]!.zu && !this.z.bue[u.id]!.frei) return `Bahnübergang ${u.name} ist nicht geschlossen`;
     return this.blockGrund(d);
   }
@@ -331,14 +346,19 @@ export class Kern {
       if (h === 'dweg' && this.daten(f.id).ziel === d.start && d.fahrweg.includes(id) && (d.lagen[id] === this.daten(f.id).lagen[id])) continue;
       return nein(`Abschnitt ${id} ist durch ${f.id} verschlossen`);
     }
+    const schutz = Object.entries(d.schutzweichen ?? {}).map(([id, s]) => [id, s.lage] as const);
+    for (const f of this.z.fahrstrassen) {
+      for (const id of wege) { const l = this.schutzlage(f, id); if (l && l !== d.lagen[id]) return nein(`Weiche ${id} gibt Flankenschutz für ${f.id}`); }
+      for (const [id, l] of schutz) { const h = this.haelt(f, id) ? this.daten(f.id).lagen[id] : this.schutzlage(f, id); if (h && h !== l) return nein(`Schutzweiche ${id} ist durch ${f.id} verschlossen`); }
+    }
     if (d.art === 'zug') for (const id of wege) if (this.belegt(id)) return nein(`Abschnitt ${id} ist besetzt`);
     for (const f of this.z.fahrstrassen) {
-      if (this.daten(f.id).flankenschutz.includes(d.start)) return nein(`Startsignal gibt Flankenschutz für ${f.id}`);
+      if (this.flankeVon(this.daten(f.id), f.dweg).signale.includes(d.start)) return nein(`Startsignal gibt Flankenschutz für ${f.id}`);
     }
-    for (const q of d.flankenschutz) if (this.z.signale[q]!.begriff !== 'Halt' || this.z.fahrstrassen.some(f => this.daten(f.id).start === q)) return nein(`Flankenschutz durch ${q} fehlt`);
+    for (const q of this.flankeVon(d, true).signale) if (this.z.signale[q]!.begriff !== 'Halt' || this.z.fahrstrassen.some(f => this.daten(f.id).start === q)) return nein(`Flankenschutz durch ${q} fehlt`);
     const stellen: [string, Lage][] = [];
-    for (const id of wege) {
-      const w = this.z.weichen[id]; if (!w) continue; const soll = d.lagen[id]!;
+    for (const [id, soll] of [...wege.map(id => [id, d.lagen[id]!] as const), ...schutz]) {
+      const w = this.z.weichen[id]; if (!w) continue;
       if (w.aufgefahren) return nein(`Weiche ${id} ist aufgefahren`);
       if (w.soll === soll && (w.lage === soll || w.rest > 0)) continue;
       if (this.laufketteGesperrt(this.weichen.get(id)!.bahnhof)) return nein('Weichenlaufkette ist gesperrt');
@@ -363,7 +383,7 @@ export class Kern {
     for (const f of [...this.z.fahrstrassen]) {
       const d = this.daten(f.id), s = this.z.signale[d.start]!;
       if (f.phase === 'lauf') {
-        if (Object.entries(d.lagen).every(([id, l]) => this.z.weichen[id]!.lage === l)) { f.phase = 'verschlossen'; f.seit = this.z.takt; }
+        if ([...Object.entries(d.lagen), ...Object.entries(d.schutzweichen ?? {}).map(([id, s]) => [id, s.lage] as const)].every(([id, l]) => this.z.weichen[id]!.lage === l)) { f.phase = 'verschlossen'; f.seit = this.z.takt; }
         continue;
       }
       if (f.phase === 'verschlossen') {
@@ -428,10 +448,6 @@ export class Kern {
         const ausfahrend = this.z.zuege.some(x => x.spur.includes(d.abschnitt) && x.richtung === d.seite);
         if (ausfahrend) s.vorgeblockt = true; else if (s.vorgeblockt && frei) s.vorgeblockt = false;
       } else if (frei && !d.gegen) {
-        // Der Nachbar gibt die Erlaubnis zurück, wenn er in den nächsten fünf Minuten keinen Zug hat.
-        const eigener = this.paket.fahrplan.some(x => x.von === id && this.kommt(x.nr) && x.einbruch - this.zeit < 300);
-        const gebraucht = this.paket.fahrplan.some(x => x.nach === id && this.z.zuege.some(q => q.plan === x.nr && (!d.bahnhof || this.bahnhofVon(q.spur.at(-1)!) === d.bahnhof)));
-        if (!eigener && gebraucht) { s.erlaubnis = 'eigen'; this.meldung('betrieb', `Erlaubnis von ${d.nachbar} erhalten`); }
         const p = this.paket.fahrplan.find(x => x.von === id && this.kommt(x.nr) && x.einbruch <= this.zeit && !this.z.zurueck?.includes(x.nr));
         if (p && s.erlaubnis === 'nachbar' && !this.befahrGesperrt(d.abschnitt)) {
           this.lasseEin(p, d);
@@ -442,11 +458,10 @@ export class Kern {
   private lasseEin(p: FahrplanEintrag, d: StreckenDaten) {
     this.z.offen = this.z.offen.filter(x => x !== p.nr);
     this.setzeZug({ nr: p.nr, art: 'zug', richtung: d.seite === 'west' ? 'ost' : 'west', laenge: p.laenge, achsen: p.achsen, vmax: p.vmax, abschnitt: d.abschnitt, haltIn: this.haltGleis(p, 0) ?? p.gleis, plan: p.nr });
-    (this.z.uebergabe ??= {})[p.nr] = { ein: this.zeit }; this.meldung('betrieb', d.abstell ? `Zug ${p.nr} kommt aus der ${d.nachbar}` : `Zugmeldung: Zug ${p.nr} ${d.nachbar} ab`);
+    (this.z.uebergabe ??= {})[p.nr] = { ein: this.zeit }; this.meldung('betrieb', d.abstell ? `Zug ${p.nr} kommt aus der ${d.nachbar}` : `Zugmeldung: Zug ${p.nr} ${d.nachbar} ab`); if (!d.abstell) eingefahren(this, p.nr);
   }
 
   // ---------- Züge ----------
-  private bahnhofVon(id: string) { return (this.abschnitte.get(id) ?? this.weichen.get(id))?.bahnhof; }
   /** Gleis des n-ten Halts, nach einer Mitteilung an den Zug das neue. */
   private haltGleis(p: FahrplanEintrag | undefined, n: number) { return p ? this.z.umleitung?.[p.nr]?.[n] ?? p.halte?.[n]?.gleis ?? null : null; }
   /** Zug ist noch nicht da und fällt nach der Reisendeninformation nicht aus. */
@@ -556,6 +571,6 @@ export class Kern {
     }
   }
 
-  takt() { this.z.takt++; this.taktWeichen(); this.taktSignale(); this.taktStrecken(); this.taktZuege(); this.taktUebergaenge(); this.taktSchluessel(); this.taktFahrstrassen(); taktEreignisse(this); }
+  takt() { this.z.takt++; this.taktWeichen(); this.taktSignale(); taktZugnummern(this); this.taktStrecken(); this.taktZuege(); this.taktUebergaenge(); this.taktSchluessel(); this.taktFahrstrassen(); taktEreignisse(this); }
   laufe(sekunden: number) { for (let i = 0; i < sekunden * TAKTE_JE_SEKUNDE; i++) this.takt(); }
 }

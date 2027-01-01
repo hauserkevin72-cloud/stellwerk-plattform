@@ -28,6 +28,6 @@ const paket: Stellwerkspaket = {
   abschnitte: horb.abschnitte, weichen: horb.weichen, signale: horb.signale, halttafeln: horb.halttafeln, strecken: horb.strecken, fahrstrassen: horb.fahrstrassen,
   fahrplan: fahrplanHorb(new Date('2027-01-14T00:00Z')), fahrplanjahr: fahrplanjahr(), echtzeit: true, ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
   quelle: 'Gleise, Weichen, Signale: © OpenStreetMap-Mitwirkende, ODbL 1.0, Stand 31.12.2026. Fahrplan: Kursbuch 2027, Tabellen 740 und 774, Abfahrtstafel Horb',
-  annahmen: ['Rottweil selbst und weitere ferngesteuerte Bahnhöfe fehlen noch', 'Bauart L90 für die Anzeige, der Hersteller in Horb ist nicht bekannt', ...horb.annahmen, 'Kilometer und Lage der Betriebsstellen in LeiDis'],
+  annahmen: ['Rottweil selbst und weitere ferngesteuerte Bahnhöfe fehlen noch', ...horb.annahmen, 'Kilometer und Lage der Betriebsstellen in LeiDis'],
 };
 writeFileSync(new URL('../stellwerke/rottweil.json', import.meta.url), JSON.stringify(paket) + '\n');

@@ -22,11 +22,14 @@ export function fahreBis(k: Kern, bis: number) {
   while (k.zeit < bis) {
     k.laufe(Math.min(1, bis - k.zeit));
     for (const p of plan.values()) if (k.kommt(p.nr) && p.einbruch - k.zeit < 60 && k.z.strecken[p.von]?.erlaubnis === 'eigen' && !strecken.find(s => s.id === p.von)!.abstell) k.bediene('EA,' + p.von);
+    for (const p of plan.values()) if (k.kommt(p.nr) && p.einbruch - k.zeit < 110 && !k.z.zn?.ein[p.nr] && strecken.some(s => s.id === p.von && !s.abstell)) k.bediene('ANN,' + p.von);
     for (const x of k.z.zuege.toSorted((a, b) => Number(b.steht) - Number(a.steht))) { // erst ausfahren lassen, dann einfahren
       const p = plan.get(x.plan!); if (!p) continue;
       const ort = x.spur.at(-1)!, a = abschnitt.get(ort), signal = k.paket.signale.find(q => q.abschnitt === ort && q.richtung === x.richtung && q.art !== 'sperr'); if (!a || !signal) continue;
       const s = strecken.find(q => q.abschnitt === ort && q.seite !== x.richtung); // Ende der Strecke in Fahrtrichtung
       if (s && a.laenge - x.pos < 2000) { const g = [...p.halte ?? [], ...p.durchfahrten ?? []].find(h => { const b = abschnitt.get(h.gleis); return b?.art === 'gleis' && b.bahnhof === s.bahnhof; })?.gleis; if (g) stelle(signal.id, g); }
+      const aus = strecken.find(q => q.id === p.nach && !q.gegen && !q.abstell); // Dem Nachbarn anbieten, sobald der Zug im letzten Bahnhof ist.
+      if (aus && !k.z.zn?.aus[x.nr] && a.bahnhof === aus.bahnhof) k.bediene(`ANB,${ort},${aus.id}`);
       if (a.art === 'gleis' && a.vorfeld) { const g = p.halte?.slice(x.haltNr ?? 0).find(h => abschnitt.get(h.gleis)?.art === 'gleis')?.gleis ?? p.nach; stelle(signal.id, g); }
       else if (a.art === 'gleis' && p.nach !== ort) { const h = p.halte?.find(q => q.gleis === ort); if (!h || k.zeit >= h.abfahrt - 60) stelle(signal.id, strecken.some(q => q.id === p.nach && q.bahnhof === a.bahnhof) ? p.nach : strecken.find(q => q.bahnhof === a.bahnhof && q.seite === x.richtung)!.id); }
     }

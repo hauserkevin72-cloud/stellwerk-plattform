@@ -1,3 +1,4 @@
+import type { Anbietefeld } from '../kern/zugnummern.ts';
 import type { Ansicht, BahnuebergangDaten, BahnuebergangZustand, Punkt, Richtung, SignalZustand, WeichenZustand, SchluesselDaten, SchluesselZustand } from '../kern/typen.ts';
 import type { EreignisAnzeige } from '../kern/ereignisse.ts';
 
@@ -6,14 +7,15 @@ export interface Lage {
   abschnitte: Record<string, { belegt: boolean; weg: 'zug' | 'rangier' | null; verschluss: { art: 'zug' | 'rangier' | null; flanke: boolean }; befahrsperre: boolean; merk: string[] }>; lkGesperrt: boolean; lkBahnhof: string[];
   weichen: Record<string, WeichenZustand>; signale: Record<string, SignalZustand>; strecken: Record<string, { erlaubnis: string; vorgeblockt: boolean }>;
   fahrstrassen: { id: string; phase: string; start: string; ziel: string; strecke: string | null; art: string; dwegSeit: number | null; signalVerbraucht: boolean }[];
-  zuege: { nr: string; ort: string; halt: boolean; angeboten: boolean; richtung?: Richtung }[];
+  /** Zugnummern an den Grenzen, je Strecke. */ anbieten?: Record<string, Anbietefeld[]>;
+  zuege: { nr: string; zn?: string; ort: string; halt: boolean; angeboten: boolean; richtung?: Richtung }[];
   meldungen: { nr: number; zeit: number; art: string; text: string; quittiert: boolean }[];
   bue: Record<string, BahnuebergangZustand>; schluessel?: Record<string, SchluesselZustand>;
   ereignisse?: { an: boolean; liste: EreignisAnzeige[] };
   platz: { eingabe: string; kf: number; antwort: { ok: boolean; text: string } | null };
 }
-export interface Aufbau { signale: { id: string; art: string; richtung: Richtung; sb?: string }[]; strecken: { id: string; seite: Richtung; abschnitt: string; gegen?: string }[]; halttafeln: { id: string }[]; bahnuebergaenge?: BahnuebergangDaten[]; schluessel?: SchluesselDaten[]; fahrstrassen?: { id: string; fahrweg: string[]; durchrutschweg: string[] }[] }
-export type Treffer = { art: 'signal' | 'weiche' | 'ziel' | 'abschnitt' | 'bue' | 'bahnhof' | 'schluessel'; id: string; unten: boolean };
+export interface Aufbau { signale: { id: string; art: string; richtung: Richtung; sb?: string }[]; strecken: { id: string; seite: Richtung; abschnitt: string; gegen?: string; abstell?: boolean }[]; halttafeln: { id: string }[]; bahnuebergaenge?: BahnuebergangDaten[]; schluessel?: SchluesselDaten[]; fahrstrassen?: { id: string; fahrweg: string[]; durchrutschweg: string[] }[] }
+export type Treffer = { art: 'signal' | 'weiche' | 'ziel' | 'abschnitt' | 'bue' | 'bahnhof' | 'schluessel' | 'erlaubnis' | 'anbieten'; id: string; unten: boolean };
 
 /** Zeichnet ein Gleisbild allein aus den Daten der Ansicht. */
 export class Gleisbild {
@@ -80,7 +82,7 @@ export class Gleisbild {
       if (aus2) { c.fillStyle = this.f.zug!; c.beginPath(); c.arc(p[0] - 26 * k, y, 5 * k, 0, 7); c.fill(); }
       this.text(id, [p[0], y - 28 * k], this.f.text!, 15 * (this.lupe ? 1 : 0.8));
     }
-    for (const z of l.zuege) { const p = this.a.zugnummern[z.ort]; if (p && !(z.angeboten && (l.abschnitte[z.ort]!.belegt || !blink))) { const g = this.lupe ? 17 : 11; c.fillStyle = this.f.grund!; c.font = `${g}px Arial`; const b = c.measureText(z.nr).width + 8; c.fillRect(p[0] - b / 2, p[1] - g * 0.7, b, g * 1.4); this.text(z.nr, p, z.halt ? this.f.zugnummerHalt! : this.f.zugnummer!, g); } }
+    for (const q of l.zuege) { const p = this.a.zugnummern[q.ort], fest = q.angeboten && Object.values(l.anbieten ?? {}).flat().some(x => x.zn === q.nr && x.angenommen), z = { ...q, nr: q.zn ?? q.nr }; if (p && z.nr && !(z.angeboten && (l.abschnitte[z.ort]!.belegt || (!blink && !fest)))) { const g = this.lupe ? 17 : 11; c.fillStyle = this.f.grund!; c.font = `${g}px Arial`; const b = c.measureText(z.nr).width + 8; c.fillRect(p[0] - b / 2, p[1] - g * 0.7, b, g * 1.4); this.text(z.nr, p, z.halt ? this.f.zugnummerHalt! : this.f.zugnummer!, g); } }
     for (const t of this.a.texte) this.text(t.text, t.ort, this.f.text!, this.lupe ? 20 : 13, 'left');
   }
 
@@ -89,7 +91,7 @@ export class Gleisbild {
     const x = (px - this.dx) / this.m, y = (py - this.dy) / this.m, k = this.lupe ? 1 : 0.62; let best: Treffer | null = null, d = 26 * k;
     const pruefe = (qx: number, qy: number, t: Treffer) => { const e = Math.hypot(qx - x, qy - y); if (e < d) { d = e; best = t; } };
     for (const s of this.auf.signale) { const p = this.a.signale[s.id]; if (!p) continue; const v = s.richtung === 'ost' ? 1 : -1, sy = p[1] + 24 * k * v; pruefe(p[0], sy, { art: 'signal', id: s.id, unten: s.art === 'sperr' || (this.lupe && (y - sy) * v > 5) }); }
-    for (const [id, p] of Object.entries(this.a.ziele)) pruefe(p[0], p[1] + (this.auf.strecken.some(s => s.id === id) ? -28 * k : 20), { art: 'ziel', id, unten: false });
+    for (const [id, p] of Object.entries(this.a.ziele)) { const st = this.auf.strecken.some(s => s.id === id); pruefe(p[0], p[1] + (st ? -56 * k : 20), { art: 'ziel', id, unten: false }); if (st) pruefe(p[0], p[1] - 28 * k, { art: 'erlaubnis', id, unten: false }); }
     for (const [id, p] of Object.entries(this.a.weichen)) pruefe(p.spitze[0] + (p.plus[0] - p.spitze[0]) * 0.3, p.spitze[1], { art: 'weiche', id, unten: false });
     if (!best) for (const [id, p] of Object.entries(this.a.gleise)) if (x >= p[0]![0] && x <= p.at(-1)![0] && Math.abs(y - p[0]![1]) < 12 * k) best = { art: 'abschnitt', id, unten: false };
     return best;

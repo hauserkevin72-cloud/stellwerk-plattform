@@ -61,3 +61,8 @@ test('Horb: Alle Signale, Weichen und Gleise stehen im Bild, jedes Element gibt 
   for (const s of p.signale) { assert.ok(a.bereichsuebersicht.signale[s.id], s.id); assert.ok(a.lupen.some(l => l.signale[s.id]), `${s.id} in keiner Lupe`); } for (const id of ids) assert.ok(a.bereichsuebersicht.gleise[id] || a.bereichsuebersicht.weichen[id], id);
   for (const l of [...a.lupen, a.bereichsuebersicht]) for (const id of [...Object.keys(l.gleise), ...Object.keys(l.weichen)]) assert.ok(ids.has(id), id);
 });
+
+test('Horb: Schutzweichen laufen mit in die abweisende Lage und sind bis zur Auflösung verschlossen', () => {
+  const k = leer(); ok(k, '18A.18ZR2'); k.laufe(10); assert.equal(k.z.weichen['18W2']!.lage, 'plus'); ab(k, 'WU,18W2', /verschlossen/); ab(k, '18AA.18ZR2', /verschlossen|Flankenschutz/); ok(k, '18P3.18TET');
+  const s = leer(); ok(s, '18AA.18ZR2'); ab(s, '18P3.18TET', /verschlossen|Flankenschutz/);
+});
