@@ -1,5 +1,6 @@
 import type { Kern } from './kern.ts';
 import type { AbschnittDaten, FahrplanEintrag, FunkPartner, FunkWort, FunkZustand, HalttafelDaten, Anliegen, Rangierauftrag, Richtung, StreckenDaten, ZugZustand } from './typen.ts';
+import { rufeEntstoerer, zeigeEreignisse } from './ereignisse.ts';
 import { zuglage } from './zuglage.ts';
 import { findeZug, hoere, sprechform, type Gehoert } from './sprache.ts';
 
@@ -58,6 +59,7 @@ export class Funk {
   private partner(art: string, id: string): FunkPartner | null {
     if (art === 'zug') return this.erreichbar().includes(id) ? this.partnerZug(id) : null;
     if (art === 'stelle') { const s = this.nachbarn().find(x => x.id === id); return s ? this.partnerStelle(s) : null; }
+    if (art === 'extern' && id === 'instandhaltung') return { art: 'extern', id, name: 'Instandhaltung', ruf: '71200', person: 'Engel', stimme: this.stimme('instandhaltung', 2) };
     if (art === 'gruppe') return { art: 'gruppe', id: 'alle', name: 'Alle Tf im Bereich', ruf: '200', person: '', stimme: this.stimme('g', 0) };
     return art === 'notruf' ? { art: 'notruf', id: 'notruf', name: 'Notruf Strecke', ruf: '299', person: '', stimme: this.stimme('g', 0) } : null;
   }
@@ -79,6 +81,7 @@ export class Funk {
   waehleNummer(n: string) {
     const z = n.replace(/\D/g, ''); if (!z) return false; if (z === '299') { this.waehle('notruf', 'notruf'); return true; } if (z === '200') { this.waehle('gruppe', 'alle'); return true; }
     const nr = this.erreichbar().find(x => x === z || `2${x}01` === z); if (nr) { this.waehle('zug', nr); return true; }
+    if (z === '71200') { this.waehle('extern', 'instandhaltung'); return true; }
     const s = this.nachbarn().find(x => this.partnerStelle(x).ruf === z); if (s) this.waehle('stelle', s.id); return !!s;
   }
   annehmen(nr?: number) {
@@ -115,6 +118,7 @@ export class Funk {
     if (g.frage && NEIN.test(h.text)) { g.frage = null; if (!h.gleise.length && !RANGIER.test(h.text)) { this.sagt('Verstanden, der Auftrag gilt nicht. Bitte nennen Sie ihn noch einmal.'); return; } }
     else if (g.frage && (JA.test(h.text) || (ENDE.test(h.text) && !h.gleise.length))) { const f = g.frage; this.gilt(); this.ende(f.typ === 'rangieren' ? `Verstanden. ${this.startHinweis(f.auftrag)} Ende.` : 'Verstanden. Ende.'); return; }
     if (g.partner.art === 'zug') this.anZug(h); else if (g.partner.art === 'stelle') this.anStelle(h);
+    else if (!g.anliegen) this.anInstandhaltung(h);
     else if (JA.test(h.text) || ENDE.test(h.text) || /verstanden|gut|alles klar|mache ich|notiert/.test(h.text)) this.ende('Danke, auf Wiederhören.'); else this.sagt('Haben Sie die Meldung verstanden?');
   }
 
@@ -257,6 +261,27 @@ export class Funk {
     this.sagt(GRUSS.test(t) ? 'Was gibt es?' : 'Das habe ich nicht verstanden. Bitte wiederholen Sie.');
   }
 
+  // ---------- Störungen und Bauarbeiten ----------
+  private stoerungen() { const l = zeigeEreignisse(this.k).liste; return l.filter(e => e.rufen).map(e => ({ nr: e.nr, ort: e.titel.replace(/^[^:]+: /, '') })); }
+  private anInstandhaltung(h: Gehoert) {
+    const l = this.stoerungen(), e = l.length > 1 ? l.find(q => { const o = hoere(q.ort); return o.worte.some(w => w.length > 4 && h.worte.includes(w)) && (!h.zahlen.length || o.zahlen.some(z => h.zahlen.includes(z))); }) : l[0];
+    if (ENDE.test(h.text) && !/stör|gestört/.test(h.text)) { this.ende('Alles klar, auf Wiederhören.'); return; }
+    if (!l.length) { this.sagt('Mir liegt keine offene Störung vor, für die ein Entstörer gebraucht wird.'); return; }
+    if (!e) { this.sagt(`Welche Störung meinen Sie: ${l.map(q => q.ort).join(' oder ')}?`); return; }
+    if (!/stör|gestört|entstörer|weiche|signal|übergang|schick|brauch/.test(h.text)) { this.sagt('Was für eine Störung haben Sie?'); return; }
+    rufeEntstoerer(this.k, e.nr); this.ende(`Ich wiederhole: Störung an ${e.ort}. Ein Entstörer macht sich auf den Weg. Ende.`);
+  }
+  /** Bautrupp und Entstörer melden sich selbst, wenn sie eine Sperrung brauchen oder fertig sind. */
+  private beobachteArbeiten() {
+    const s = this.k.z.ereignisse; if (!s?.an) return; const anzeige = zeigeEreignisse(this.k).liste;
+    for (const e of s.liste) {
+      const a = anzeige.find(q => q.nr === e.nr)!, ort = a.titel.replace(/^[^:]+: /, ''), bau = e.art === 'bauarbeiten', min = Math.max(1, Math.round(e.rest / SEK / 60));
+      const text = e.phase === 'sperren' && a.befehl ? `${bau ? 'Wir wollen mit den Arbeiten beginnen' : 'Ich bin vor Ort'}. Bitte sperren Sie ${ort}, voraussichtlich ${min === 1 ? 'eine Minute' : `${min} Minuten`}.` : e.phase === 'fertig' && a.befehl ? `Die Arbeiten sind beendet: ${ort}. Die Sperrung kann aufgehoben werden.` : '';
+      if (text && this.einmal(`a${e.nr}-${e.phase}`)) { this.z.anrufe = this.z.anrufe.filter(q => q.partner.id !== `arbeit${e.nr}`); this.melde({ id: `arbeit${e.nr}`, name: bau ? 'Bauleitung' : 'Entstörer', text }); }
+    }
+    this.z.anrufe = this.z.anrufe.filter(a => !a.partner.id.startsWith('arbeit') || s.liste.some(e => `arbeit${e.nr}` === a.partner.id));
+  }
+
   // ---------- Gruppenruf und Notruf ----------
   private anAlle(h: Gehoert) {
     const zuege = this.k.z.zuege, g = this.z.gespraech!;
@@ -278,6 +303,7 @@ export class Funk {
     }
     if (jetzt % SEK) return;
     for (const a of [...z.anrufe]) if (jetzt - a.seit > 60 * SEK && !g) { z.anrufe = z.anrufe.filter(x => x !== a); this.verlauf(a.partner, 'verpasst'); z.naechster[a.partner.id] = jetzt + 60 * SEK; if (a.anliegen.typ === 'meldung') this.k.meldung('betrieb', `${a.partner.name}: ${a.anliegen.text}`); }
+    this.beobachteArbeiten();
     for (const x of this.k.z.zuege) { const alt = z.nummern[x.tf ?? x.nr]; z.nummern[x.tf ?? x.nr] = x.nr; if (alt && alt !== x.nr) this.umbenannt(alt, x.nr); }
     for (const x of this.k.z.zuege) this.beobachte(x, jetzt);
     for (const s of this.nachbarn()) if (this.k.z.strecken[s.id]!.erlaubnis === 'eigen') for (const p of this.k.paket.fahrplan) if (p.von === s.id && this.k.z.offen.includes(p.nr) && !this.k.z.zurueck?.includes(p.nr) && p.einbruch - this.k.zeit <= 60 && this.einmal(`e${p.nr}`)) this.rufe(this.partnerStelle(s), { typ: 'erlaubnis', zug: p.nr });
@@ -313,7 +339,7 @@ export class Funk {
     if (g.partner.art === 'notruf') return ['Betriebsgefahr, alle Fahrten sofort anhalten!']; if (g.partner.art === 'gruppe') return ['Nothaltauftrag ist aufgehoben, Fahrt fortsetzen.', 'Betriebsgefahr, alle Fahrten sofort anhalten!'];
     if (g.frage) return ['Ja, das ist richtig.', 'Nein, das ist falsch.'];
     if (g.richtung === 'an' && !g.worte.length) return [`Fahrdienstleiter ${this.ort}.`];
-    if (g.partner.art === 'extern') return ['Verstanden, danke.'];
+    if (g.partner.art === 'extern') return g.anliegen ? ['Verstanden, danke.'] : [...this.stoerungen().map(s => `Störung an ${s.ort}, bitte einen Entstörer schicken.`), 'Danke, Ende.'];
     if (g.partner.art === 'stelle') { const s = this.nachbarn().find(q => q.id === nr)!, kommt = this.k.paket.fahrplan.find(p => p.von === nr && this.k.z.offen.includes(p.nr)), geht = this.k.z.zuege.find(q => this.plan(q.nr)?.nach === s.id); return [...(a?.typ === 'erlaubnis' ? ['Ja, Sie bekommen die Erlaubnis.'] : []), ...(geht ? [`Wird Zug ${geht.nr} angenommen?`] : []), ...(kommt ? [`Wann kommt Zug ${kommt.nr}?`, this.k.z.zurueck?.includes(kommt.nr) ? `Zug ${kommt.nr} kann kommen.` : `Bitte Zug ${kommt.nr} zurückhalten.`] : []), 'Danke, Ende.']; }
     const r = this.z.rang[nr]; if (x?.wartet === 'nothalt') return ['Sie dürfen die Fahrt fortsetzen.'];
     if (r) return r.phase === 'kehrt' ? [`Fahrweg nach Gleis ${this.nummer(r.ziel)} ist eingestellt, Zustimmung zur Fahrt.`, 'Bitte noch warten.'] : ['Verstanden, Ende.'];
@@ -328,7 +354,7 @@ export class Funk {
     const { anrufe, gespraech: g, verlauf } = this.z;
     return { ort: this.ort, anrufe: anrufe.map(a => ({ nr: a.nr, name: a.partner.name, ruf: a.partner.ruf, dringend: a.dringend })), gespraech: g && { nr: g.nr, name: g.partner.name, ruf: g.partner.ruf, art: g.partner.art, richtung: g.richtung, phase: g.phase, dauer: Math.floor((this.k.z.takt - g.seit) / SEK), worte: g.worte }, vorschlaege: this.vorschlaege(), verlauf: verlauf.slice(-15),
       zuege: this.erreichbar().map(nr => { const x = this.zug(nr); return { nr, gattung: this.plan(nr)?.gattung ?? '', ort: this.ortVon(nr), zustand: this.z.rang[nr] ? 'rangiert' : x?.wartet === 'nothalt' ? 'Nothalt' : x && this.vorHalt(x) ? 'vor Halt' : x && x.v > 0 ? 'fährt' : x ? 'steht' : 'kommt' }; }),
-      stellen: this.nachbarn().map(s => ({ id: s.id, name: `Fdl ${s.nachbar}`, ruf: this.partnerStelle(s).ruf })) };
+      stellen: [...this.nachbarn().map(s => ({ art: 'stelle', id: s.id, name: `Fdl ${s.nachbar}`, text: 'Nachbarstellwerk', ruf: this.partnerStelle(s).ruf })), { art: 'extern', id: 'instandhaltung', name: 'Instandhaltung', text: 'Entstörer rufen', ruf: '71200' }] };
   }
   /** Gesprochener Text eines Satzes für die Sprachausgabe. */
   wort(nr: number) { const w = this.z.gespraech?.worte.find(x => x.nr === nr); return w?.stimme ? w : null; }

@@ -8,7 +8,7 @@ export interface FunkLage {
   ort: string; anrufe: { nr: number; name: string; ruf: string; dringend: boolean }[]; vorschlaege: string[];
   gespraech: { nr: number; name: string; ruf: string; art: string; richtung: string; phase: string; dauer: number; worte: FunkWort[] } | null;
   verlauf: { zeit: number; name: string; art: 'an' | 'ab' | 'verpasst'; partner: { art: string; id: string } }[];
-  zuege: { nr: string; gattung: string; ort: string; zustand: string }[]; stellen: { id: string; name: string; ruf: string }[];
+  zuege: { nr: string; gattung: string; ort: string; zustand: string }[]; stellen: { art: string; id: string; name: string; text: string; ruf: string }[];
   sprache: { zustand: 'fehlt' | 'laedt' | 'startet' | 'bereit' | 'fehler'; anteil: number; grund: string; mb: number };
 }
 type Sende = (typ: string, wert?: unknown) => void;
@@ -31,7 +31,7 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void) {
   const auf = el('button', { className: 'f-auflegen', textContent: 'Auflegen', onclick: () => sende('auflegen') });
   const gespraech = el('section', { className: 'f-gespraech' }, el('div', { className: 'f-wer' }, wer, stand), worte, texte, meldung, el('div', { className: 'f-mik' }, mikKnopf, artKnopf, balken), sprich, zeile, auf);
 
-  const reiterKnoepfe = ([['zuege', 'Züge'], ['stellen', 'Stellwerke'], ['nummer', 'Nummer'], ['liste', 'Anrufliste']] as const).map(([k, t]) => el('button', { textContent: t, onclick: () => { reiter = k; stempel = ''; if (l) zeige(l); } }));
+  const reiterKnoepfe = ([['zuege', 'Züge'], ['stellen', 'Stellen'], ['nummer', 'Nummer'], ['liste', 'Anrufliste']] as const).map(([k, t]) => el('button', { textContent: t, onclick: () => { reiter = k; stempel = ''; if (l) zeige(l); } }));
   const waehler = el('section', { className: 'f-waehler' }, el('div', { className: 'f-reiter' }, ...reiterKnoepfe), inhalt);
   const unten = el('div', { className: 'f-unten' }, el('button', { textContent: 'Alle Tf im Bereich', title: 'Gruppenruf', onclick: () => nimm('waehle', { art: 'gruppe', id: 'alle' }) }), el('button', { className: 'f-notruf', textContent: 'NOTRUF', title: 'Notruf Strecke: verbindet sofort mit allen Zügen', onclick: () => nimm('waehle', { art: 'notruf', id: 'notruf' }) }));
   const d = el('aside', { className: 'funk', ariaLabel: 'Zugfunk und Telefon' }, el('header', {}, el('b', { textContent: 'GSM-R' }), el('span', { className: 'f-feld', title: 'Funkverbindung' }, el('i'), el('i'), el('i'), el('i')), kopf, zeit), rufe, sprache, gespraech, waehler, unten);
@@ -42,8 +42,8 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void) {
     const ziel = (name: string, unter: string, rechts: string, art: string, id: string, kl = '') => el('button', { className: 'f-ziel ' + kl, title: `${name} anrufen`, onclick: () => nimm('waehle', { art, id }) }, el('b', { textContent: name }), el('span', { textContent: unter }), el('em', { textContent: rechts }));
     const leer = (t: string) => el('p', { textContent: t });
     if (reiter === 'zuege') inhalt.replaceChildren(...(x.zuege.length ? x.zuege.map(z => ziel(`${z.gattung} ${z.nr}`.trim(), z.ort, z.zustand, 'zug', z.nr, /Halt/.test(z.zustand) ? 'rot' : '')) : [leer('Im Moment ist kein Zug im Bereich.')]));
-    else if (reiter === 'stellen') inhalt.replaceChildren(...x.stellen.map(z => ziel(z.name, 'Nachbarstellwerk', z.ruf, 'stelle', z.id)));
-    else if (reiter === 'liste') inhalt.replaceChildren(...(x.verlauf.length ? x.verlauf.toReversed().map(v => ['zug', 'stelle', 'gruppe'].includes(v.partner.art) ? ziel(v.name, uhr(v.zeit), v.art === 'an' ? 'angenommen' : v.art === 'ab' ? 'gewählt' : 'verpasst', v.partner.art, v.partner.id, v.art === 'verpasst' ? 'rot' : '') : el('div', { className: 'f-ziel' }, el('b', { textContent: v.name }), el('span', { textContent: uhr(v.zeit) }), el('em', { textContent: v.art === 'verpasst' ? 'verpasst' : 'Gespräch' }))) : [leer('Noch keine Anrufe.')]));
+    else if (reiter === 'stellen') inhalt.replaceChildren(...x.stellen.map(z => ziel(z.name, z.text, z.ruf, z.art, z.id)));
+    else if (reiter === 'liste') inhalt.replaceChildren(...(x.verlauf.length ? x.verlauf.toReversed().map(v => ['zug', 'stelle', 'gruppe'].includes(v.partner.art) || v.partner.id === 'instandhaltung' ? ziel(v.name, uhr(v.zeit), v.art === 'an' ? 'angenommen' : v.art === 'ab' ? 'gewählt' : 'verpasst', v.partner.art, v.partner.id, v.art === 'verpasst' ? 'rot' : '') : el('div', { className: 'f-ziel' }, el('b', { textContent: v.name }), el('span', { textContent: uhr(v.zeit) }), el('em', { textContent: v.art === 'verpasst' ? 'verpasst' : 'Gespräch' }))) : [leer('Noch keine Anrufe.')]));
     else inhalt.replaceChildren(el('output', { className: nummer ? '' : 'leer', textContent: nummer || 'Zugnummer oder Rufnummer' }), el('div', { className: 'f-tasten' }, ...['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Löschen', '0', 'Rufen'].map(t => el('button', { textContent: t, className: t === 'Rufen' ? 'f-gruen' : '', onclick: () => { if (t === 'Löschen') nummer = nummer.slice(0, -1); else if (t === 'Rufen') { nimm('nummer', nummer); nummer = ''; } else nummer = (nummer + t).slice(0, 12); waehlerInhalt(l!); } }))));
   }
   function spracheZeigen(s: FunkLage['sprache']) {

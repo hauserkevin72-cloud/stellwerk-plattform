@@ -20,6 +20,10 @@ npm test        # Regeltests
 npm start       # danach http://127.0.0.1:8080 öffnen
 ```
 
+## Zufällige Ereignisse
+
+In der oberen Leiste schaltbar, zu Beginn aus (`kern/ereignisse.ts`). Der Modus bringt Störungen an Weichen, Signalen, Achszählern und Bahnübergängen sowie Bauarbeiten, für die eine Weiche, ein Signal, ein Gleis oder eine Strecke gesperrt werden muss. Häufigkeit und Dauer sind angenommene Werte.
+
 ## Anmeldung
 
 Registrierung mit 6-stelligem Code, Rollen und ein eigener Spielstand je Konto. Die Konten liegen in `konten.sqlite` im Spielstandordner.
@@ -27,6 +31,16 @@ Registrierung mit 6-stelligem Code, Rollen und ein eigener Spielstand je Konto. 
 Ohne Mailversand läuft der Server im Testbetrieb: Der Code wird angezeigt statt verschickt. Mit `SMTP_URL` und `SMTP_ABSENDER` verschickt er echte Mails, und im Testbetrieb bestätigte Adressen müssen neu bestätigt werden. Diese Zugangsdaten gehören nur auf den Server, nie in das Programm oder in dieses Repository. `HAUPTADMIN_SHA256` ist die Prüfsumme der Adresse des Hauptadministrators.
 
 Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehlen noch verschlüsselte Verbindung und Hosting.
+
+## Funk und Telefon
+
+Der Knopf „Funk“ klappt das Funkgerät auf. Lokführer, Nachbarstellwerke, Instandhaltung und Bauleitung antworten nach dem wirklichen Zustand im Stellwerk. Aufträge werden wiederholt und gelten erst nach der Bestätigung. Ohne Mikrofon gehen angeklickte oder getippte Sätze.
+
+- `kern/sprache.ts` versteht und bildet Sätze, `kern/funk.ts` führt Gespräche, `server/sprachdienst.ts` hört und spricht in einem eigenen Prozess.
+- Spracherkennung und Stimmen brauchen einmalig ein Sprachpaket (rund 590 MB), das das Programm auf Knopfdruck lädt und prüft. Danach läuft alles ohne Internet, Gesprochenes verlässt den Rechner nicht und wird nicht gespeichert.
+- Grundlage sind Ril 408 und 481, soweit öffentlich nachlesbar. Kurzwahlen der Nachbarn und Namen sind erfunden.
+
+Fremde Teile: sherpa-onnx (Apache 2.0, enthält eSpeak NG unter GPL 3.0), Spracherkennung NVIDIA Parakeet TDT 0.6b v3 (CC BY 4.0), Stimmen aus Piper: Thorsten und Kerstin (CC0), Karlsson, Ramona und Eva K. (M-AILABS). Vor einem Verkauf müssen die Lizenzen von eSpeak NG und den M-AILABS-Stimmen geprüft werden.
 
 Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 

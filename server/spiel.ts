@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
 import { zuglage } from '../kern/zuglage.ts';
+import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
 import { Funk } from '../kern/funk.ts';
 import { Gehoer } from '../kern/gehoer.ts';
@@ -38,6 +39,8 @@ export class Spiel {
       case 'tempo': if (w === 1 || w === 2 || w === 4 || w === 8) this.tempo = w; break; case 'pause': this.pause = w === true; break;
       case 'waehle': { const z = (w ?? {}) as { art?: unknown; id?: unknown }; this.funk.waehle(String(z.art), String(z.id)); break; } case 'nummer': if (typeof w === 'string') this.funk.waehleNummer(w); break;
       case 'annehmen': this.funk.annehmen(typeof w === 'number' ? w : undefined); break; case 'auflegen': this.funk.auflegen(); break; case 'sage': if (typeof w === 'string') this.funk.sage(w); break;
+      case 'ereignisse': if (typeof w === 'boolean') { schalteEreignisse(kern, w, Math.floor(Math.random() * 2 ** 32)); this.speichere(); } break;
+      case 'entstoerer': if (typeof w === 'number') { rufeEntstoerer(kern, w); this.speichere(); } break;
     }
   }
   /** Türen schließen kurz vor der Abfahrt. Nur für die Geräusche. */
@@ -52,7 +55,7 @@ export class Spiel {
       abschnitte: Object.fromEntries(Object.keys(kern.z.abschnitte).map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id), verschluss: kern.verschluss(id), befahrsperre: kern.befahrGesperrt(id), merk: kern.z.merkhinweise[id] ?? [] }])),
       weichen: kern.z.weichen, signale: kern.z.signale, strecken: kern.z.strecken,
       fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, strecke: kern.daten(f.id).strecke ?? null, art: kern.daten(f.id).art })),
-      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue,
+      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue, ereignisse: zeigeEreignisse(kern),
       zuege: [
         ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false, richtung: z.richtung, v: Math.round(z.v * 36) / 10, laenge: z.laenge, tuer: this.tuerOffen(z), meter: this.gehoer.entfernung(z) })),
         ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && paket.strecken.some(t => t.id === x.von) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),

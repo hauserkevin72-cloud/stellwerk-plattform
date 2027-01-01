@@ -79,7 +79,7 @@ export interface Bauartprofil {
 export interface AbschnittZustand { zaehler: number; letzteZaehlung: 'ein' | 'aus' | null; zaehlfehler: number }
 export interface WeichenZustand { lage: Lage | null; soll: Lage; rest: number; gesperrt: boolean; befahrsperre: boolean; aufgefahren: boolean; gestoert: boolean }
 export type Begriff = 'Halt' | 'Ks1' | 'Ks2' | 'Sh1' | 'Zs1' | 'Zs7';
-export interface SignalZustand { begriff: Begriff; vmax: number; gesperrt: boolean; sb: boolean; zsBis: number }
+export interface SignalZustand { begriff: Begriff; vmax: number; gesperrt: boolean; sb: boolean; zsBis: number; gestoert?: boolean }
 export interface FahrstrassenZustand {
   id: string; phase: 'lauf' | 'verschlossen' | 'festgelegt'; seit: number;
   befahren: boolean[]; aufgeloest: boolean[]; dweg: boolean; dwegSeit: number | null; streckeBefahren: boolean; signalVerbraucht: boolean;
@@ -95,8 +95,11 @@ export interface ZugZustand {
   /** Halt zeigendes Signal, an dem der Zug auf Befehl vorbeifahren darf. */
   vorbei?: string;
 }
-export interface BahnuebergangZustand { zu: boolean; rest: number; hand: boolean; dauer: boolean; frei: boolean; autoAus: boolean; seit: number; zeit: boolean }
+export interface BahnuebergangZustand { zu: boolean; rest: number; hand: boolean; dauer: boolean; frei: boolean; autoAus: boolean; seit: number; zeit: boolean; gestoert?: boolean }
 export interface Meldung { nr: number; zeit: number; art: 'bedienung' | 'abgelehnt' | 'stoerung' | 'betrieb'; text: string; quittiert: boolean }
+/** Zufällige Störung oder Bauarbeit. `bis` und `rest` zählen in Takten. */
+export interface Ereignis { nr: number; art: 'weiche' | 'signal' | 'bue' | 'achszaehler' | 'bauarbeiten'; ort: 'weiche' | 'signal' | 'bue' | 'gleis' | 'strecke'; element: string; phase: 'offen' | 'anfahrt' | 'sperren' | 'arbeit' | 'fertig'; bis: number; rest: number; gefahr: boolean }
+export interface EreignisZustand { an: boolean; saat: number; naechstes: number; nr: number; liste: Ereignis[] }
 /** Reiner Datenzustand: kann jederzeit als JSON gespeichert und wieder geladen werden. */
 export interface Zustand {
   paket: string; version: string; takt: number;
@@ -107,7 +110,7 @@ export interface Zustand {
   /** Mitgeteilte Gleiswechsel: Zugnummer, Nummer des Halts, neues Gleis. */
   umleitung?: Record<string, Record<number, string>>;
   /** Züge, die der Nachbar auf Wunsch zurückhält. */
-  zurueck?: string[]; funk?: FunkZustand;
+  zurueck?: string[]; funk?: FunkZustand; ereignisse?: EreignisZustand;
 }
 export interface FunkPartner { art: 'zug' | 'stelle' | 'extern' | 'gruppe' | 'notruf'; id: string; name: string; ruf: string; person: string; stimme: Stimme }
 export interface Stimme { nr: number; tempo: number; hoehe: number }

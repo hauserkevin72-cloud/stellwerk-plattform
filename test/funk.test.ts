@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Kern } from '../kern/kern.ts';
 import { Funk } from '../kern/funk.ts';
+import { beginne, schalteEreignisse } from '../kern/ereignisse.ts';
 import { findeZug, hoere, sprechform } from '../kern/sprache.ts';
 import type { FahrplanEintrag, Stellwerkspaket } from '../kern/typen.ts';
 
@@ -95,4 +96,10 @@ test('Wendet der Zug, bleiben Lokführer, Stimme und Gespräch', () => {
 test('Ein ganzer Betriebstag mit echtem Fahrplan läuft ohne Fehler, ungestellte Signale führen zu Anrufen', () => {
   const p: Stellwerkspaket = lies('../stellwerke/rottenburg.json'), k = new Kern(p, lies('../profile/l90.json')), f = new Funk(k); let rufe = 0;
   for (let i = 0; i < 3 * 36000; i++) { k.takt(); f.takt(); if (f.z.anrufe.length) { rufe++; f.annehmen(); for (const v of [`Fahrdienstleiter`, ...f.vorschlaege().slice(0, 1), 'Ja, das ist richtig', 'Ende']) f.sage(v); f.auflegen(); } if (i % 6000 === 0) JSON.stringify(f.lage()); } assert.ok(rufe > 3);
+});
+
+test('Störung am Telefon melden, Entstörer und Bauleitung rufen selbst an', () => {
+  const { k, f, ruf, laufe, bis, ok, letztes } = neu(); schalteEreignisse(k, true, 1); k.z.ereignisse!.naechstes = 1e9; beginne(k, { art: 'weiche', ort: 'weiche', element: '2W2' });
+  ruf('instandhaltung', 'extern'); for (const v of f.vorschlaege().slice(0, 1)) f.sage(v); assert.match(letztes(), /Störung an Weiche 2W2.*Entstörer/); assert.equal(k.z.ereignisse!.liste[0]!.phase, 'anfahrt'); f.auflegen();
+  bis(() => f.z.anrufe.length, 400); f.annehmen(); f.sage('Fahrdienstleiter'); assert.match(letztes(), /Bitte sperren Sie Weiche 2W2/); f.sage('Verstanden'); ok('FSP,2W2', true); laufe(20); bis(() => f.z.anrufe.length, 600); f.annehmen(); f.sage('Ja'); assert.match(letztes(), /Sperrung kann aufgehoben/);
 });
