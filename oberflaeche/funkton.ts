@@ -14,8 +14,8 @@ export class Funkton {
     const wecke = () => { this.ctx ??= this.baue(); void this.ctx.resume(); }; for (const e of ['pointerdown', 'keydown']) addEventListener(e, wecke, true);
   }
   private baue() {
-    const c = new AudioContext(), hoch = c.createBiquadFilter(), tief = c.createBiquadFilter(), mitte = c.createBiquadFilter(), zerr = c.createWaveShaper(), aus = c.createGain(); hoch.type = 'highpass'; hoch.frequency.value = 320; tief.type = 'lowpass'; tief.frequency.value = 3300; mitte.type = 'peaking'; mitte.frequency.value = 1700; mitte.gain.value = 5;
-    const k = new Float32Array(257); for (let i = 0; i < 257; i++) k[i] = Math.tanh((i / 128 - 1) * 2.2) / Math.tanh(2.2); zerr.curve = k; aus.gain.value = 0.8; hoch.connect(mitte).connect(zerr).connect(tief).connect(aus).connect(c.destination); this.ziel = hoch; return c;
+    const c = new AudioContext(), hoch = c.createBiquadFilter(), tief = c.createBiquadFilter(), mitte = c.createBiquadFilter(), zerr = c.createWaveShaper(), aus = c.createGain(); hoch.type = 'highpass'; hoch.frequency.value = 320; tief.type = 'lowpass'; tief.frequency.value = 3300; mitte.type = 'peaking'; mitte.frequency.value = 1700; mitte.gain.value = 3;
+    const k = new Float32Array(257); for (let i = 0; i < 257; i++) k[i] = Math.tanh((i / 128 - 1) * 1.1) / Math.tanh(1.1); zerr.curve = k; aus.gain.value = 0.8; hoch.connect(mitte).connect(zerr).connect(tief).connect(aus).connect(c.destination); this.ziel = hoch; return c;
   }
   private melde(an: boolean) { this.spricht = an; this.kanal.postMessage(an); }
   lage(g: { nr: number; phase: string; richtung: string; art: string; worte: FunkWort[] } | null) {
