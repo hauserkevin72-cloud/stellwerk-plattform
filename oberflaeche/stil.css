@@ -32,6 +32,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid #0000a0; outline-
 .menue .kopf { color: #000; font-weight: bold; padding: 4px 10px; } .gruppenfeld { position: relative; } .gruppenfeld .gruppe { width: 100%; } .gruppe::after { content: '▸'; float: right; margin-left: 18px; }
 .unter { display: none; flex-direction: column; padding-left: 14px; } .auf > .unter { display: flex; }
 .neu { margin-left: auto; font: 13px "Liberation Mono", monospace; }
+.tonhalter { position: relative; } .tonfeld { position: absolute; top: 100%; left: 0; z-index: 6; width: 320px; margin-top: 4px; padding: 10px 12px; background: #1c2630; border: 1px solid #4a5c6e; display: flex; flex-direction: column; gap: 8px; }
+.tonfeld label { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .tonfeld input[type=range] { width: 150px; } .proben { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid #4a5c6e; padding-top: 10px; }
 /* Bedienbereich L90. --u entspricht einem Bildpunkt der 500 breiten Lupe. */
 .l90 { --u: min(0.2vw, 0.25vh); }
 .l90 .menue { background: #f0f0f0; border: 1px solid #a0a0a0; font-size: 13px; } .l90 .menue button { background: none; min-height: 26px; } .l90 .menue button:hover, .l90 .menue button:focus { background: #90c8f6; color: #000; }
