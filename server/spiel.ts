@@ -2,11 +2,12 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
-import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { betriebstag, tagesplan, uebernimm } from '../kern/echtzeit.ts';
 import { risBild, risEingabe } from '../kern/ris.ts';
 import { zuglage } from '../kern/zuglage.ts';
+import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
+import { Funk, leererFunk } from '../kern/funk.ts';
 import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten, Zustand } from '../kern/typen.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
@@ -17,7 +18,7 @@ const NACHHOLEN = 120;
 
 export class Spiel {
   wurzel: string; ordner: string; datei = ''; tempo = 1; pause = false; gefahren = 0; sekunden = 0; private rest = 0;
-  paket!: Stellwerkspaket; profil!: Bauartprofil; kern!: Kern; platz!: Bedienplatz;
+  paket!: Stellwerkspaket; profil!: Bauartprofil; kern!: Kern; platz!: Bedienplatz; funk!: Funk;
   /** Nach einem Datumswechsel brauchen die Fenster den neuen Fahrplan. */
   neuerTag = false; private jetzt: () => Date;
   constructor(wurzel: string, ordner: string, id: string, jetzt = () => new Date()) { this.jetzt = jetzt; this.wurzel = wurzel; this.ordner = ordner; mkdirSync(ordner, { recursive: true }); this.oeffne(id); }
@@ -25,15 +26,16 @@ export class Spiel {
     this.paket = json(resolve(this.wurzel, `stellwerke/${id}.json`)); this.profil = json(resolve(this.wurzel, `profile/${this.paket.bauart}.json`)); this.datei = resolve(this.ordner, id + '.json');
     this.setze(this.paket.echtzeit ? this.ladeEchtzeit() : this.lade()); this.tempo = 1; this.pause = false; this.rest = 0;
   }
-  private setze(k: Kern) { this.kern = k; this.paket = k.paket; this.platz = new Bedienplatz(k); }
+  private setze(k: Kern) { this.kern = k; this.paket = k.paket; this.platz = new Bedienplatz(k); this.funk = new Funk(k); this.funk.z.gespraech = null; }
   private ladeEchtzeit(): Kern {
     const { tag, zeit } = betriebstag(this.paket, this.jetzt()); let alt = null; try { if (existsSync(this.datei)) alt = json(this.datei); } catch (e) { console.error('Spielstand nicht geladen:', (e as Error).message); }
     if (alt?.version === this.paket.version && alt.tag === tag) { const k = new Kern({ ...this.paket, fahrplan: tagesplan(this.paket, tag) }, this.profil, alt); if (Math.abs(zeit - k.zeit) <= NACHHOLEN) return k; }
     return this.dienstbeginn(tag, zeit, alt);
   }
-  /** Neuer Dienst: Der Schalter für Ereignisse bleibt, laufende Ereignisse enden. Eingaben im RIS gelten am selben Tag weiter. Solange die Automatik fährt, entstehen keine. */
+  /** Neuer Dienst: Der Schalter für Ereignisse und die Rufliste bleiben, Gespräche und laufende Ereignisse enden. Eingaben im RIS gelten am selben Tag weiter. Solange die Automatik fährt, entstehen keine. */
   private dienstbeginn(tag: string, zeit: number, alt: Zustand | null): Kern {
-    const k = uebernimm(this.paket, this.profil, tag, zeit, alt?.version === this.paket.version && alt.tag === tag ? alt.ris : undefined); if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32)); return k;
+    const k = uebernimm(this.paket, this.profil, tag, zeit, alt?.version === this.paket.version && alt.tag === tag ? alt.ris : undefined); if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32));
+    if (alt?.funk) k.z.funk = { ...leererFunk(), nr: alt.funk.nr, verlauf: alt.funk.verlauf }; return k;
   }
   /** Führt die Spieluhr der echten Uhr nach. */
   private folgeUhr() {
@@ -48,8 +50,8 @@ export class Spiel {
   }
   speichere() { writeFileSync(this.datei + '.neu', JSON.stringify(this.kern.z)); renameSync(this.datei + '.neu', this.datei); }
   laufe(sekunden: number) {
-    if (this.paket.echtzeit) { this.sekunden += sekunden; this.rest = this.folgeUhr(); } else { if (this.pause) return; this.sekunden += sekunden; this.rest += sekunden * this.tempo * TAKTE_JE_SEKUNDE; }
-    while (this.rest >= 1) { const vorher = this.kern.z.zuege; this.kern.takt(); this.rest--; if (this.kern.z.zuege !== vorher) this.gefahren += vorher.filter(z => !this.kern.z.zuege.includes(z)).length; }
+    if (this.paket.echtzeit) { this.sekunden += sekunden; this.rest = this.folgeUhr(); } else { if (this.pause) return; this.sekunden += sekunden; this.rest += sekunden * (this.funk.aktiv ? 1 : this.tempo) * TAKTE_JE_SEKUNDE; }
+    while (this.rest >= 1) { const vorher = this.kern.z.zuege; this.kern.takt(); this.funk.takt(); this.rest--; if (this.kern.z.zuege !== vorher) this.gefahren += vorher.filter(z => !this.kern.z.zuege.includes(z)).length; }
   }
   handle(typ: string, w: unknown) {
     const { platz, kern } = this; if (this.paket.echtzeit && (typ === 'tempo' || typ === 'pause')) return;
@@ -58,13 +60,15 @@ export class Spiel {
       case 'verarbeiten': platz.verarbeiten(); this.speichere(); break; case 'kf1': platz.kf1(); break; case 'kf2': platz.kf2(); this.speichere(); break;
       case 'ruecknehmen': platz.ruecknehmen(); break; case 'abbrechen': platz.abbrechen(); break; case 'quittieren': kern.quittieren(); break;
       case 'tempo': if (w === 1 || w === 2 || w === 4 || w === 8) this.tempo = w; break; case 'pause': this.pause = w === true; break;
+      case 'waehle': { const z = (w ?? {}) as { art?: unknown; id?: unknown }; this.funk.waehle(String(z.art), String(z.id)); break; } case 'nummer': if (typeof w === 'string') this.funk.waehleNummer(w); break;
+      case 'annehmen': this.funk.annehmen(typeof w === 'number' ? w : undefined); break; case 'auflegen': this.funk.auflegen(); break; case 'sage': if (typeof w === 'string') this.funk.sage(w); break;
       case 'ereignisse': if (typeof w === 'boolean') { schalteEreignisse(kern, w, Math.floor(Math.random() * 2 ** 32)); this.speichere(); } break;
       case 'entstoerer': if (typeof w === 'number') { rufeEntstoerer(kern, w); this.speichere(); } break;
     }
   }
   ris(w: Record<string, unknown>) { const a = risEingabe(this.kern, w); if (a.ok) this.speichere(); return a; }
   risLage() { return JSON.stringify({ typ: 'ris', ...risBild(this.kern) }); }
-  lage() {
+  lage(sprache: object = {}) {
     const { kern, paket, platz } = this;
     return JSON.stringify({
       typ: 'lage', zeit: kern.zeit, tempo: this.tempo, pause: this.pause,
@@ -78,7 +82,7 @@ export class Spiel {
       ],
       meldungen: kern.z.meldungen.slice(-60), zaehlwerk: kern.z.zaehlwerk,
       zuglagen: Object.fromEntries(paket.fahrplan.map(p => [p.nr, zuglage(kern, p)] as const).filter(([, l]) => l[0] || l[1] > 0)),
-      platz: { eingabe: platz.eingabe, kf: platz.kf, antwort: platz.antwort },
+      funk: { ...this.funk.lage(), sprache }, platz: { eingabe: platz.eingabe, kf: platz.kf, antwort: platz.antwort },
     });
   }
   aufbau() {

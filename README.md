@@ -32,6 +32,16 @@ Ohne Mailversand läuft der Server im Testbetrieb: Der Code wird angezeigt statt
 
 Der Server hört nur auf den eigenen Rechner. Für den Betrieb im Internet fehlen noch verschlüsselte Verbindung und Hosting.
 
+## Funk und Telefon
+
+Der Knopf „Funk“ öffnet das Funkgerät als eigenes Fenster, das sich auf jeden Monitor legen lässt. Alle Nebenfenster merken sich im Programm ihren Platz. Der Aufbau folgt dem Foto eines ortsfesten GSM-R-Fernsprechers (vermutlich Dicora-S), unleserliche Beschriftungen sind Annahmen. Lokführer, Nachbarstellwerke, Instandhaltung und Bauleitung antworten nach dem wirklichen Zustand im Stellwerk. Aufträge werden wiederholt und gelten erst nach der Bestätigung. Ohne Mikrofon gehen angeklickte oder getippte Sätze.
+
+- `kern/sprache.ts` versteht und bildet Sätze, `kern/funk.ts` führt Gespräche, `server/sprachdienst.ts` hört und spricht in einem eigenen Prozess.
+- Spracherkennung und Stimmen brauchen einmalig ein Sprachpaket (rund 590 MB), das das Programm auf Knopfdruck lädt und prüft. Danach läuft alles ohne Internet, Gesprochenes verlässt den Rechner nicht und wird nicht gespeichert.
+- Grundlage sind Ril 408 und 481, soweit öffentlich nachlesbar. Kurzwahlen der Nachbarn und Namen sind erfunden.
+
+Fremde Teile: sherpa-onnx (Apache 2.0, enthält eSpeak NG unter GPL 3.0), Spracherkennung NVIDIA Parakeet TDT 0.6b v3 (CC BY 4.0), Stimmen aus Piper: Thorsten und Kerstin (CC0), Karlsson, Ramona und Eva K. (M-AILABS). Vor einem Verkauf müssen die Lizenzen von eSpeak NG und den M-AILABS-Stimmen geprüft werden.
+
 ## RIS-Eingabe
 
 Der Knopf „RIS“ öffnet die Reisendeninformation als eigenes Fenster, nachgebaut nach dem Bildschirmfoto im [Überblick zum RIS-Eingabetool](https://www.dbinfrago.com/resource/blob/11199726/f2032d58092d39dceed13de3d63ef6fe/ueberblick_ris-eingabetool-data.pdf), ohne Logo und Hintergrundbild der Bahn: Fahrt suchen, Prognose, Ausfall, Haltausfall, Gleiswechsel, Grund, Qualitätsmangel, Mitarbeiterkommunikation und Störung. Der Status eines Zuges kommt aus seiner letzten IST-Meldung, für die Halte danach gilt die Prognose (Regeln nach dem [Handbuch der IRIS-Webschnittstelle](https://www.deutschebahn.com/resource/blob/264410/89da627c6479767dad8d2653d08c1efa/benutzerhandbuch_webschnittstelle_iris-data.pdf)). Empfänger, Vorlagen und Lesebestätigung der Mitarbeiterkommunikation sind selbst gestaltet. Regeln in `kern/ris.ts`. Schlüssel und Texte der Gründe stammen aus der freien Liste von [Travel::Status::DE::IRIS](https://github.com/derf/Travel-Status-DE-IRIS). Zusatzhalte, Sonderzüge, Anschlüsse und Zugvereinigungen fehlen noch.

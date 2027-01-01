@@ -8,7 +8,7 @@ type Halt = { ort: string; gleis: string; an?: number; ab: number; durch: boolea
 const uhr = (s: number) => `${Math.floor(s / 3600) % 24}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`;
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...kinder: (Node | string)[]): HTMLElementTagNameMap[K] => { const e = document.createElement(t); Object.assign(e, o); e.append(...kinder); return e; };
 
-export function fahrplan(p: FahrplanPaket, zeigen: ((l: FahrplanLage) => void)[], fenster?: () => void, zu?: () => void): HTMLElement {
+export function fahrplan(p: FahrplanPaket, zeigen: ((l: FahrplanLage) => void)[]): HTMLElement {
   const strecke = (id: string) => p.strecken.find(s => s.id === id), west = (x: FahrplanEintrag) => (strecke(x.nach)?.seite ?? (strecke(x.von)?.seite === 'ost' ? 'west' : 'ost')) === 'west';
   const halte = (x: FahrplanEintrag): Halt[] => [
     ...(x.halte ?? [{ gleis: x.gleis, abfahrt: x.abfahrt }]).map((h): Halt => ({ ort: 'halt' in h && h.halt ? h.halt : p.gleisorte[h.gleis] ?? p.name, gleis: 'halt' in h && h.halt ? '' : h.gleis.at(-1)!, ...('ankunft' in h && h.ankunft !== undefined ? { an: h.ankunft } : {}), ab: h.abfahrt, durch: false })),
@@ -26,7 +26,7 @@ export function fahrplan(p: FahrplanPaket, zeigen: ((l: FahrplanLage) => void)[]
     zeilen.set(x.nr, z); koerper.append(z);
   }
   const alle = el('input', { type: 'checkbox' }), suche = el('input', { placeholder: 'Zug suchen', ariaLabel: 'Zug suchen', spellcheck: false });
-  const d = el('div', { className: 'fahrplan' }, el('div', { className: 'fp-kopf' }, el('b', { textContent: 'Fahrplan' + (p.tag ? ' ' + new Date(p.tag + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) : '') }), suche, el('label', {}, alle, 'Auch gefahrene Züge'), ...(fenster ? [el('button', { textContent: 'Eigenes Fenster', onclick: fenster })] : []), ...(zu ? [el('button', { textContent: 'Schließen', onclick: zu })] : [])),
+  const d = el('div', { className: 'fahrplan' }, el('div', { className: 'fp-kopf' }, el('b', { textContent: 'Fahrplan' + (p.tag ? ' ' + new Date(p.tag + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) : '') }), suche, el('label', {}, alle, 'Auch gefahrene Züge')),
     el('div', { className: 'fp-tafel' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Zug', 'Linie', 'Weg', links, ...orte, rechts, 'Danach', 'Lage'].map(t => el('th', { textContent: t })))), koerper)));
   zeigen.push(l => {
     if (d.hidden) return; const s = suche.value.trim();
