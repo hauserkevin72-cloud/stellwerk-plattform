@@ -15,7 +15,7 @@ const HAUPTADMIN = process.env.HAUPTADMIN_SHA256 ?? '4115a679497415f6adac8d3a998
 const post = versand(), test = !post, start = Date.now(), kontenDatei = resolve(ordner, 'konten.sqlite');
 const konten = new Konten(kontenDatei, { test, hauptadmin: HAUPTADMIN }); try { chmodSync(kontenDatei, 0o600); } catch { /* Windows schützt über den Benutzerordner */ }
 
-const dist = resolve(wurzel, 'dist'), arten: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
+const dist = resolve(wurzel, 'dist'), arten: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const erlaubt = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
 const http = createServer((q, a) => {
   if (!erlaubt.has(q.headers.host ?? '')) { a.writeHead(403).end(); return; }

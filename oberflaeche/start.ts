@@ -3,6 +3,7 @@ import { GleisbildL90 } from './gleisbild-l90.ts';
 import { ereignisleiste, ereignisschalter } from './ereignisse.ts';
 import { messung } from './messung.ts';
 import { hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.ts';
+import { tonKnopf, tonLage, tonStart, type TonAufbau } from './ton.ts';
 import { fahrplan, type FahrplanLage, type FahrplanPaket } from './fahrplan.ts';
 import type { Ansicht, Bauartprofil, Lupenbild } from '../kern/typen.ts';
 
@@ -71,7 +72,7 @@ function tasten() {
     k1.dataset.stufe = String(l.platz.kf); const sb = Object.entries(l.signale).filter(([id]) => paket!.signale.some(q => q.id === id && q.sb));
     const m = (n: string, z: string) => { melder[n]!.dataset.z = z; };
     m('SB', !sb.length ? '' : sb.some(([, q]) => q.sb) ? 'gruen' : 'rot'); m('WL', l.lkGesperrt ? '' : 'gruen'); m('LK', l.lkGesperrt ? 'gelb' : '');
-    const st = l.meldungen.filter(q => q.art === 'stoerung'); m('SF', st.some(q => !q.quittiert) ? 'gelb blinkt' : st.length ? 'gelb' : ''); summer(st.some(q => !q.quittiert));
+    const st = l.meldungen.filter(q => q.art === 'stoerung'); m('SF', st.some(q => !q.quittiert) ? 'gelb blinkt' : st.length ? 'gelb' : '');
   });
   // Ohne frisches Bild keine sichere Anzeige und keine Kommandofreigabe.
   setInterval(() => { const sicher = performance.now() - letzte < 1500 && ws.readyState === WebSocket.OPEN; s.classList.toggle('unsicher', !sicher); k1.disabled = !sicher || lage?.platz.kf !== 1; k2.disabled = !sicher || lage?.platz.kf !== 2; }, 150);
@@ -90,7 +91,7 @@ function bedienbereich(p: Paket, wechsel: () => void, bildJetzt: () => Lupenbild
     zw.textContent = String(l.zaehlwerk).padStart(4, '0'); vq.textContent = l.platz.antwort?.text ?? ''; vq.classList.toggle('nein', l.platz.antwort?.ok === false); zeit.textContent = `${new Date().toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)} ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}   ${uhr(l.zeit)}`;
     const lk = l.lkGesperrt || bildJetzt().titel.some(q => l.lkBahnhof.includes(q.bahnhof)), offen = l.meldungen.filter(q => q.art === 'stoerung' && !q.quittiert), auf = Object.values(l.weichen).some(w => w.aufgefahren || (w.lage === null && w.rest <= 0)), bue = Object.values(l.bue).some(u => u.zeit || u.gestoert), ss = Object.values(l.signale).some(q => q.gestoert) || offen.some(q => q.text.startsWith('Signal'));
     const an: Record<string, boolean> = { TA: true, EV: true, SB: Object.values(l.signale).some(q => q.sb), SS: ss, 'BÜ': bue, BS: !!l.ereignisse?.liste.some(q => q.befehl?.startsWith('AZG')), WS: auf, WL: !lk, SF: false, RF: false, LK: lk };
-    for (const [n, e] of Object.entries(melder)) { e.classList.toggle('an', !!an[n]); e.classList.toggle('blinkt', !!an[n] && offen.length > 0 && ['SS', 'BÜ', 'BS', 'WS'].includes(n)); } st.textContent = offen.at(-1)?.text ?? ''; summer(offen.length > 0);
+    for (const [n, e] of Object.entries(melder)) { e.classList.toggle('an', !!an[n]); e.classList.toggle('blinkt', !!an[n] && offen.length > 0 && ['SS', 'BÜ', 'BS', 'WS'].includes(n)); } st.textContent = offen.at(-1)?.text ?? '';
   });
   setInterval(() => { const gut = performance.now() - letzte < 1500 && ws.readyState === WebSocket.OPEN; sicher.classList.toggle('unsicher', !gut); k1.disabled = !gut || lage?.platz.kf !== 1; k2.disabled = !gut || lage?.platz.kf !== 2; }, 150);
   const zeileMit = (n: string, k: string, ...e: Node[]) => el('div', { className: 'z ' + k }, el('b', { textContent: n }), ...e);
@@ -101,13 +102,6 @@ function bedienbereich(p: Paket, wechsel: () => void, bildJetzt: () => Lupenbild
   d.append(el('button', { className: 'r1', onclick: wechsel }), el('div', { className: 'bildname', title: 'Mit Pfeil hoch und runter wechseln' }));
   return d;
 }
-let ton: { o: OscillatorNode; a: AudioContext } | null = null;
-/** Störungssummer bis zum Quittieren. Eigener Ton, keine Originalaufnahme. */
-function summer(an: boolean) {
-  if (!an) { ton?.o.stop(); void ton?.a.close(); ton = null; return; } if (ton) return;
-  const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 420; g.gain.value = 0.04; o.connect(g).connect(a.destination); o.start(); ton = { o, a };
-}
-
 /** Kommunikationsanzeige: oben Meldungen und Eingaben, unten die EIN-Zeile. */
 function kommunikation() {
   const zeile = el('input', { className: 'eingabe', ariaLabel: 'Eingabezeile', spellcheck: false, autocomplete: 'off', maxLength: 40 }), antwort = el('div', { className: 'antwort' });
@@ -128,7 +122,7 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const wahl = el('select', { ariaLabel: 'Stellwerk', onchange: () => sende('stellwerk', wahl.value) }, ...auswahl.map(x => el('option', { value: x.id, textContent: x.name }))); wahl.value = stellwerk;
   const neu = el('span', { className: 'neu' }); zeigen.push(l => { const x = l.meldungen.findLast(q => q.art === 'betrieb'); neu.textContent = x ? `${uhr(x.zeit)}  ${x.text}` : ''; });
   const zurueck = el('button', { textContent: 'Hauptmenü', title: 'Speichert und beendet die Simulation in diesem Fenster', onclick: () => { sessionStorage.removeItem('imSpiel'); neuLaden(); } });
-  const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]), ereignisschalter(sende, zeigen));
+  const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]), tonKnopf(), ereignisschalter(sende, zeigen));
   const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
   for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
   d.append(el('button', { textContent: 'Fahrplan', title: 'Fahrplan ein- und ausblenden', onclick: () => { tafel.hidden = !tafel.hidden; } }));
@@ -188,7 +182,7 @@ function verbinde() {
     else if (m.typ === 'abgemeldet') { localStorage.removeItem('sitzung'); sessionStorage.removeItem('imSpiel'); setTimeout(neuLaden, 0); }
     else if (m.typ === 'aufbau') {
       document.querySelector('.getrennt')?.remove(); if (gebaut) { if ((m.paket as Paket).stellwerk !== paket!.stellwerk || (m.paket as Paket).tag !== paket!.tag) neuLaden(); return; } gebaut = true;
-      const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.replaceChildren(); app.className = 'fenster-' + fenster;
+      const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; if (fenster !== 'messung') tonStart(m.paket as TonAufbau); document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.replaceChildren(); app.className = 'fenster-' + fenster;
       if (fenster === 'fahrplan') { app.append(fahrplan(p as unknown as FahrplanPaket, zeigeFahrplan)); return; }
       if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), ereignisleiste(sende, zeigen), fahrplanTafel(p));
       if (profil.id === 'l90' && fenster !== 'kommunikation' && fenster !== 'messung') {
@@ -205,7 +199,7 @@ function verbinde() {
       if (fenster === 'kommunikation' || fenster === 'gesamt') app.append(kommunikation());
     } else if (m.typ === 'lage' && gebaut) {
       if (fenster === 'messung' && !lage) messung(app, paket!.ansichten.lupe as Ansicht, paket!, bauart!, m as Lage);
-      lage = m as Lage; for (const f of zeigen) f(lage); }
+      lage = m as Lage; for (const f of zeigen) f(lage); tonLage(lage); }
   };
   ws.onclose = () => { wartend.forEach(g => g({ ok: false, text: 'Die Verbindung wurde unterbrochen. Bitte versuche es noch einmal.' })); wartend.clear(); if (!document.querySelector('.getrennt')) document.body.append(el('div', { className: 'getrennt', textContent: 'Verbindung zum Server unterbrochen, neuer Versuch läuft' })); setTimeout(verbinde, 1500); };
 }
