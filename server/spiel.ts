@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
+import { zuglage } from '../kern/zuglage.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
 import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten } from '../kern/typen.ts';
 
@@ -45,14 +46,15 @@ export class Spiel {
       lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue,
       zuege: [
         ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false })),
-        ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
+        ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && paket.strecken.some(t => t.id === x.von) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
       ],
       meldungen: kern.z.meldungen.slice(-60), zaehlwerk: kern.z.zaehlwerk,
+      zuglagen: Object.fromEntries(paket.fahrplan.map(p => [p.nr, zuglage(kern, p)] as const).filter(([, l]) => l[0] || l[1] > 0)),
       platz: { eingabe: platz.eingabe, kf: platz.kf, antwort: platz.antwort },
     });
   }
   aufbau() {
     const p = this.paket;
-    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: STELLWERKE });
+    return JSON.stringify({ typ: 'aufbau', paket: { name: p.name, bezirk: p.bezirk, ansichten: p.ansichten, signale: p.signale, strecken: p.strecken, halttafeln: p.halttafeln, fahrplan: p.fahrplan, gleisorte: Object.fromEntries(p.abschnitte.filter(a => a.bahnhof).map(a => [a.id, p.bahnhoefe?.find(b => b.id === a.bahnhof)?.name ?? p.name])), bahnuebergaenge: p.bahnuebergaenge ?? [], bahnhoefe: p.bahnhoefe ?? [], quelle: p.quelle ?? '', fahrstrassen: p.fahrstrassen.map(f => ({ id: f.id, fahrweg: f.fahrweg, durchrutschweg: f.durchrutschweg })), stellwerk: p.id }, profil: this.profil, auswahl: STELLWERKE });
   }
 }
