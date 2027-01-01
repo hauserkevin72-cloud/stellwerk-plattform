@@ -1,4 +1,4 @@
-import type { Antwort, Bauartprofil, FahrstrassenDaten, FahrstrassenZustand, Lage, Meldung, Richtung, SignalDaten, SignalZustand, Stellwerkspaket, StreckenDaten, WeichenDaten, Zustand, ZugZustand, AbschnittDaten } from './typen.ts';
+import type { Antwort, Bauartprofil, FahrplanEintrag, FahrstrassenDaten, FahrstrassenZustand, Lage, Meldung, Richtung, SignalDaten, SignalZustand, Stellwerkspaket, StreckenDaten, WeichenDaten, Zustand, ZugZustand, AbschnittDaten } from './typen.ts';
 import { pruefePaket } from './pruefung.ts';
 
 export const TAKTE_JE_SEKUNDE = 10;
@@ -388,10 +388,10 @@ export class Kern {
         const eigener = this.paket.fahrplan.some(x => x.von === id && this.z.offen.includes(x.nr) && x.einbruch - this.zeit < 300);
         const gebraucht = this.paket.fahrplan.some(x => x.nach === id && this.z.zuege.some(q => q.plan === x.nr && (!d.bahnhof || this.bahnhofVon(q.spur.at(-1)!) === d.bahnhof)));
         if (!eigener && gebraucht) { s.erlaubnis = 'eigen'; this.meldung('betrieb', `Erlaubnis von ${d.nachbar} erhalten`); }
-        const p = this.paket.fahrplan.find(x => x.von === id && this.z.offen.includes(x.nr) && x.einbruch <= this.zeit);
+        const p = this.paket.fahrplan.find(x => x.von === id && this.z.offen.includes(x.nr) && x.einbruch <= this.zeit && !this.z.zurueck?.includes(x.nr));
         if (p && s.erlaubnis === 'nachbar') {
           this.z.offen = this.z.offen.filter(x => x !== p.nr);
-          this.setzeZug({ nr: p.nr, art: 'zug', richtung: d.seite === 'west' ? 'ost' : 'west', laenge: p.laenge, achsen: p.achsen, vmax: p.vmax, abschnitt: d.abschnitt, haltIn: p.halte?.[0]?.gleis ?? p.gleis, plan: p.nr });
+          this.setzeZug({ nr: p.nr, art: 'zug', richtung: d.seite === 'west' ? 'ost' : 'west', laenge: p.laenge, achsen: p.achsen, vmax: p.vmax, abschnitt: d.abschnitt, haltIn: this.haltGleis(p, 0) ?? p.gleis, plan: p.nr });
           this.meldung('betrieb', `Zugmeldung: Zug ${p.nr} ${d.nachbar} ab`);
         }
       }
@@ -400,6 +400,8 @@ export class Kern {
 
   // ---------- Züge ----------
   private bahnhofVon(id: string) { return (this.abschnitte.get(id) ?? this.weichen.get(id))?.bahnhof; }
+  /** Gleis des n-ten Halts, nach einer Mitteilung an den Zug das neue. */
+  private haltGleis(p: FahrplanEintrag | undefined, n: number) { return p ? this.z.umleitung?.[p.nr]?.[n] ?? p.halte?.[n]?.gleis ?? null : null; }
   /** Der Halt gilt für jedes Bahnsteiggleis des Bahnhofs, auch wenn der Zug umgeleitet wird. */
   private haeltHier(x: ZugZustand, ort: string) {
     if (!x.haltIn) return false; if (x.haltIn === ort) return true; const b = this.abschnitte.get(ort), h = this.abschnitte.get(x.haltIn);
@@ -434,21 +436,22 @@ export class Kern {
         const s = this.signalAn(ort, x.richtung);
         if (s) {
           const q = this.z.signale[s.id]!;
-          if (x.art === 'zug' ? (s.art !== 'sperr' && !/^(Ks|Zs)/.test(q.begriff)) : q.begriff !== 'Sh1') { ziel(weg - 10, 0); break; }
-          if (x.art === 'zug' && s.art !== 'sperr') ziel(weg, q.vmax);
+          if (s.id !== x.vorbei && (x.art === 'zug' ? (s.art !== 'sperr' && !/^(Ks|Zs)/.test(q.begriff)) : q.begriff !== 'Sh1')) { ziel(weg - 10, 0); break; }
+          if (x.art === 'zug' && s.art !== 'sperr') ziel(weg, s.id === x.vorbei ? 40 : q.vmax);
         }
         if (x.art === 'rangier' && this.paket.halttafeln.some(h => h.abschnitt === ort && h.richtung === x.richtung)) { ziel(weg - 10, 0); break; }
         const next = this.weiter(ort, x.richtung);
         if (!next) { if (this.weichen.has(ort)) ziel(weg - 5, 0); break; }
         ort = next; weg += this.laenge(next);
       }
+      if (x.wartet) erlaubt = 0;
       const v = kmh(erlaubt); x.v = x.v < v ? Math.min(v, x.v + ANFAHREN * DT) : Math.max(v, x.v - 1.5 * DT);
       if (x.v < 0.3 && v < 0.3) x.v = 0;
       // Fahrgastwechsel am Halteplatz
-      if (this.haeltHier(x, x.spur.at(-1)!) && x.v === 0) {
+      if (this.haeltHier(x, x.spur.at(-1)!) && x.v === 0 && !x.wartet) {
         if (!x.steht) { x.steht = true; x.haltBis = this.zeit + 30; this.meldung('betrieb', `Zug ${x.nr} in ${x.spur.at(-1)} angekommen`); }
         const p = this.paket.fahrplan.find(q => q.nr === x.plan);
-        if (this.zeit >= Math.max(x.haltBis, p?.halte?.[x.haltNr ?? 0]?.abfahrt ?? p?.abfahrt ?? 0)) { x.haltNr = (x.haltNr ?? 0) + 1; x.haltIn = p?.halte?.[x.haltNr]?.gleis ?? null; x.steht = false; }
+        if (this.zeit >= Math.max(x.haltBis, p?.halte?.[x.haltNr ?? 0]?.abfahrt ?? p?.abfahrt ?? 0)) { x.haltNr = (x.haltNr ?? 0) + 1; x.haltIn = this.haltGleis(p, x.haltNr); x.steht = false; }
         continue;
       }
       x.pos += x.v * DT;
@@ -458,7 +461,7 @@ export class Kern {
           if (this.weichen.has(von)) { x.pos = this.laenge(von) - 0.1; x.v = 0; break; }
           break; // Zug verlässt den Stellbereich
         }
-        if (s && s.art !== 'sperr' && x.art === 'zug') { const q = this.z.signale[s.id]!; x.vzul = q.vmax || 40; if (q.begriff.startsWith('Zs')) this.halt(s.id); }
+        if (s && s.art !== 'sperr' && x.art === 'zug') { const q = this.z.signale[s.id]!; x.vzul = q.vmax || 40; if (x.vorbei === s.id) delete x.vorbei; if (q.begriff.startsWith('Zs')) this.halt(s.id); }
         x.pos -= this.laenge(von); x.spur.push(nach); this.zaehle(nach, x.achsen, 'ein');
         const w = this.weichen.get(nach), wz = this.z.weichen[nach];
         if (w && wz && w.spitze === x.richtung && wz.lage !== null && w[wz.lage] !== von) {

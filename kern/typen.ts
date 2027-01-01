@@ -75,6 +75,10 @@ export interface StreckenZustand { erlaubnis: 'eigen' | 'nachbar'; vorgeblockt: 
 export interface ZugZustand {
   nr: string; art: 'zug' | 'rangier'; richtung: Richtung; laenge: number; achsen: number; vmax: number; vzul: number; v: number;
   spur: string[]; pos: number; haltIn: string | null; haltBis: number; steht: boolean; plan: string | null; haltNr?: number;
+  /** Hält unabhängig vom Signal: Nothaltauftrag oder fehlende Zustimmung beim Rangieren. */
+  wartet?: 'nothalt' | 'zustimmung' | 'fertig';
+  /** Halt zeigendes Signal, an dem der Zug auf Befehl vorbeifahren darf. */
+  vorbei?: string;
 }
 export interface BahnuebergangZustand { zu: boolean; rest: number; hand: boolean; dauer: boolean; frei: boolean; autoAus: boolean; seit: number; zeit: boolean }
 export interface Meldung { nr: number; zeit: number; art: 'bedienung' | 'abgelehnt' | 'stoerung' | 'betrieb'; text: string; quittiert: boolean }
@@ -85,5 +89,25 @@ export interface Zustand {
   strecken: Record<string, StreckenZustand>; fahrstrassen: FahrstrassenZustand[]; zuege: ZugZustand[]; offen: string[];
   meldungen: Meldung[]; meldungsNr: number; zaehlwerk: number;
   lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>;
+  /** Mitgeteilte Gleiswechsel: Zugnummer, Nummer des Halts, neues Gleis. */
+  umleitung?: Record<string, Record<number, string>>;
+  /** Züge, die der Nachbar auf Wunsch zurückhält. */
+  zurueck?: string[]; funk?: FunkZustand;
+}
+export interface FunkPartner { art: 'zug' | 'stelle' | 'extern' | 'gruppe' | 'notruf'; id: string; name: string; ruf: string; person: string; stimme: Stimme }
+export interface Stimme { nr: number; tempo: number; hoehe: number }
+export interface FunkWort { nr: number; wer: 'fdl' | 'partner'; name: string; text: string; sprich?: string; stimme?: Stimme }
+export type Anliegen = { typ: 'halt' | 'tafel' | 'weiche' | 'fertig' } | { typ: 'gleis'; ist: string; soll: string } | { typ: 'erlaubnis'; zug: string } | { typ: 'meldung'; text: string };
+export interface Rangierauftrag { von: string; ziel: string; start: string; tafel: string; phase: 'hin' | 'kehrt' | 'rueck' | 'fertig'; richtung: Richtung; vmax: number; seit?: number }
+export interface Gespraech {
+  nr: number; partner: FunkPartner; richtung: 'an' | 'ab'; phase: 'ruft' | 'spricht'; seit: number; zuletzt: number; worte: FunkWort[]; anliegen: Anliegen | null;
+  /** Wiederholter Auftrag, den der Fahrdienstleiter noch bestätigen soll. */
+  frage: { typ: 'gleis'; halt: number; gleis: string } | { typ: 'rangieren'; auftrag: Rangierauftrag } | { typ: 'vorbeifahrt'; signal: string } | null;
+  schluss: number; erinnert: boolean;
+}
+export interface FunkZustand {
+  nr: number; anrufe: { nr: number; partner: FunkPartner; anliegen: Anliegen; seit: number; dringend: boolean }[]; gespraech: Gespraech | null;
+  verlauf: { zeit: number; name: string; art: 'an' | 'ab' | 'verpasst'; partner: { art: string; id: string } }[];
+  rang: Record<string, Rangierauftrag>; steht: Record<string, number>; naechster: Record<string, number>; gemeldet: string[]; verspaetung: Record<string, number>;
 }
 export interface Antwort { ok: boolean; text: string }
