@@ -7,7 +7,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(t: K, o: object = {}, ...k: N
 const SCHRITT: Record<string, string> = { angekuendigt: 'Tf hat das Verfahren wiederholt. Mit „Richtig“ bestätigen.', wartet: 'Der Zug muss halten, bevor diktiert werden darf.', bereit: 'Tf ist bereit. Der Befehl kann diktiert werden.', diktat: 'Tf wiederholt den Befehl. Wiederholung prüfen und mit „Richtig“ bestätigen.', schluss: 'Datum, Uhrzeit und das Ende des Verfahrens nennen.', beendet: 'Mit „Richtig“ ist der Befehl übermittelt und gültig.' };
 
 export function befehlsfenster(sende: (typ: string, wert?: unknown) => void) {
-  let e = leererEntwurf(), l: BefehlLage | null = null, seite = 0, geladen = false, gespraech: FunkTeil['gespraech'] = null, letzter = 6;
+  let e = leererEntwurf(), l: BefehlLage | null = null, seite = 0, geladen = false, gespraech: FunkTeil['gespraech'] = null, letzter = 6, selbst = '', phase = '';
   const kreuze = new Map<string, HTMLInputElement>(), felder = new Map<string, HTMLInputElement>(), haupt = new Map<number, HTMLInputElement>();
   const schicke = () => { sende('entwurf', e); pruefe(); };
   const kreuz = (k: string, an: boolean) => { e.kreuze = e.kreuze.filter(q => q !== k); if (an) e.kreuze.push(k); };
@@ -41,7 +41,7 @@ export function befehlsfenster(sende: (typ: string, wert?: unknown) => void) {
   const stand = el('p', { ariaLive: 'polite' }), knoepfe = el('div', { className: 'b-knoepfe' }), worte = el('div', { className: 'b-worte' }), liste = el('ul'), fehler = el('p', { className: 'b-mangel', ariaLive: 'polite' });
   const feld = el('div', { className: 'befehl' }, leiste, el('div', { className: 'b-haupt' }, el('div', { className: 'b-blatt' }, el('nav', {}, ...reiter), papier), el('aside', {}, el('h2', { textContent: 'Übermitteln' }), fehler, stand, knoepfe, worte, el('h2', { textContent: 'Ausgegebene Befehle' }), liste)));
 
-  function nimm(nr: string) { const z = l?.zuege.find(q => q.nr === nr); e.zug = nr; e.standort = z?.standort ?? ''; if (!e.ort) e.ort = l?.ort ?? ''; fuelle(); schicke(); }
+  function nimm(nr: string) { const z = l?.zuege.find(q => q.nr === nr); e.zug = nr; e.standort = selbst = z?.standort ?? ''; if (!e.ort) e.ort = l?.ort ?? ''; fuelle(); schicke(); }
   function grund(n: number, v: string) {
     const sicht = v.includes('FaS'), b = sicht ? 6 : letzter, tempo = /^\d+/.exec(v)?.[0] ?? ''; auf(b, b === 6 ? '6.40' : 'x.41', { 'x.43': e.felder[`${b}/x.43`] ?? ort() }); auf(b, 'x.95');
     if (tempo) { auf(b, 'x.41'); const alt = Number(e.felder[`${b}/x.42`]); e.felder[`${b}/x.42`] = String(alt ? Math.min(alt, Number(tempo)) : tempo); }
@@ -60,6 +60,8 @@ export function befehlsfenster(sende: (typ: string, wert?: unknown) => void) {
     const zs = b.zuege.map(z => z.nr).join(); if (zs + e.zug !== sZug) { sZug = zs + e.zug; zug.replaceChildren(el('option', { value: '', textContent: 'wählen' }), ...b.zuege.map(z => el('option', { value: z.nr, textContent: `Zug ${z.nr}` }))); zug.value = b.zuege.some(z => z.nr === e.zug) ? e.zug : ''; }
     const os = b.orte.join() + b.zuege.map(z => z.signal).join(); if (os !== sOrte) { sOrte = os; listen[0]!.replaceChildren(...b.orte.map(o => el('option', { value: o }))); listen[1]!.replaceChildren(...b.zuege.filter(z => z.signal).map(z => el('option', { value: z.signal }))); listen[2]!.replaceChildren(...b.bue.map(o => el('option', { value: o }))); }
     kennung.textContent = b.kennung; zeit.textContent = `${String(Math.floor(jetzt / 3600) % 24).padStart(2, '0')}:${String(Math.floor(jetzt / 60) % 60).padStart(2, '0')}`; datum.textContent = tag.split('-').reverse().join('.');
+    // Der Tf meldet beim Halt seinen Standort neu. Was von Hand eingetragen ist, bleibt.
+    if (b.phase !== phase) { phase = b.phase; const z = b.zuege.find(q => q.nr === e.zug); if (phase === 'bereit' && z && b.mit === e.zug && (!e.standort || e.standort === selbst)) { e.standort = selbst = z.standort; fuelle(); schicke(); } }
     const g = gespraech, mit = g && b.mit && b.mit === e.zug; stand.textContent = b.phase ? SCHRITT[b.phase]! : mit ? g.phase === 'ruft' ? 'Zug wird gerufen.' : 'Verbunden. Das Verfahren kann beginnen.' : g ? `Gespräch mit ${g.name} läuft noch.` : 'Zum Übermitteln den Zug rufen.';
     const k: [string, () => void, boolean][] = b.phase ? b.saetze.map(s => [s, () => sende('sage', s), true]) : mit ? [[`Zug ${e.zug}, hier ist Fahrdienstleiter ${b.ort}. Verfahren Befehlsübermittlung vorbereiten.`, () => sende('sage', `Zug ${e.zug}, hier ist Fahrdienstleiter ${b.ort}. Verfahren Befehlsübermittlung vorbereiten.`), g.phase === 'spricht']] : [[e.zug ? `Zug ${e.zug} rufen` : 'Zug rufen', () => sende('waehle', { art: 'zug', id: e.zug }), !g && b.zuege.some(z => z.nr === e.zug)]];
     const ks = k.map(x => x[0] + x[2]).join('|'); if (ks !== sKnopf) { sKnopf = ks; knoepfe.replaceChildren(...k.map(([t, fn, an]) => el('button', { textContent: t, disabled: !an, onclick: fn }))); }
