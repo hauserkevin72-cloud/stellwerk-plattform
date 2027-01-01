@@ -28,12 +28,14 @@ const http = createServer((q, a) => {
 const herkunft = (o: string | undefined) => !o || o === 'tauri://localhost' || o === 'http://tauri.localhost' || [...erlaubt].some(e => o === 'http://' + e);
 const wss = new WebSocketServer({ server: http, path: '/spiel', maxPayload: 4096, verifyClient: (i: { origin?: string; req: { headers: { host?: string } } }) => herkunft(i.origin) && erlaubt.has(i.req.headers.host ?? '') });
 
-interface Platz { ws: WebSocket; ip: string; sitzung: string; konto: Konto | null; spiel: Spiel | null; wartend: number; kette: Promise<void> }
+interface Platz { ws: WebSocket; ip: string; sitzung: string; konto: Konto | null; spiel: Spiel | null; wartend: number; kette: Promise<void>; ris: string | null }
 const plaetze = new Set<Platz>(), spiele = new Map<number, Spiel>();
 const sende = (p: Platz, x: object | string) => { if (p.ws.readyState === WebSocket.OPEN) p.ws.send(typeof x === 'string' ? x : JSON.stringify(x)); };
 const eigenerOrdner = (id: number) => resolve(ordner, 'konten', String(id));
 const zuletzt = (id: number) => { const s = konten.nutzung(id)[0]?.stellwerk ?? process.env.STELLWERK; return STELLWERKE.some(x => x.id === s) ? s! : 'rottenburg'; };
 
+/** Das RIS-Bild geht nur an Fenster, die es angefordert haben, und nur nach einer Änderung. */
+function sendeRis(s: Spiel) { const offen = [...plaetze].filter(p => p.spiel === s && p.ris !== null); if (!offen.length) return; const l = s.risLage(); for (const p of offen) if (p.ris !== l && p.ws.bufferedAmount < 1e6) { p.ris = l; sende(p, l); } }
 function buche(id: number, s: Spiel) { if (s.sekunden >= 1 || s.gefahren) { konten.zaehle(id, s.paket.id, s.sekunden, s.gefahren); s.sekunden = s.gefahren = 0; } }
 function sichere(id: number, s: Spiel) { s.speichere(); buche(id, s); }
 function betrete(p: Platz, wunsch: unknown) {
@@ -98,7 +100,7 @@ async function kontoAnfrage(p: Platz, typ: string, w: W, nr: unknown) {
 }
 
 wss.on('connection', (ws, q) => {
-  const p: Platz = { ws, ip: q.socket.remoteAddress ?? '', sitzung: '', konto: null, spiel: null, wartend: 0, kette: Promise.resolve() }; plaetze.add(p);
+  const p: Platz = { ws, ip: q.socket.remoteAddress ?? '', sitzung: '', konto: null, spiel: null, wartend: 0, kette: Promise.resolve(), ris: null }; plaetze.add(p);
   ws.on('error', () => ws.terminate()); ws.on('close', () => { plaetze.delete(p); verlasse(p); });
   sende(p, { typ: 'hallo', test });
   ws.on('message', roh => {
@@ -112,6 +114,7 @@ wss.on('connection', (ws, q) => {
     if (typ === 'spiel') { if (p.spiel) verlasse(p); betrete(p, wert); return; }
     if (typ === 'verlassen') { verlasse(p); return; }
     const s = p.spiel; if (!s) return;
+    if (typ === 'ris') { if (wert && typeof wert === 'object') sende(p, { typ: 'antwort', nr, ...s.ris(wert as W) }); else p.ris ??= ''; sendeRis(s); return; }
     if (typ === 'stellwerk') { if (typeof wert === 'string') wechsle(p.konto.id, s, wert); } else s.handle(typ, wert);
     const l = s.lage(); for (const x of plaetze) if (x.spiel === s) sende(x, l);
   });
@@ -121,6 +124,7 @@ let vorher = performance.now();
 setInterval(() => { const t = performance.now(), d = Math.min(1, (t - vorher) / 1000); vorher = t; for (const s of spiele.values()) s.laufe(d); }, 50);
 setInterval(() => { for (const s of spiele.values()) { if (s.neuerTag) { s.neuerTag = false; for (const p of plaetze) if (p.spiel === s) sende(p, s.aufbau()); } const l = s.lage(); for (const p of plaetze) if (p.spiel === s && p.ws.bufferedAmount < 1e6) sende(p, l); } }, 250);
 const alles = () => { for (const [id, s] of spiele) sichere(id, s); };
+setInterval(() => { for (const s of spiele.values()) sendeRis(s); }, 1000);
 setInterval(() => { alles(); pruefeSitzungen(); }, 5000); setInterval(() => konten.aufraeumen(), 600_000);
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { alles(); process.exit(0); });
 // Vom Programm gestartet: mit dem Programm enden.

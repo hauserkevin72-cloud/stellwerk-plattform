@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
 import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { betriebstag, tagesplan, uebernimm } from '../kern/echtzeit.ts';
+import { risBild, risEingabe } from '../kern/ris.ts';
 import { zuglage } from '../kern/zuglage.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
 import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten, Zustand } from '../kern/typen.ts';
@@ -30,9 +31,9 @@ export class Spiel {
     if (alt?.version === this.paket.version && alt.tag === tag) { const k = new Kern({ ...this.paket, fahrplan: tagesplan(this.paket, tag) }, this.profil, alt); if (Math.abs(zeit - k.zeit) <= NACHHOLEN) return k; }
     return this.dienstbeginn(tag, zeit, alt);
   }
-  /** Neuer Dienst: Der Schalter für Ereignisse bleibt, laufende Ereignisse enden. Solange die Automatik fährt, entstehen keine. */
+  /** Neuer Dienst: Der Schalter für Ereignisse bleibt, laufende Ereignisse enden. Eingaben im RIS gelten am selben Tag weiter. Solange die Automatik fährt, entstehen keine. */
   private dienstbeginn(tag: string, zeit: number, alt: Zustand | null): Kern {
-    const k = uebernimm(this.paket, this.profil, tag, zeit); if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32)); return k;
+    const k = uebernimm(this.paket, this.profil, tag, zeit, alt?.version === this.paket.version && alt.tag === tag ? alt.ris : undefined); if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32)); return k;
   }
   /** Führt die Spieluhr der echten Uhr nach. */
   private folgeUhr() {
@@ -61,6 +62,8 @@ export class Spiel {
       case 'entstoerer': if (typeof w === 'number') { rufeEntstoerer(kern, w); this.speichere(); } break;
     }
   }
+  ris(w: Record<string, unknown>) { const a = risEingabe(this.kern, w); if (a.ok) this.speichere(); return a; }
+  risLage() { return JSON.stringify({ typ: 'ris', ...risBild(this.kern) }); }
   lage() {
     const { kern, paket, platz } = this;
     return JSON.stringify({
@@ -71,7 +74,7 @@ export class Spiel {
       lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue, ereignisse: zeigeEreignisse(kern),
       zuege: [
         ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false, richtung: z.richtung })),
-        ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.z.offen.includes(x.nr) && paket.strecken.some(t => t.id === x.von) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
+        ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.kommt(x.nr) && paket.strecken.some(t => t.id === x.von) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
       ],
       meldungen: kern.z.meldungen.slice(-60), zaehlwerk: kern.z.zaehlwerk,
       zuglagen: Object.fromEntries(paket.fahrplan.map(p => [p.nr, zuglage(kern, p)] as const).filter(([, l]) => l[0] || l[1] > 0)),
