@@ -396,7 +396,7 @@ export class Kern {
         if (p && s.erlaubnis === 'nachbar' && !this.befahrGesperrt(d.abschnitt)) {
           this.z.offen = this.z.offen.filter(x => x !== p.nr);
           this.setzeZug({ nr: p.nr, art: 'zug', richtung: d.seite === 'west' ? 'ost' : 'west', laenge: p.laenge, achsen: p.achsen, vmax: p.vmax, abschnitt: d.abschnitt, haltIn: p.halte?.[0]?.gleis ?? p.gleis, plan: p.nr });
-          this.meldung('betrieb', `Zugmeldung: Zug ${p.nr} ${d.nachbar} ab`);
+          (this.z.uebergabe ??= {})[p.nr] = { ein: this.zeit }; this.meldung('betrieb', `Zugmeldung: Zug ${p.nr} ${d.nachbar} ab`);
         }
       }
     }
@@ -476,6 +476,7 @@ export class Kern {
         }
         if (s && s.art !== 'sperr' && x.art === 'zug') { const q = this.z.signale[s.id]!; x.vzul = q.vmax || 40; if (q.begriff.startsWith('Zs')) this.halt(s.id); }
         x.pos -= this.laenge(von); x.spur.push(nach); this.zaehle(nach, x.achsen, 'ein');
+        if (x.plan && this.signalAn(nach, x.richtung)?.art === 'ausfahr' && !this.haeltHier(x, nach)) { const l = (this.z.laeufe ??= {})[x.plan] ??= { halte: [] }; (l.durch ??= []).push({ gleis: nach, zeit: this.zeit }); }
         const w = this.weichen.get(nach), wz = this.z.weichen[nach];
         if (w && wz && w.spitze === x.richtung && wz.lage !== null && w[wz.lage] !== von) {
           wz.aufgefahren = true; wz.lage = null; this.meldung('stoerung', `Weiche ${nach} aufgefahren`);
@@ -492,6 +493,7 @@ export class Kern {
         x.vzul = st.vmax;
         if (!st.gegen && x.pos - x.laenge >= this.laenge(st.abschnitt)) {
           this.zaehle(st.abschnitt, x.achsen, 'aus'); this.z.zuege = this.z.zuege.filter(q => q !== x); this.fertig(x.plan);
+          if (x.plan) ((this.z.uebergabe ??= {})[x.plan] ??= {}).aus = this.zeit;
           this.meldung('betrieb', `Zugmeldung: Zug ${x.nr} in ${st.nachbar}`);
         }
       }

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
 import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { betriebstag, tagesplan, uebernimm } from '../kern/echtzeit.ts';
+import { leidisBild, leidisEingabe } from '../kern/leidis.ts';
 import { zuglage } from '../kern/zuglage.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
 import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten, Zustand } from '../kern/typen.ts';
@@ -32,7 +33,7 @@ export class Spiel {
   }
   /** Neuer Dienst: Der Schalter für Ereignisse bleibt, laufende Ereignisse enden. Solange die Automatik fährt, entstehen keine. */
   private dienstbeginn(tag: string, zeit: number, alt: Zustand | null): Kern {
-    const k = uebernimm(this.paket, this.profil, tag, zeit); if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32)); return k;
+    const k = uebernimm(this.paket, this.profil, tag, zeit); if (alt?.leidis && alt.version === this.paket.version && alt.tag === tag) k.z.leidis = alt.leidis; if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32)); return k;
   }
   /** Führt die Spieluhr der echten Uhr nach. */
   private folgeUhr() {
@@ -61,6 +62,8 @@ export class Spiel {
       case 'entstoerer': if (typeof w === 'number') { rufeEntstoerer(kern, w); this.speichere(); } break;
     }
   }
+  leidis(w: Record<string, unknown>) { const a = leidisEingabe(this.kern, w); if (a.ok) this.speichere(); return a; }
+  leidisLage() { return JSON.stringify({ typ: 'leidis', ...leidisBild(this.kern) }); }
   lage() {
     const { kern, paket, platz } = this;
     return JSON.stringify({

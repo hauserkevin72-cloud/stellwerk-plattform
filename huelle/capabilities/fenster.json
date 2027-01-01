@@ -1,1 +1,1 @@
-{ "identifier": "fenster", "windows": ["gesamt", "lupe", "lupe2", "bereichsuebersicht", "kommunikation", "fahrplan"], "permissions": ["core:default", "core:webview:allow-create-webview-window"] }
+{ "identifier": "fenster", "windows": ["gesamt", "lupe", "lupe2", "bereichsuebersicht", "kommunikation", "fahrplan", "leidis*"], "permissions": ["core:default", "core:webview:allow-create-webview-window"] }

@@ -25,6 +25,88 @@
    "name": "Eyach"
   }
  ],
+ "betriebsstellen": [
+  {
+   "id": "TT",
+   "name": "Tübingen Hbf",
+   "km": 49.5,
+   "strecke": "1TT",
+   "ort": [
+    9.0553,
+    48.5157
+   ]
+  },
+  {
+   "id": "TKC",
+   "name": "Kilchberg",
+   "km": 53.5,
+   "bahnhof": "1",
+   "ort": [
+    9.008,
+    48.4896
+   ]
+  },
+  {
+   "id": "TKBI",
+   "name": "Kiebingen",
+   "km": 56.3,
+   "halt": "Kiebingen",
+   "ort": [
+    8.975,
+    48.479
+   ]
+  },
+  {
+   "id": "TRT",
+   "name": "Rottenburg (Neckar)",
+   "km": 59.4,
+   "bahnhof": "2",
+   "ort": [
+    8.936,
+    48.4725
+   ]
+  },
+  {
+   "id": "TBN",
+   "name": "Bad Niedernau",
+   "km": 62.2,
+   "halt": "Bad Niedernau",
+   "ort": [
+    8.9015,
+    48.4663
+   ]
+  },
+  {
+   "id": "TBIE",
+   "name": "Bieringen (b Horb)",
+   "km": 66,
+   "bahnhof": "4",
+   "ort": [
+    8.862,
+    48.4492
+   ]
+  },
+  {
+   "id": "TEY",
+   "name": "Eyach",
+   "km": 72.4,
+   "bahnhof": "5",
+   "ort": [
+    8.7825,
+    48.4464
+   ]
+  },
+  {
+   "id": "THB",
+   "name": "Horb",
+   "km": 80.5,
+   "strecke": "5TH",
+   "ort": [
+    8.6925,
+    48.444
+   ]
+  }
+ ],
  "abschnitte": [
   {
    "id": "181",
@@ -14456,6 +14538,7 @@
   "Gleise und Durchfahrzeiten in Kilchberg",
   "Lage der Haltepunkte Kiebingen und Bad Niedernau, aus Kursbuchkilometern",
   "Länge und Achszahl der Züge",
+  "Kilometer von Horb und Lage der Betriebsstellen in der Netzübersicht",
   "Bauart L90 am Ort, belegt ist die Fernsteuerzentrale"
  ]
 }

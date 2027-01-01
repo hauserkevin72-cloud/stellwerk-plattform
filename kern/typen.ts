@@ -29,8 +29,13 @@ export interface FahrplanEintrag {
   halte?: { gleis: string; abfahrt: number; ankunft?: number; halt?: string }[]; durchfahrten?: { gleis: string; zeit: number }[];
   linie?: string; start?: string; ziel?: string; startzeit?: number; zielzeit?: number; wird?: string;
 }
+/**
+ * Betriebsstelle für LeiDis. `bahnhof` nennt den Bahnhof, `halt` den Haltepunkt, `strecke` das Streckenkennzeichen zum Nachbarn, an dem der Stellbereich endet.
+ * Alle Stellen stehen in der Reihenfolge des Gleisbilds von links nach rechts.
+ */
+export interface BetriebsstelleDaten { id: string; name: string; km: number; bahnhof?: string; halt?: string; strecke?: string; ort?: Punkt }
 /** Wahrer Lauf eines Zuges. `halte` folgt der Reihenfolge im Fahrplan. */
-export interface Zuglauf { halte: { an?: number; ab?: number; gleis?: string }[]; fertig?: boolean }
+export interface Zuglauf { halte: { an?: number; ab?: number; gleis?: string }[]; durch?: { gleis: string; zeit: number }[]; fertig?: boolean }
 export interface Ansicht {
   breite: number; hoehe: number;
   gleise: Record<string, Punkt[]>;
@@ -68,6 +73,7 @@ export interface Stellwerkspaket {
   /** Uhrzeit, Datum und Züge folgen der echten Zeit in Deutschland. `fahrplan` ist dann ein gewöhnlicher Werktag, `fahrplanjahr` nennt die Züge je Datum. */
   echtzeit?: boolean; fahrplanjahr?: { zuege: FahrplanEintrag[]; plaene: number[][]; kalender: Record<string, number> };
   bahnhoefe?: { id: string; name: string }[];
+  betriebsstellen?: BetriebsstelleDaten[];
   bahnuebergaenge?: BahnuebergangDaten[]; quelle?: string; annahmen?: string[];
 }
 export interface Bauartprofil {
@@ -104,5 +110,10 @@ export interface Zustand {
   meldungen: Meldung[]; meldungsNr: number; zaehlwerk: number;
   lkGesperrt: boolean; lkBahnhof?: string[]; merkhinweise: Record<string, string[]>; bue: Record<string, BahnuebergangZustand>; laeufe?: Record<string, Zuglauf>; tag?: string;
   ereignisse?: EreignisZustand;
+  /** Wahre Übergabezeiten an den Grenzen des Stellbereichs. */
+  uebergabe?: Record<string, { ein?: number; aus?: number }>;
+  leidis?: LeidisZustand;
 }
+/** Eingaben in LeiDis. `ursachen` ist nach Zug, Betriebsstelle und Fahrstatus geordnet: 32514/TRT/4. */
+export interface LeidisZustand { ursachen: Record<string, number>; bemerkungen: { zug: string; zeit: number; text: string }[] }
 export interface Antwort { ok: boolean; text: string }
