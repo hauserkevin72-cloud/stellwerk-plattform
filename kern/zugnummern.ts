@@ -11,11 +11,13 @@ export interface Anbietefeld { zn: string; art: 'ein' | 'aus'; angenommen: boole
 const stand = (k: Kern) => k.z.zn ??= { ein: {}, aus: {}, fehler: 0 };
 /** Angezeigte Zugnummer. Sie weicht ab, solange eine Fehlernummer oder eine falsche Eingabe im Feld steht. */
 export const anzeige = (z: ZugZustand) => z.zn ?? z.nr;
-const grenze = (k: Kern, id: string) => k.paket.strecken.find(s => s.id === id && !s.gegen);
+/** Strecke zu einem Nachbarstellwerk. Aus der Abstellanlage wird kein Zug angeboten. */
+const anNachbar = (s: StreckenDaten) => !s.gegen && !s.abstell;
+const grenze = (k: Kern, id: string) => k.paket.strecken.find(s => s.id === id && anNachbar(s));
 const ankommend = (k: Kern, s: StreckenDaten): FahrplanEintrag | undefined => k.paket.fahrplan.filter(p => p.von === s.id && k.kommt(p.nr) && p.einbruch - k.zeit < ANGEBOT_VORHER && k.z.zn?.ein[p.nr] !== 'geloescht').sort((a, b) => a.einbruch - b.einbruch)[0];
 
 export function anbietefelder(k: Kern): Record<string, Anbietefeld[]> {
-  return Object.fromEntries(k.paket.strecken.filter(s => !s.gegen).map(s => {
+  return Object.fromEntries(k.paket.strecken.filter(anNachbar).map(s => {
     const p = ankommend(k, s), aus = Object.entries(k.z.zn?.aus ?? {}).filter(([, a]) => a.strecke === s.id).map(([nr, a]): Anbietefeld => ({ zn: nr, art: 'aus', angenommen: a.angenommen }));
     return [s.id, [...aus, ...(p ? [{ zn: p.nr, art: 'ein' as const, angenommen: k.z.zn?.ein[p.nr] === 'angenommen' }] : [])]];
   }));
@@ -59,7 +61,7 @@ function frei(k: Kern, s: StreckenDaten) {
 
 export function taktZugnummern(k: Kern) {
   if (k.z.takt % TAKTE_JE_SEKUNDE) return;
-  for (const s of k.paket.strecken) if (!s.gegen) for (const p of k.paket.fahrplan) if (p.von === s.id && Math.round(p.einbruch - k.zeit) === ANGEBOT_VORHER - 1 && k.kommt(p.nr)) k.meldung('betrieb', `Zug ${p.nr} von ${s.nachbar} angeboten`);
+  for (const s of k.paket.strecken) if (anNachbar(s)) for (const p of k.paket.fahrplan) if (p.von === s.id && Math.round(p.einbruch - k.zeit) === ANGEBOT_VORHER - 1 && k.kommt(p.nr)) k.meldung('betrieb', `Zug ${p.nr} von ${s.nachbar} angeboten`);
   const aus = k.z.zn?.aus; if (!aus) return;
   for (const [nr, a] of Object.entries(aus)) {
     const s = grenze(k, a.strecke); if (!s || !k.z.zuege.some(x => x.nr === nr)) { delete aus[nr]; continue; }

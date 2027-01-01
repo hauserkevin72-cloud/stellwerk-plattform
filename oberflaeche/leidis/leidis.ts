@@ -46,7 +46,7 @@ class Dialog {
     this.winkel += 45; this.kreuz.style.transform = `rotate(${this.winkel}deg)`; this.setzeTitel(b); this.male();
   }
   get name() { return ANWENDUNG[this.art].name; }
-  private setzeTitel(b: LeidisBild) { const was = this.art === 'zwl' ? ' ' + zwlBilder(b)[this.e.bild % zwlBilder(b).length]!.name + (b.nummer && ` (${b.nummer})`) : this.art === 'dsp' ? ' ' + this.e.suche : MIT_STELLEN.includes(this.art) ? ' ' + (this.e.stellen.join(',') || 'alle Betriebsstellen') : ''; this.titel.textContent = `${this.art.toUpperCase()}: ${this.name}${this.u.aufbau.stellwerk === 'rottenburg' ? was : was.replace(' (4600)', '')}`; }
+  private setzeTitel(b: LeidisBild) { const was = this.art === 'zwl' ? (z => ` ${z.name}${z.strecke && ` (${z.strecke})`}`)(zwlBilder(b)[this.e.bild % zwlBilder(b).length]!) : this.art === 'dsp' ? ' ' + this.e.suche : MIT_STELLEN.includes(this.art) ? ' ' + (this.e.stellen.join(',') || 'alle Betriebsstellen') : ''; this.titel.textContent = `${this.art.toUpperCase()}: ${this.name}${was}`; }
   private neu() { this.gezeichnet = ''; this.male(); this.u.merke(); }
   private setze(x: Partial<Einstellung>) { Object.assign(this.e, x); this.neu(); }
   private sag(t: string, gut = true) { this.meldung.textContent = t; this.meldung.classList.toggle('ld-fehler', !gut); }

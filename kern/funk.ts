@@ -34,8 +34,8 @@ export class Funk {
   // ---------- Auskunft über das Stellwerk ----------
   private zug(nr: string) { return this.k.z.zuege.find(x => x.nr === nr); }
   private plan(nr: string) { return this.k.paket.fahrplan.find(x => x.nr === (this.zug(nr)?.plan ?? nr)); }
-  private gleis(id?: string | null): AbschnittDaten | undefined { const a = this.k.paket.abschnitte.find(x => x.id === id); return a && a.art === 'gleis' && this.k.paket.signale.some(s => s.abschnitt === a.id && s.art === 'ausfahr') ? a : undefined; }
-  private nummer(id: string) { return id.replace(/^\D+/, '').replace(/^\d0(?=\d)/, ''); }
+  private gleis(id?: string | null): AbschnittDaten | undefined { const a = this.k.paket.abschnitte.find(x => x.id === id); return a && a.art === 'gleis' && this.k.paket.signale.some(s => s.abschnitt === a.id && s.art === 'ausfahr') && !a.vorfeld ? a : undefined; }
+  private nummer(id: string) { return id.replace(/^\D+/, '').replace(/^\d+0(?=\d)/, ''); }
   private bahnhof(id?: string) { return this.k.paket.bahnhoefe?.find(b => b.id === id)?.name ?? this.ort; }
   private gleisIn(nr: string, bahnhof?: string) { return this.k.paket.abschnitte.find(a => this.gleis(a.id) && a.bahnhof === bahnhof && (this.nummer(a.id) === nr || a.id === nr)); }
   private halte(p: FahrplanEintrag) { return p.halte ?? [{ gleis: p.gleis, abfahrt: p.abfahrt }]; }
@@ -57,7 +57,10 @@ export class Funk {
   private stimme(schluessel: string, nr: number) { const h = streu(schluessel); return { nr: nr % 10, tempo: 1 + h % 13 / 100, hoehe: 0.97 + (h >>> 8) % 7 / 100 }; }
   private partnerZug(nr: string): FunkPartner { const tf = this.zug(nr)?.tf ?? nr; return { art: 'zug', id: nr, name: `Zug ${nr}`, ruf: nr, person: NAMEN[streu(tf) % NAMEN.length]!, stimme: this.stimme(tf, Number(tf.replace(/\D/g, '').slice(-4) || 0)) }; }
   private partnerStelle(s: StreckenDaten): FunkPartner { return { art: 'stelle', id: s.id, name: `Fdl ${s.nachbar}`, ruf: '7' + String(streu(s.nachbar) % 9000 + 1000), person: NAMEN[streu(s.nachbar) % NAMEN.length]!, stimme: this.stimme(s.nachbar, streu(s.nachbar)) }; }
-  private nachbarn() { return this.k.paket.strecken.filter(s => !s.gegen); }
+  /** Je Nachbar eine Stelle, auch wenn zwei Gleise zu ihm führen. */
+  private nachbarn() { return this.k.paket.strecken.filter((s, i, l) => !s.gegen && !s.abstell && l.findIndex(q => q.nachbar === s.nachbar && !q.gegen) === i); }
+  /** Die Strecke `id` führt zum selben Nachbarn wie `s`. */
+  private zu(s: StreckenDaten | undefined, id?: string) { return !!s && (s.id === id || this.k.paket.strecken.some(q => q.id === id && !q.gegen && q.nachbar === s.nachbar)); }
   private partner(art: string, id: string): FunkPartner | null {
     if (art === 'zug') return this.erreichbar().includes(id) ? this.partnerZug(id) : null;
     if (art === 'stelle') { const s = this.nachbarn().find(x => x.id === id); return s ? this.partnerStelle(s) : null; }
@@ -108,7 +111,7 @@ export class Funk {
   private ende(text: string) { this.sagt(text, undefined, true); }
   /** So meldet sich der Tf nach Ril 408.0056: Zugnummer und Standort, kein Name. Beim Rangieren nennt er auch den Namen. */
   private ich(nr: string) { return this.z.rang[nr] ? `Hier ist Rangierfahrt ${nr}, Triebfahrzeugführer ${this.partnerZug(nr).person}` : `Hier ist Zug ${nr}, ${this.standort(nr)}`; }
-  private signalText(id: string) { const s = this.k.paket.signale.find(q => q.id === id)!, art = { einfahr: 'Esig', ausfahr: 'Asig', zwischen: 'Zsig', sperr: 'Sperrsig' }[s.art as string] ?? 'Signal', bf = this.bahnhof(/^\d[A-Z]/.test(id) ? id[0] : undefined); return `${art} ${this.signalName(id)}, Bf ${bf}`; }
+  private signalText(id: string) { const s = this.k.paket.signale.find(q => q.id === id)!, art = { einfahr: 'Esig', ausfahr: 'Asig', zwischen: 'Zsig', sperr: 'Sperrsig' }[s.art as string] ?? 'Signal', bf = this.bahnhof(/^(\d+)[A-Z]/.exec(id)?.[1]); return `${art} ${this.signalName(id)}, Bf ${bf}`; }
   private standort(nr: string) { const x = this.zug(nr), s = x && this.signal(x); return x && s && x.v === 0 && !this.gleis(x.spur.at(-1)) && this.k.z.signale[s.id]!.begriff === 'Halt' ? this.signalText(s.id) : this.ortVon(nr); }
   private meldeSich() { const { partner: p } = this.z.gespraech!; return p.art === 'zug' ? `${this.ich(p.id)}.` : p.art === 'stelle' ? `Hier ist Fahrdienstleiter ${p.name.slice(4)}.` : `Hier ist ${p.name}.`; }
   /** Was der Fahrdienstleiter gesagt oder getippt hat. */
@@ -249,9 +252,9 @@ export class Funk {
 
   // ---------- Nachbarstellwerke ----------
   /** Meine letzte Zugmeldestelle vor dem Nachbarn. Sie steht in der Abmeldung. */
-  private abmeldung(zug: string, minute: number) { const s = this.nachbarn().find(q => q.id === this.plan(zug)?.nach); return `Zug ${zug} ${this.bahnhof(s?.bahnhof)} voraussichtlich ab ${String(minute).padStart(2, '0')}.`; }
+  private abmeldung(zug: string, minute: number) { const s = this.nachbarn().find(q => this.zu(q, this.plan(zug)?.nach)); return `Zug ${zug} ${this.bahnhof(s?.bahnhof)} voraussichtlich ab ${String(minute).padStart(2, '0')}.`; }
   /** Minute, in der der Zug meinen letzten Bahnhof voraussichtlich verlässt. */
-  private jetztMinute(zug: string) { const p = this.plan(zug), s = this.nachbarn().find(q => q.id === p?.nach), h = p && this.halte(p).findLast(q => this.gleis(q.gleis)?.bahnhof === s?.bahnhof); return Math.floor(Math.max(this.k.zeit, h?.abfahrt ?? 0) / 60) % 60; }
+  private jetztMinute(zug: string) { const p = this.plan(zug), s = this.nachbarn().find(q => this.zu(q, p?.nach)), h = p && this.halte(p).findLast(q => this.gleis(q.gleis)?.bahnhof === s?.bahnhof); return Math.floor(Math.max(this.k.zeit, h?.abfahrt ?? 0) / 60) % 60; }
   private abfahrtMinute(zug: string) { return Math.ceil(Math.max(this.k.paket.fahrplan.find(p => p.nr === zug)?.einbruch ?? 0, this.k.zeit + 60) / 60) % 60; }
   /** Sucht die Minute der Abmeldung. Sie ist die letzte kurze Zahl und gehört nicht zur Zugnummer. */
   private minute(h: Gehoert, zug: string) { const l = h.zahlen.filter(z => abstand(z, zug) > 1 || z.length < 3), z = l.at(-1); return !z || z.length > 2 || Number(z) > 59 ? null : Number(z); }
@@ -262,7 +265,7 @@ export class Funk {
     const p = this.k.paket.fahrplan.find(q => q.von === s.id && this.k.kommt(q.nr) && !this.k.z.zurueck?.includes(q.nr) && q.einbruch - this.k.zeit < 300); return p ? `Erst kommt Zug ${p.nr}.` : null;
   }
   private zugmeldungGilt(zug: string, minute: number | null) {
-    const z = this.z.zugmeldungen ??= {}, s = this.nachbarn().find(q => q.id === this.plan(zug)?.nach); if (minute === null) { delete z[zug]; this.k.meldung('betrieb', `Zugmeldung: Abmeldung für Zug ${zug} zurückgenommen`); return; }
+    const z = this.z.zugmeldungen ??= {}, s = this.nachbarn().find(q => this.zu(q, this.plan(zug)?.nach)); if (minute === null) { delete z[zug]; this.k.meldung('betrieb', `Zugmeldung: Abmeldung für Zug ${zug} zurückgenommen`); return; }
     const nach = z[zug]?.nach; z[zug] = { stand: 'abgemeldet', minute, ...(nach ? { nach } : {}) }; this.k.meldung('betrieb', `Zugmeldung: ${this.abmeldung(zug, minute)}`); if (s) this.erlaubnisVon(s, zug);
   }
   /** Wer den Zug annimmt, gibt auch die Erlaubnis ab. Geht es noch nicht, holt er es nach, sobald die Strecke frei ist. */
@@ -275,7 +278,7 @@ export class Funk {
     const z = this.z.zugmeldungen; if (!z) return;
     for (const [nr, m] of Object.entries(z)) {
       if (!this.zug(nr)) { delete z[nr]; continue; } if (m.stand !== 'wartet' && !m.offen) continue;
-      const s = this.nachbarn().find(q => q.id === this.plan(nr)?.nach); if (s && m.offen) { this.erlaubnisVon(s, nr); continue; } if (!s || this.hindernis(s) || this.z.gespraech?.partner.id === s.id || this.z.anrufe.some(a => a.partner.id === s.id)) continue;
+      const s = this.nachbarn().find(q => this.zu(q, this.plan(nr)?.nach)); if (s && m.offen) { this.erlaubnisVon(s, nr); continue; } if (!s || this.hindernis(s) || this.z.gespraech?.partner.id === s.id || this.z.anrufe.some(a => a.partner.id === s.id)) continue;
       m.stand = 'gerufen'; this.rufe(this.partnerStelle(s), { typ: 'jetzt', zug: nr });
     }
   }
@@ -283,7 +286,7 @@ export class Funk {
   /** Zugmeldungen nach Ril 408.0221: anbieten, annehmen, abmelden, wiederholen, „Richtig“. */
   private anStelle(h: Gehoert) {
     const g = this.z.gespraech!, s = this.k.paket.strecken.find(q => q.id === g.partner.id)!, t = h.text, name = s.nachbar, zm = this.z.zugmeldungen ??= {}, m = g.meldung;
-    const kommend = this.k.paket.fahrplan.filter(p => p.von === s.id && this.k.kommt(p.nr)), gehend = this.k.paket.fahrplan.filter(p => p.nach === s.id).map(p => p.nr), alle = [...new Set([...kommend.map(p => p.nr), ...gehend, ...(m ? [m.zug] : [])])], nr = findeZug(h.zahlen, alle), gehalten = this.k.z.zurueck ?? [];
+    const kommend = this.k.paket.fahrplan.filter(p => this.zu(s, p.von) && this.k.kommt(p.nr)), gehend = this.k.paket.fahrplan.filter(p => this.zu(s, p.nach)).map(p => p.nr), alle = [...new Set([...kommend.map(p => p.nr), ...gehend, ...(m ? [m.zug] : [])])], nr = findeZug(h.zahlen, alle), gehalten = this.k.z.zurueck ?? [];
     if (nothalt(t)) { (this.k.z.zurueck ??= []).push(...kommend.map(p => p.nr).filter(q => !this.k.z.zurueck!.includes(q))); this.ende(`Verstanden, kein Zug mehr nach ${this.ort}. Ende.`); return; }
     if (m?.stufe === 'angeboten') {
       if (NEIN.test(t) || /\bwarten\b/.test(t)) { if (!gehalten.includes(m.zug)) (this.k.z.zurueck ??= []).push(m.zug); delete g.meldung; this.ende('Ich wiederhole: Nein warten. Ende.'); return; }
@@ -295,7 +298,7 @@ export class Funk {
       const text = `Zug ${m.zug} ${name} voraussichtlich ab ${String(m.minute).padStart(2, '0')}.`;
       if (!h.zahlen.length) { this.sagt(`Bitte die Abmeldung wiederholen: ${text}`); return; }
       if (nr !== m.zug || this.minute(h, m.zug) !== m.minute) { this.sagt(`Falsch, ich wiederhole: ${text}`); return; }
-      delete g.meldung; this.ende(`Richtig.${this.k.z.strecken[s.id]!.erlaubnis === 'eigen' ? ' Mir fehlt noch die Erlaubnis.' : ''} Ende.`); return;
+      delete g.meldung; this.ende(`Richtig.${this.k.z.strecken[this.plan(m.zug)?.von ?? '']?.erlaubnis === 'eigen' ? ' Mir fehlt noch die Erlaubnis.' : ''} Ende.`); return;
     }
     if (/zurückgenommen|rücknahme/.test(t)) { const z = nr ?? g.zuletztZug; if (!z || !zm[z]) { this.sagt('Für diesen Zug liegt keine Abmeldung vor.'); return; } g.frage = { typ: 'zugmeldung', zug: z, minute: null }; this.sagt(`Ich wiederhole: Berichtigte Zugmeldung, Abmeldung für Zug ${z} wird zurückgenommen.`); return; }
     if (/zurück ?halten|halten sie|nicht ablassen|nicht schicken|behalten/.test(t)) {
@@ -306,7 +309,7 @@ export class Funk {
     const z = nr ?? (h.zahlen.some(q => q.length > 3) ? null : g.zuletztZug ?? null), fremd = h.zahlen.find(q => q.length > 3);
     if (/angenommen|annehmen|erlaubnis|nehmen sie/.test(t)) {
       if (!z) { this.sagt(fremd ? `Zug ${fremd} steht nicht in meinem Fahrplan. Bitte wiederholen.` : 'Bitte die Zugnummer nennen.'); return; }
-      const folge = /\bwenn\b/.test(t) ? kommend.concat(this.k.paket.fahrplan.filter(p => p.von === s.id && this.zug(p.nr))).find(p => p.nr !== z && h.zahlen.includes(p.nr)) : undefined; g.zuletztZug = z;
+      const folge = /\bwenn\b/.test(t) ? kommend.concat(this.k.paket.fahrplan.filter(p => this.zu(s, p.von) && this.zug(p.nr))).find(p => p.nr !== z && h.zahlen.includes(p.nr)) : undefined; g.zuletztZug = z;
       if (!gehend.includes(z)) { this.sagt(`Zug ${z} fährt von ${name} zu Ihnen. Bitte die Zugnummer prüfen.`); return; }
       if (folge) { zm[z] = { stand: 'angenommen', nach: folge.nr, offen: true }; this.sagt(`Wenn Zug ${folge.nr} in ${this.bahnhof(s.bahnhof)}, darf Zug ${z} kommen.`); return; }
       const grund = this.hindernis(s, z); zm[z] = { stand: grund ? 'wartet' : 'angenommen' }; if (!grund) this.erlaubnisVon(s, z); this.sagt(grund ? `Nein warten. ${grund}` : `Zug ${z} ja.`); return;
@@ -326,13 +329,13 @@ export class Funk {
     this.sagt(/zugmeldung/.test(t) || GRUSS.test(t) ? 'Ich höre.' : 'Bitte wiederholen.');
   }
   private nachbarSaetze(id: string): string[] {
-    const g = this.z.gespraech!, m = g.meldung, l: string[] = [], kommt = this.k.paket.fahrplan.find(p => p.von === id && this.k.kommt(p.nr)), zm = this.z.zugmeldungen ?? {};
+    const g = this.z.gespraech!, m = g.meldung, l: string[] = [], st0 = this.k.paket.strecken.find(s => s.id === id), kommt = this.k.paket.fahrplan.find(p => this.zu(st0, p.von) && this.k.kommt(p.nr)), zm = this.z.zugmeldungen ?? {};
     if (m) return m.stufe === 'angeboten' ? [`Zug ${m.zug} ja.`, 'Nein warten.'] : [`Ich wiederhole: Zug ${m.zug} ${g.partner.name.slice(4)} voraussichtlich ab ${String(m.minute).padStart(2, '0')}.`];
-    for (const x of this.k.z.zuege.filter(q => this.plan(q.nr)?.nach === id && !q.spur.some(a => a === this.k.paket.strecken.find(s => s.id === id)!.abschnitt)).slice(0, 4)) {
+    for (const x of this.k.z.zuege.filter(q => this.zu(st0, this.plan(q.nr)?.nach) && !q.spur.some(a => a === this.k.paket.strecken.find(s => s.id === this.plan(q.nr)!.nach)!.abschnitt)).slice(0, 4)) {
       const st = zm[x.nr]; if (!st || st.stand !== 'abgemeldet' && st.stand !== 'angenommen') l.push(`Zugmeldung. Wird Zug ${x.nr} angenommen?`); else if (st.stand === 'angenommen') l.unshift(this.abmeldung(x.nr, this.jetztMinute(x.nr)));
       else l.push(`Berichtigte Zugmeldung: ${this.abmeldung(x.nr, this.jetztMinute(x.nr))}`, `Berichtigte Zugmeldung, Abmeldung für Zug ${x.nr} wird zurückgenommen.`);
     }
-    for (const z of this.k.z.zurueck ?? []) if (this.k.paket.fahrplan.some(p => p.nr === z && p.von === id)) l.push(`Zugmeldung. Jetzt Zug ${z} ja.`);
+    for (const z of this.k.z.zurueck ?? []) if (this.k.paket.fahrplan.some(p => p.nr === z && this.zu(st0, p.von))) l.push(`Zugmeldung. Jetzt Zug ${z} ja.`);
     if (kommt) l.push(`Wann kommt Zug ${kommt.nr}?`, ...(this.k.z.zurueck?.includes(kommt.nr) ? [] : [`Bitte Zug ${kommt.nr} zurückhalten.`])); return [...l, 'Ende.'];
   }
 
@@ -378,6 +381,7 @@ export class Funk {
   private bereich(a: string, b: string): string[] {
     const p = this.k.paket, l = p.bahnhoefe ?? [], rand = p.strecken.filter(s => !s.gegen), stelle = (t: string) => { const i = l.findIndex(q => t.includes(q.name.replace(/ \(.*/, ''))); if (i >= 0) return i; const r = rand.find(s => t.includes(s.nachbar)); return r ? l.findIndex(q => q.id === r.bahnhof) ? l.length : -1 : null; };
     const von = stelle(a), bis = b ? stelle(b) : von, im = (i: number) => [...p.abschnitte, ...p.weichen].filter(q => q.bahnhof === l[i]?.id).map(q => q.id); if (von === null || bis === null || !l.length) return [...p.abschnitte, ...p.weichen].map(q => q.id);
+    const zwischen = [a, b].map(t => rand.filter(s => t.includes(s.nachbar))).find(x => x.length); if (zwischen && b && p.verlaeufe) return zwischen.map(s => s.abschnitt);
     if (von === bis) return im(von); const u = Math.min(von, bis), o = Math.max(von, bis), name = (i: number) => l[i]?.name.replace(/ \(.*/, '') ?? '', r: string[] = [];
     for (let i = u + 1; i < o; i++) r.push(...im(i));
     for (let i = u; i < o; i++) { const s = p.strecken.find(q => i < 0 ? !q.gegen && q.bahnhof === l[0]?.id : i + 1 >= l.length ? !q.gegen && q.bahnhof === l.at(-1)?.id : q.gegen && q.bahnhof === l[i]!.id && q.nachbar === name(i + 1)); if (s) r.push(s.abschnitt); } return r;
@@ -449,7 +453,7 @@ export class Funk {
     this.beobachteArbeiten();
     for (const x of this.k.z.zuege) { const alt = z.nummern[x.tf ?? x.nr]; z.nummern[x.tf ?? x.nr] = x.nr; if (alt && alt !== x.nr) this.umbenannt(alt, x.nr); }
     for (const x of this.k.z.zuege) this.beobachte(x, jetzt);
-    for (const s of this.nachbarn()) if (this.k.z.strecken[s.id]!.erlaubnis === 'eigen') for (const p of this.k.paket.fahrplan) if (p.von === s.id && this.k.kommt(p.nr) && !this.k.z.zurueck?.includes(p.nr) && p.einbruch - this.k.zeit <= 120 && this.einmal(`e${p.nr}`)) this.rufe(this.partnerStelle(s), { typ: 'erlaubnis', zug: p.nr });
+    for (const s of this.k.paket.strecken) if (!s.gegen && !s.abstell && this.k.z.strecken[s.id]!.erlaubnis === 'eigen') for (const p of this.k.paket.fahrplan) if (p.von === s.id && this.k.kommt(p.nr) && !this.k.z.zurueck?.includes(p.nr) && p.einbruch - this.k.zeit <= 120 && this.einmal(`e${p.nr}`)) this.rufe(this.partnerStelle(this.nachbarn().find(q => this.zu(q, s.id))!), { typ: 'erlaubnis', zug: p.nr });
     this.beobachteZugmeldungen();
     const da = new Set(this.k.z.zuege.map(x => x.nr)); z.anrufe = z.anrufe.filter(a => a.partner.art !== 'zug' || da.has(a.partner.id));
     const tf = new Set(this.k.z.zuege.map(x => x.tf ?? x.nr)); for (const k of Object.keys(z.nummern)) if (!tf.has(k)) delete z.nummern[k];

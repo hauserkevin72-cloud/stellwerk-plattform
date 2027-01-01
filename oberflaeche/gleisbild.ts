@@ -14,7 +14,7 @@ export interface Lage {
   ereignisse?: { an: boolean; liste: EreignisAnzeige[] };
   platz: { eingabe: string; kf: number; antwort: { ok: boolean; text: string } | null };
 }
-export interface Aufbau { signale: { id: string; art: string; richtung: Richtung; sb?: string }[]; strecken: { id: string; seite: Richtung; abschnitt: string; gegen?: string }[]; halttafeln: { id: string }[]; bahnuebergaenge?: BahnuebergangDaten[]; schluessel?: SchluesselDaten[]; fahrstrassen?: { id: string; fahrweg: string[]; durchrutschweg: string[] }[] }
+export interface Aufbau { signale: { id: string; art: string; richtung: Richtung; sb?: string }[]; strecken: { id: string; seite: Richtung; abschnitt: string; gegen?: string; abstell?: boolean }[]; halttafeln: { id: string }[]; bahnuebergaenge?: BahnuebergangDaten[]; schluessel?: SchluesselDaten[]; fahrstrassen?: { id: string; fahrweg: string[]; durchrutschweg: string[] }[] }
 export type Treffer = { art: 'signal' | 'weiche' | 'ziel' | 'abschnitt' | 'bue' | 'bahnhof' | 'schluessel' | 'erlaubnis' | 'anbieten'; id: string; unten: boolean };
 
 /** Zeichnet ein Gleisbild allein aus den Daten der Ansicht. */

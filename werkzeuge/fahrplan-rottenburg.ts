@@ -131,6 +131,9 @@ const lies = (tafel: string, west: boolean, tag: Date) => tafel.trim().split('\n
   return { nr: s[0]!, west, tue: tue!, kie: kie!, an: an!, ab: ab!, bad: bad!, bie: bie!, eya: eya!, mue: mue!, horb: horb!, gleis: { rot: s[10]!, bie: s[11]!, eya: s[12]! } };
 });
 
+/** Alle Züge der RB 74 zwischen Tübingen und Horb, für Stellwerke an derselben Strecke. */
+export const zuegeHorb = (tag: Date) => [...lies(NACH_HORB, true, tag), ...lies(NACH_TUEBINGEN, false, tag)].filter(z => z.horb !== null);
+
 /** Zugfahrten eines Betriebstags für den Stellbereich Kilchberg, Rottenburg, Bieringen und Eyach. Der Tag steht in UTC. */
 export function fahrplanRottenburg(tag: Date): FahrplanEintrag[] {
   const W = lies(NACH_HORB, true, tag), O = lies(NACH_TUEBINGEN, false, tag), plan: FahrplanEintrag[] = [];

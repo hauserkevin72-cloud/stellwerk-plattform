@@ -102,7 +102,7 @@ const minuten = (takte: number) => Math.max(1, Math.round(takte / TAKTE_JE_SEKUN
 function ortsname(k: Kern, e: Kandidat): string {
   const p = k.paket, name = p.bezirk + e.element, bahnhof = (id?: string) => p.bahnhoefe?.find(x => x.id === id)?.name;
   if (e.ort === 'weiche') return `Weiche ${name}`; if (e.ort === 'signal') return `Signal ${name}`; if (e.ort === 'bue') return `Bahnübergang ${k.uebergaenge.find(x => x.id === e.element)!.name}`;
-  if (e.ort === 'strecke') { const s = p.strecken.find(x => x.abschnitt === e.element), b = bahnhof(s?.bahnhof); return s ? `Strecke ${b ? `${b} – ` : 'nach '}${s.nachbar}` : `Strecke ${name}`; }
+  if (e.ort === 'strecke') { const s = p.strecken.find(x => x.abschnitt === e.element), b = bahnhof(s?.bahnhof); return s ? `Strecke ${b ? `${b} – ` : 'nach '}${s.nachbar}${s.zusatz ? `, ${s.zusatz}` : ''}` : `Strecke ${name}`; }
   const b = bahnhof(p.abschnitte.find(x => x.id === e.element)?.bahnhof); return `Gleis ${name}${b ? ` in ${b}` : ''}`;
 }
 export interface EreignisAnzeige { nr: number; stoerung: boolean; titel: string; text: string; befehl: string | null; rufen: boolean }
