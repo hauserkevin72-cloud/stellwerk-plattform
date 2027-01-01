@@ -396,7 +396,7 @@ export class Kern {
         if (p && s.erlaubnis === 'nachbar' && !this.befahrGesperrt(d.abschnitt)) {
           this.z.offen = this.z.offen.filter(x => x !== p.nr);
           this.setzeZug({ nr: p.nr, art: 'zug', richtung: d.seite === 'west' ? 'ost' : 'west', laenge: p.laenge, achsen: p.achsen, vmax: p.vmax, abschnitt: d.abschnitt, haltIn: this.haltGleis(p, 0) ?? p.gleis, plan: p.nr });
-          this.meldung('betrieb', `Zugmeldung: Zug ${p.nr} ${d.nachbar} ab`);
+          (this.z.uebergabe ??= {})[p.nr] = { ein: this.zeit }; this.meldung('betrieb', `Zugmeldung: Zug ${p.nr} ${d.nachbar} ab`);
         }
       }
     }
@@ -502,6 +502,7 @@ export class Kern {
         x.vzul = st.vmax;
         if (!st.gegen && x.pos - x.laenge >= this.laenge(st.abschnitt)) {
           this.zaehle(st.abschnitt, x.achsen, 'aus'); this.z.zuege = this.z.zuege.filter(q => q !== x); this.fertig(x.plan);
+          if (x.plan) ((this.z.uebergabe ??= {})[x.plan] ??= {}).aus = this.zeit;
           this.meldung('betrieb', `Zugmeldung: Zug ${x.nr} in ${st.nachbar}`);
         }
       }

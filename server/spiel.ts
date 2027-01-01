@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
 import { betriebstag, tagesplan, uebernimm } from '../kern/echtzeit.ts';
+import { leidisBild, leidisEingabe } from '../kern/leidis.ts';
 import { risBild, risEingabe } from '../kern/ris.ts';
 import { zuglage } from '../kern/zuglage.ts';
 import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
@@ -34,7 +35,7 @@ export class Spiel {
   }
   /** Neuer Dienst: Der Schalter für Ereignisse und die Rufliste bleiben, Gespräche und laufende Ereignisse enden. Eingaben im RIS gelten am selben Tag weiter. Solange die Automatik fährt, entstehen keine. */
   private dienstbeginn(tag: string, zeit: number, alt: Zustand | null): Kern {
-    const k = uebernimm(this.paket, this.profil, tag, zeit, alt?.version === this.paket.version && alt.tag === tag ? alt.ris : undefined); if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32));
+    const k = uebernimm(this.paket, this.profil, tag, zeit, alt?.version === this.paket.version && alt.tag === tag ? alt.ris : undefined); if (alt?.leidis && alt.version === this.paket.version && alt.tag === tag) k.z.leidis = alt.leidis; if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32));
     if (alt?.funk) k.z.funk = { ...leererFunk(), nr: alt.funk.nr, verlauf: alt.funk.verlauf }; return k;
   }
   /** Führt die Spieluhr der echten Uhr nach. */
@@ -66,6 +67,8 @@ export class Spiel {
       case 'entstoerer': if (typeof w === 'number') { rufeEntstoerer(kern, w); this.speichere(); } break;
     }
   }
+  leidis(w: Record<string, unknown>) { const a = leidisEingabe(this.kern, w); if (a.ok) this.speichere(); return a; }
+  leidisLage() { return JSON.stringify({ typ: 'leidis', ...leidisBild(this.kern) }); }
   ris(w: Record<string, unknown>) { const a = risEingabe(this.kern, w); if (a.ok) this.speichere(); return a; }
   risLage() { return JSON.stringify({ typ: 'ris', ...risBild(this.kern) }); }
   lage(sprache: object = {}) {

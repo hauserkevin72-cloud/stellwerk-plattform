@@ -123,11 +123,18 @@ const l1 = leer('L_1', 278), l2 = leer('L_2', 278), bereich = leer('B_1', 278);
 zeichne(l1, KIL, 0, 95, 1); zeichne(l1, ROT, 0, 246, 1); zeichne(l2, BIE, 0, 56, 1); zeichne(l2, EYA, 0, 240, 1);
 zeichne(bereich, KIL, 250, 115, 0.5); zeichne(bereich, ROT, 0, 115, 0.5); zeichne(bereich, BIE, 250, 210, 0.5); zeichne(bereich, EYA, 0, 210, 0.5);
 
+/** Kürzel nach Ril 100. Kilometer der Strecke 4600, Horb und die Lage der Punkte sind gerundet. */
+const BST: NonNullable<Stellwerkspaket['betriebsstellen']> = [
+  { id: 'TT', name: 'Tübingen Hbf', km: 49.5, strecke: '1TT', ort: [9.0553, 48.5157] }, { id: 'TKC', name: 'Kilchberg', km: 53.5, bahnhof: '1', ort: [9.008, 48.4896] },
+  { id: 'TKBI', name: 'Kiebingen', km: 56.3, halt: 'Kiebingen', ort: [8.975, 48.479] }, { id: 'TRT', name: 'Rottenburg (Neckar)', km: 59.4, bahnhof: '2', ort: [8.936, 48.4725] },
+  { id: 'TBN', name: 'Bad Niedernau', km: 62.2, halt: 'Bad Niedernau', ort: [8.9015, 48.4663] }, { id: 'TBIE', name: 'Bieringen (b Horb)', km: 66, bahnhof: '4', ort: [8.862, 48.4492] },
+  { id: 'TEY', name: 'Eyach', km: 72.4, bahnhof: '5', ort: [8.7825, 48.4464] }, { id: 'THB', name: 'Horb', km: 80.5, strecke: '5TH', ort: [8.6925, 48.444] },
+];
 const T = (h: number, m: number) => (h * 60 + m) * 60;
 const paket: Stellwerkspaket = {
   format: 1, id: 'rottenburg', name: 'Rottenburg (Neckar)', version: '5.0.0', bauart: 'l90', bezirk: '', beginn: T(3, 30), dwegAufloesezeit: 40, bahnhoefe: BF.map(b => ({ id: b.nr, name: b.name })),
-  abschnitte, weichen, signale, halttafeln, strecken, bahnuebergaenge: uebergaenge, fahrstrassen: fs, fahrplan: fahrplanRottenburg(new Date('2027-01-14T00:00Z')), fahrplanjahr: fahrplanjahr(), echtzeit: true, ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
+  betriebsstellen: BST, abschnitte, weichen, signale, halttafeln, strecken, bahnuebergaenge: uebergaenge, fahrstrassen: fs, fahrplan: fahrplanRottenburg(new Date('2027-01-14T00:00Z')), fahrplanjahr: fahrplanjahr(), echtzeit: true, ansichten: { lupe: l1, lupen: [l1, l2], bereichsuebersicht: bereich },
   quelle: 'Gleise, Signale, Kilometer: © OpenStreetMap-Mitwirkende, ODbL 1.0, Stand 01.01.2027. Fahrplan: Kursbuch 2027, Tabelle 774',
-  annahmen: ['Weichennummern, belegt sind nur 1 und 19 in Eyach', 'Signalnamen 1F, 2F, 2N1, 2P1, 2P2, 4P1, 4P2, 5P2', 'Freimeldeabschnitte und Gleisnummern', 'Durchrutschwege und Flankenschutz', 'Rangierfahrstraßen nach G221X', 'Geschwindigkeit in Gleis 1 in Rottenburg', 'Bahnsteige in Kilchberg', 'Länge der Strecken nach Tübingen und Horb', 'Ortsweichen 11 und 13 in Eyach sind nur gezeichnet, nicht überwacht und nicht bedienbar', 'Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5', 'Bahnübergänge der Strecke sind nicht überwacht dargestellt', 'Gleise einzelner Züge bei Kreuzungen, für die die Abfahrtstafeln zweimal dasselbe Gleis nennen', 'Gleise und Durchfahrzeiten in Kilchberg', 'Lage der Haltepunkte Kiebingen und Bad Niedernau, aus Kursbuchkilometern', 'Länge und Achszahl der Züge', 'Bauart L90 am Ort, belegt ist die Fernsteuerzentrale'],
+  annahmen: ['Weichennummern, belegt sind nur 1 und 19 in Eyach', 'Signalnamen 1F, 2F, 2N1, 2P1, 2P2, 4P1, 4P2, 5P2', 'Freimeldeabschnitte und Gleisnummern', 'Durchrutschwege und Flankenschutz', 'Rangierfahrstraßen nach G221X', 'Geschwindigkeit in Gleis 1 in Rottenburg', 'Bahnsteige in Kilchberg', 'Länge der Strecken nach Tübingen und Horb', 'Ortsweichen 11 und 13 in Eyach sind nur gezeichnet, nicht überwacht und nicht bedienbar', 'Schließzeit und Einschaltung der Bahnübergänge 59,6 und 66,5', 'Bahnübergänge der Strecke sind nicht überwacht dargestellt', 'Gleise einzelner Züge bei Kreuzungen, für die die Abfahrtstafeln zweimal dasselbe Gleis nennen', 'Gleise und Durchfahrzeiten in Kilchberg', 'Lage der Haltepunkte Kiebingen und Bad Niedernau, aus Kursbuchkilometern', 'Länge und Achszahl der Züge', 'Kilometer von Horb und Lage der Betriebsstellen in der Netzübersicht', 'Bauart L90 am Ort, belegt ist die Fernsteuerzentrale'],
 };
 writeFileSync(new URL('../stellwerke/rottenburg.json', import.meta.url), JSON.stringify(paket, null, 1) + '\n');

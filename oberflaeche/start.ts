@@ -6,6 +6,8 @@ import { hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.
 import { tonKnopf, tonLage, tonStart, type TonAufbau } from './ton.ts';
 import { funkgeraet, type FunkLage } from './funk.ts';
 import { fahrplan, type FahrplanLage, type FahrplanPaket } from './fahrplan.ts';
+import { leidis, type Leidis, type LeidisAufbau } from './leidis/leidis.ts';
+import type { LeidisBild } from '../kern/leidis.ts';
 import { ris } from './ris.ts';
 import type { RisBild } from '../kern/ris.ts';
 import type { Ansicht, Bauartprofil, Lupenbild } from '../kern/typen.ts';
@@ -129,6 +131,7 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]), tonKnopf(), funkKnopf(name), ereignisschalter(sende, zeigen));
   const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
   for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
+  d.append(el('button', { textContent: 'LeiDis', title: 'Leitsystem mit Zeit-Weg-Linien, Streckenspiegel, Knotengrafik und Fahrplan', onclick: () => void oeffneLeidis() }));
   d.append(el('button', { textContent: 'Fahrplan', title: 'Fahrplan als eigenes Fenster', onclick: () => void oeffne('fahrplan', `Fahrplan ${name}`) }));
   d.append(el('button', { textContent: 'RIS', title: 'Reisendeninformation: Züge verwalten', onclick: () => void oeffne('ris', `RIS-Eingabe ${name}`) }));
   if (bauart!.id === 'l90') d.append(neu); else d.append(z, u); return d;
@@ -149,6 +152,16 @@ async function oeffne(f: string, titel: string) {
   if (tauri) new tauri.webviewWindow.WebviewWindow(f, { url: `index.html?fenster=${ziel}&port=${port}`, title: titel, width: breit, height: hoch });
   else { const da = offene.get(f); if (da && !da.closed) da.focus(); else { const w = window.open(`?fenster=${ziel}`, f, `popup,width=${breit},height=${hoch}`); if (w) offene.set(f, w); } }
 }
+type FensterApi = { webviewWindow: { WebviewWindow: { new (label: string, o: object): unknown; getByLabel(label: string): Promise<{ setFocus(): Promise<void> } | null> } } };
+/** LeiDis als ganzes Programm oder eine einzelne Anwendung daraus. Dieselbe Anwendung darf in mehreren Fenstern offen sein. */
+async function oeffneLeidis(art = '', titel = '', e = '') {
+  const W = (window as unknown as { __TAURI__?: FensterApi }).__TAURI__?.webviewWindow.WebviewWindow, frage = `?fenster=leidis${art ? `&app=${art}&e=${encodeURIComponent(e)}` : ''}`, grund = art ? `leidis-${art}` : 'leidis'; let name = grund;
+  if (!W) { window.open(frage, art ? `${grund}-${Date.now()}` : grund, 'popup,width=1300,height=820'); return; }
+  const da = await W.getByLabel(grund); if (da && !art) { await da.setFocus(); return; }
+  for (let n = 2; await W.getByLabel(name); n++) name = `${grund}-${n}`;
+  new W(name, { url: `index.html${frage}&port=${port}`, title: titel ? `LeiDis – ${titel}` : 'LeiDis', width: 1300, height: 820 });
+}
+let leitsystem: Leidis | null = null;
 function meldungen() {
   const d = el('div', { className: 'meldungen' }); let stand = '';
   zeigen.push(l => {
@@ -195,7 +208,8 @@ function verbinde() {
     else if (m.typ === 'aufbau') {
       if (fenster === 'ris') sende('ris');
       document.querySelector('.getrennt')?.remove(); if (gebaut) { if ((m.paket as Paket).stellwerk !== paket!.stellwerk || (m.paket as Paket).tag !== paket!.tag) neuLaden(); return; } gebaut = true;
-      const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; if (fenster !== 'messung' && fenster !== 'ris') tonStart(m.paket as TonAufbau); document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.replaceChildren(); app.className = 'fenster-' + fenster;
+      const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; if (fenster !== 'messung' && fenster !== 'ris' && fenster !== 'leidis') tonStart(m.paket as TonAufbau); document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.replaceChildren(); app.className = 'fenster-' + fenster;
+      if (fenster === 'leidis') { const art = adresse.get('app'); leitsystem = leidis(p as unknown as LeidisAufbau, frage, (a, t, x) => void oeffneLeidis(a, t, x), art ? { art, e: adresse.get('e') ?? '' } : undefined); document.title = `LeiDis – ${p.name}`; app.append(leitsystem.feld); zeigen.push(l => leitsystem!.lage(l)); sende('leidis'); return; }
       if (fenster === 'ris') { document.title = `RIS-Eingabe – ${p.name}`; const r = ris(frage, p.name); zeigeRis = r.zeige; zeigen.push(l => r.uhr(l.zeit)); app.append(r.feld); return; }
       if (fenster === 'fahrplan') { app.append(fahrplan(p as unknown as FahrplanPaket, zeigeFahrplan)); return; }
       if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), ereignisleiste(sende, zeigen));
@@ -212,7 +226,8 @@ function verbinde() {
       if (fenster === 'bereichsuebersicht') app.append(bild(p.ansichten.bereichsuebersicht, p, profil, false), tasten());
       if (fenster === 'funk') app.append(funk.d);
       if (fenster === 'kommunikation' || fenster === 'gesamt') app.append(kommunikation());
-    } else if (m.typ === 'ris') zeigeRis?.(m as RisBild);
+    } else if (m.typ === 'leidis') leitsystem?.zeige(m as LeidisBild);
+    else if (m.typ === 'ris') zeigeRis?.(m as RisBild);
     else if (m.typ === 'lage' && gebaut) {
       if (fenster === 'messung' && !lage) messung(app, paket!.ansichten.lupe as Ansicht, paket!, bauart!, m as Lage);
       lage = m as Lage; for (const f of zeigen) f(lage); if (fenster !== 'messung') { funk.zeige((m as { funk: FunkLage }).funk); funk.zeit(lage.zeit); } tonLage(lage); }

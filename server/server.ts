@@ -30,7 +30,7 @@ const http = createServer((q, a) => {
 const herkunft = (o: string | undefined) => !o || o === 'tauri://localhost' || o === 'http://tauri.localhost' || [...erlaubt].some(e => o === 'http://' + e);
 const wss = new WebSocketServer({ server: http, path: '/spiel', maxPayload: 1_000_000, verifyClient: (i: { origin?: string; req: { headers: { host?: string } } }) => herkunft(i.origin) && erlaubt.has(i.req.headers.host ?? '') });
 
-interface Platz { ws: WebSocket; ip: string; sitzung: string; konto: Konto | null; spiel: Spiel | null; wartend: number; kette: Promise<void>; ris: string | null }
+interface Platz { ws: WebSocket; ip: string; sitzung: string; konto: Konto | null; spiel: Spiel | null; wartend: number; kette: Promise<void>; ris: string | null; leidis?: string }
 const plaetze = new Set<Platz>(), spiele = new Map<number, Spiel>();
 const sende = (p: Platz, x: object | string) => { if (p.ws.readyState === WebSocket.OPEN) p.ws.send(typeof x === 'string' ? x : JSON.stringify(x)); };
 const eigenerOrdner = (id: number) => resolve(ordner, 'konten', String(id));
@@ -59,6 +59,8 @@ function verlasse(p: Platz) { const s = p.spiel, id = p.konto?.id; p.spiel = nul
 /** Trennt alle Fenster, deren Sitzung nicht mehr gilt. */
 function pruefeSitzungen() { for (const p of plaetze) if (p.konto) { const k = konten.konto(p.sitzung); if (k) p.konto = k; else { verlasse(p); p.konto = null; p.sitzung = ''; sende(p, { typ: 'abgemeldet' }); } } }
 
+/** Die Zuglaufdaten für LeiDis gehen nur an Fenster, die sie angefordert haben, und nur nach einer Änderung. */
+function sendeLeidis(s: Spiel) { const an = [...plaetze].filter(p => p.spiel === s && p.leidis !== undefined); if (!an.length) return; const l = s.leidisLage(); for (const p of an) if (p.leidis !== l && p.ws.bufferedAmount < 1e6) { p.leidis = l; sende(p, l); } }
 const verteile = (s: Spiel) => { const l = s.lage(sprache.lage); for (const x of plaetze) if (x.spiel === s) sende(x, l); };
 type W = Record<string, unknown>;
 const txt = (w: W, k: string) => typeof w[k] === 'string' ? (w[k] as string).slice(0, 300) : '';
@@ -120,6 +122,7 @@ wss.on('connection', (ws, q) => {
     if (typ === 'spiel') { if (p.spiel) verlasse(p); betrete(p, wert); return; }
     if (typ === 'verlassen') { verlasse(p); return; }
     const s = p.spiel; if (!s) return;
+    if (typ === 'leidis') { if (wert && typeof wert === 'object') sende(p, { typ: 'antwort', nr, ...s.leidis(wert as W) }); else p.leidis = ''; sendeLeidis(s); return; }
     if (typ === 'sprachpaketLaden') { void sprache.lade(); return; }
     if (typ === 'ton') { const w = typeof wert === 'number' ? s.funk.wort(wert) : null; if (w) void sprache.sprich(w.sprich!, w.stimme!.nr, w.stimme!.tempo / w.stimme!.hoehe).then(t => sende(p, { typ: 'ton', nr: wert, ...t })); return; }
     if (typ === 'ris') { if (wert && typeof wert === 'object') sende(p, { typ: 'antwort', nr, ...s.ris(wert as W) }); else p.ris ??= ''; sendeRis(s); return; }
@@ -131,6 +134,7 @@ wss.on('connection', (ws, q) => {
 let vorher = performance.now();
 setInterval(() => { const t = performance.now(), d = Math.min(1, (t - vorher) / 1000); vorher = t; for (const s of spiele.values()) s.laufe(d); }, 50);
 setInterval(() => { for (const s of spiele.values()) { if (s.neuerTag) { s.neuerTag = false; for (const p of plaetze) if (p.spiel === s) sende(p, s.aufbau()); } const l = s.lage(sprache.lage); for (const p of plaetze) if (p.spiel === s && p.ws.bufferedAmount < 1e6) sende(p, l); } }, 250);
+setInterval(() => { for (const s of spiele.values()) sendeLeidis(s); }, 1000);
 const alles = () => { for (const [id, s] of spiele) sichere(id, s); };
 setInterval(() => { for (const s of spiele.values()) sendeRis(s); }, 1000);
 setInterval(() => { alles(); pruefeSitzungen(); }, 5000); setInterval(() => konten.aufraeumen(), 600_000);
