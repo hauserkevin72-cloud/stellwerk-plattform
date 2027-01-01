@@ -1,5 +1,5 @@
 // Stimmen im Funkklang, Freizeichen und Notrufton. Von mehreren Fenstern spricht nur eines.
-import { daempfe } from './ton.ts';
+import { daempfe, lautstaerke } from './ton.ts';
 import type { FunkWort } from '../kern/typen.ts';
 
 const b64 = (s: string) => { const r = atob(s), x = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) x[i] = r.charCodeAt(i); return new Int16Array(x.buffer); };
@@ -20,7 +20,7 @@ export class Funkton {
   private melde(an: boolean) { this.spricht = an; this.kanal.postMessage(an); }
   lage(g: { nr: number; phase: string; richtung: string; art: string; worte: FunkWort[] } | null) {
     daempfe(!!g); this.freizeichen(this.ich && g?.phase === 'ruft');
-    const nr = g?.nr ?? 0; if (nr !== this.anruf) { const vorher = this.anruf; this.anruf = nr; this.stopp(); if (this.ich && g?.art === 'notruf') this.toene([[960, 0, 0.25], [770, 0.3, 0.25], [960, 0.6, 0.25], [770, 0.9, 0.25]]); if (this.ich && vorher && !g) this.toene([[425, 0, 0.18], [425, 0.35, 0.18]]); }
+    const nr = g?.nr ?? 0; if (nr !== this.anruf) { const vorher = this.anruf; this.anruf = nr; this.stopp(); if (this.ich && g?.art === 'notruf') this.toene([[960, 0, 0.25], [770, 0.3, 0.25], [960, 0.6, 0.25], [770, 0.9, 0.25]]); if (this.ich && vorher && !g) this.toene([[425, 0, 0.24], [425, 0.48, 0.24], [425, 0.96, 0.24]]); }
     const neue = (g?.worte ?? []).filter(w => w.wer === 'partner'); if (this.letztes < 0) this.letztes = neue.at(-1)?.nr ?? 0;
     for (const w of neue) if (w.nr > this.letztes) { this.letztes = w.nr; if (this.ich) { this.reihe.push(w); this.weiter(); } }
   }
@@ -41,9 +41,15 @@ export class Funkton {
     q.onended = () => this.fertig(w); q.start(c.currentTime + 0.12);
   }
   private stopp() { this.reihe = []; this.laeuft = null; clearTimeout(this.sperre); const q = this.quelle; this.quelle = null; try { q?.stop(); } catch { /* lief nicht */ } if (this.ich) { globalThis.speechSynthesis?.cancel(); this.melde(false); } }
-  private toene(l: [number, number, number][]) { const c = this.ctx; if (!c || c.state !== 'running') return; for (const [f, ab, d] of l) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = 0.12; o.connect(g).connect(c.destination); o.start(c.currentTime + ab); o.stop(c.currentTime + ab + d); } }
+  /** Töne in Hertz, Beginn und Dauer in Sekunden, weich ein- und ausgeblendet. */
+  private toene(l: [number, number, number][]) {
+    const c = this.ctx; if (!c || c.state !== 'running') return; const laut = 0.24 * lautstaerke(); if (!laut) return;
+    for (const [f, ab, d] of l) { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + 0.02 + ab; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(laut, t + 0.006); g.gain.setValueAtTime(laut, t + d - 0.01); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + 0.02); }
+  }
+  /** Hinweiston vor „nicht erreichbar“: drei ansteigende Töne wie im Telefonnetz. */
+  hinweis() { this.toene([[950, 0, 0.33], [1400, 0.33, 0.33], [1800, 0.66, 0.33]]); }
   private freizeichen(an: boolean) {
     const c = this.ctx; if (!an) { this.frei?.stop(); this.frei = null; return; } if (this.frei || !c || c.state !== 'running') return;
-    const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 425; g.gain.value = 0; for (let i = 0; i < 10; i++) { g.gain.setValueAtTime(0.1, c.currentTime + i * 5); g.gain.setValueAtTime(0, c.currentTime + i * 5 + 1); } o.connect(g).connect(c.destination); o.start(); this.frei = o;
+    const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 425; g.gain.value = 0; for (let i = 0; i < 10; i++) { g.gain.setValueAtTime(0.2 * lautstaerke(), c.currentTime + i * 5); g.gain.setValueAtTime(0, c.currentTime + i * 5 + 1); } o.connect(g).connect(c.destination); o.start(); this.frei = o;
   }
 }

@@ -117,7 +117,7 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
     if (g && g.nr !== gesprochen) { gesprochen = g.nr; if (ansicht !== 'gespraech' && ansicht !== 'schlange') vorher = ansicht; ansicht = 'gespraech'; nummer = ''; gewaehlt = 0; } else if (!g && ansicht === 'gespraech') ansicht = vorher;
     const erster = ruft ? x.anrufe[0]!.nr : 0; if (erster && erster !== geklingelt) { geklingelt = erster; if (ansicht !== 'schlange') vorher = ansicht; ansicht = 'schlange'; } else if (!x.anrufe.length && ansicht === 'schlange' && geklingelt) { geklingelt = 0; ansicht = vorher; }
     if (!x.anrufe.some(a => a.nr === anruf)) anruf = 0; if (wahl?.art === 'zug' && !x.zuege.some(z => z.nr === wahl!.id)) wahl = null;
-    kopf.textContent = `Fdl ${x.ort}`; klingeln(ruft); ton.lage(g); void mikrofon(g, bereit); spracheZeigen(x.sprache);
+    kopf.textContent = `Fdl ${x.ort}`; klingeln(ruft, x.anrufe[0]?.dringend); ton.lage(g); void mikrofon(g, bereit); spracheZeigen(x.sprache);
     zustand.textContent = g ? `${g.phase === 'ruft' ? 'Ruft' : 'Gespräch'}: ${g.name}` : ruft ? `Anruf: ${x.anrufe[0]!.name}` : 'Bereit'; zustand.className = `f-zustand ${g ? 'aktiv' : ruft ? 'ruft' : ''}`; zahl.textContent = `Wartend: ${x.anrufe.length}`; zahl.classList.toggle('voll', x.anrufe.length > 0);
     for (const k of d.querySelectorAll<HTMLElement>('[data-a]')) k.setAttribute('aria-pressed', String(k.dataset.a === ansicht));
     gespraech.hidden = ansicht !== 'gespraech'; ziffern.hidden = ansicht !== 'nummer'; einstellung.hidden = ansicht !== 'sprache'; tafel.hidden = !gespraech.hidden || !ziffern.hidden || !einstellung.hidden; if (!tafel.hidden) fuelle(x);
@@ -130,7 +130,7 @@ export function funkgeraet(sende: Sende, sendeTon: (x: Int16Array) => void, fens
     zeile.disabled = g.phase === 'ruft'; sprich.hidden = !taste || !mikAn || !bereit;
   }
   setInterval(() => {
-    const g = l?.gespraech; if (!g) { pegel.style.width = '0'; if (gewaehlt && performance.now() - gewaehlt > 1500) { gewaehlt = 0; fehler = 'Rufnummer nicht erreichbar'; neu(); } return; }
+    const g = l?.gespraech; if (!g) { pegel.style.width = '0'; if (gewaehlt && performance.now() - gewaehlt > 1500) { gewaehlt = 0; fehler = 'Rufnummer nicht erreichbar'; ton.hinweis(); neu(); } return; }
     mik.stumm = ton.spricht || g.phase === 'ruft'; mik.taste = taste ? gehalten : null; pegel.style.width = mik.an && !mik.stumm ? `${Math.min(100, mik.finder.pegel * 700)}%` : '0'; sprich.classList.toggle('an', gehalten);
     const t = hinweis || (g.phase === 'ruft' ? 'wird gerufen' : ton.spricht ? 'Der Partner spricht' : wartet && performance.now() - wartet < 15000 ? 'Wird verstanden' : mik.an ? mik.finder.spricht ? 'Du sprichst' : taste ? 'Sprechtaste halten und sprechen' : 'Bitte sprechen' : 'verbunden'); if (feldText.textContent !== t) feldText.textContent = t;
   }, 80);

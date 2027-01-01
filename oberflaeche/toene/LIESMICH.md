@@ -1,6 +1,6 @@
 # Originaltöne
 
-Hier liegen nur echte Aufnahmen aus dem Stellwerk, keine nachgebauten Töne. Fehlt eine Datei, bleibt das Programm an dieser Stelle stumm.
+Platz für echte Aufnahmen aus dem Stellwerk. Liegt hier eine Datei, ersetzt sie den berechneten Ton aus `klaenge.ts`.
 
 | Datei (.wav, .mp3 oder .ogg) | Wann sie spielt |
 | --- | --- |

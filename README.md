@@ -46,7 +46,7 @@ Noch nicht vorhanden: Mehrspieler, Editor, Shop und Originaltöne.
 
 ## Geräusche
 
-Es spielen nur echte Aufnahmen aus `oberflaeche/toene/`, sonst bleibt das Programm stumm. `oberflaeche/ton.ts` entscheidet aus der Lage, wann ein Ton kommt. Für den Funk: `klingeln(an)` und `daempfe(an)` aus `ton.ts`.
+`oberflaeche/klaenge.ts` berechnet die Töne des Bedienplatzes. Echte Aufnahmen in `oberflaeche/toene/` haben Vorrang. `oberflaeche/ton.ts` entscheidet aus der Lage, wann ein Ton kommt. Für den Funk: `klingeln(an)` und `daempfe(an)` aus `ton.ts`.
 
 Gleisdaten von Rottenburg (`stellwerke/rottenburg.json`): © OpenStreetMap-Mitwirkende, [ODbL 1.0](https://www.openstreetmap.org/copyright). Annahmen stehen dort im Feld `annahmen`.
 
