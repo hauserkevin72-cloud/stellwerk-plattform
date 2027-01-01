@@ -101,7 +101,7 @@ export class GleisbildL90 {
 
   private signal(id: string, richtung: Richtung, l: Lage, blink: boolean) {
     const f = this.f, s = this.a.signale[id]!, z = l.signale[id]!, v = this.v(richtung), x = s.ort[0], sh = z.begriff === 'Sh1';
-    const farbe = z.begriff === 'Ks1' ? f.fahrt! : z.begriff === 'Ks2' ? f.warnung! : f.halt!;
+    const farbe = z.gestoert && z.begriff === 'Halt' && !blink ? f.grund! : z.begriff === 'Ks1' ? f.fahrt! : z.begriff === 'Ks2' ? f.warnung! : f.halt!;
     const start = l.fahrstrassen.find(q => q.start === id && q.art === 'zug' && q.phase !== 'lauf' && !q.signalVerbraucht), ziel = l.fahrstrassen.find(q => q.ziel === id && q.art === 'zug' && q.phase === 'festgelegt');
     if (!this.lupe) {
       const y = s.ort[1], q = x + (id.includes('A') || id.includes('F') ? 4 * v : -4 * v), farb = z.begriff.startsWith('Ks') ? f.fahrt! : f.halt!;

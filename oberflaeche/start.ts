@@ -1,5 +1,6 @@
 import { Gleisbild, type Aufbau, type Lage, type Treffer } from './gleisbild.ts';
 import { GleisbildL90 } from './gleisbild-l90.ts';
+import { ereignisleiste, ereignisschalter } from './ereignisse.ts';
 import { messung } from './messung.ts';
 import { hauptmenue, zugang, type Antwort, type Frage, type Ich } from './konto.ts';
 import { fahrplan, type FahrplanLage, type FahrplanPaket } from './fahrplan.ts';
@@ -89,9 +90,9 @@ function bedienbereich(p: Paket, wechsel: () => void, bildJetzt: () => Lupenbild
   zeigen.push(l => {
     letzte = performance.now(); winkel += 45; scheibe.style.transform = `rotate(${winkel}deg)`; if (zeile.value.toUpperCase() !== l.platz.eingabe) zeile.value = l.platz.eingabe;
     zw.textContent = String(l.zaehlwerk).padStart(4, '0'); vq.textContent = l.platz.antwort?.text ?? ''; vq.classList.toggle('nein', l.platz.antwort?.ok === false); zeit.textContent = `${new Date().toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)} ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}   ${uhr(l.zeit)}`;
-    const lk = l.lkGesperrt || bildJetzt().titel.some(q => l.lkBahnhof.includes(q.bahnhof)), offen = l.meldungen.filter(q => q.art === 'stoerung' && !q.quittiert), auf = Object.values(l.weichen).some(w => w.aufgefahren || w.gestoert), bue = Object.values(l.bue).some(u => u.zeit), ss = offen.some(q => q.text.startsWith('Signal'));
-    const an: Record<string, boolean> = { TA: true, EV: true, SB: Object.values(l.signale).some(q => q.sb), SS: ss, 'BÜ': bue, BS: false, WS: auf, WL: !lk, SF: false, RF: false, LK: lk };
-    for (const [n, e] of Object.entries(melder)) { e.classList.toggle('an', !!an[n]); e.classList.toggle('blinkt', !!an[n] && offen.length > 0 && ['SS', 'BÜ', 'WS'].includes(n)); } st.textContent = offen.at(-1)?.text ?? ''; summer(offen.length > 0);
+    const lk = l.lkGesperrt || bildJetzt().titel.some(q => l.lkBahnhof.includes(q.bahnhof)), offen = l.meldungen.filter(q => q.art === 'stoerung' && !q.quittiert), auf = Object.values(l.weichen).some(w => w.aufgefahren || (w.lage === null && w.rest <= 0)), bue = Object.values(l.bue).some(u => u.zeit || u.gestoert), ss = Object.values(l.signale).some(q => q.gestoert) || offen.some(q => q.text.startsWith('Signal'));
+    const an: Record<string, boolean> = { TA: true, EV: true, SB: Object.values(l.signale).some(q => q.sb), SS: ss, 'BÜ': bue, BS: !!l.ereignisse?.liste.some(q => q.befehl?.startsWith('AZG')), WS: auf, WL: !lk, SF: false, RF: false, LK: lk };
+    for (const [n, e] of Object.entries(melder)) { e.classList.toggle('an', !!an[n]); e.classList.toggle('blinkt', !!an[n] && offen.length > 0 && ['SS', 'BÜ', 'BS', 'WS'].includes(n)); } st.textContent = offen.at(-1)?.text ?? ''; summer(offen.length > 0);
   });
   setInterval(() => { const gut = performance.now() - letzte < 1500 && ws.readyState === WebSocket.OPEN; sicher.classList.toggle('unsicher', !gut); k1.disabled = !gut || lage?.platz.kf !== 1; k2.disabled = !gut || lage?.platz.kf !== 2; }, 150);
   const zeileMit = (n: string, k: string, ...e: Node[]) => el('div', { className: 'z ' + k }, el('b', { textContent: n }), ...e);
@@ -129,7 +130,7 @@ function simulation(name: string, auswahl: Auswahl, stellwerk: string) {
   const wahl = el('select', { ariaLabel: 'Stellwerk', onchange: () => sende('stellwerk', wahl.value) }, ...auswahl.map(x => el('option', { value: x.id, textContent: x.name }))); wahl.value = stellwerk;
   const neu = el('span', { className: 'neu' }); zeigen.push(l => { const x = l.meldungen.findLast(q => q.art === 'betrieb'); neu.textContent = x ? `${uhr(x.zeit)}  ${x.text}` : ''; });
   const zurueck = el('button', { textContent: 'Hauptmenü', title: 'Speichert und beendet die Simulation in diesem Fenster', onclick: () => { sessionStorage.removeItem('imSpiel'); neuLaden(); } });
-  const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]));
+  const d = el('div', { className: 'simulation' }, zurueck, wahl, ...(paket!.echtzeit ? [el('span', { className: 'echtzeit', textContent: 'Echtzeit', title: 'Uhrzeit und Datum laufen wie in Wirklichkeit' })] : [tempo, pause]), ereignisschalter(sende, zeigen));
   const zwei = (paket!.ansichten.lupen?.length ?? 1) > 1;
   for (const [t, f] of [...(zwei ? [['Lupe 1', 'lupe'], ['Lupe 2', 'lupe2']] as const : [['Lupe', 'lupe']] as const), ['Bereichsübersicht', 'bereichsuebersicht'], ['Kommunikationsanzeige', 'kommunikation']] as const) d.append(el('button', { textContent: t, title: `${t} als eigenes Fenster`, onclick: () => void oeffne(f, `${t} ${name}`) }));
   d.append(el('button', { textContent: 'Fahrplan', title: 'Fahrplan ein- und ausblenden', onclick: () => { tafel.hidden = !tafel.hidden; } }));
@@ -195,7 +196,7 @@ function verbinde() {
       const p = m.paket as Paket, profil = m.profil as Bauartprofil; paket = p; bauart = profil; document.title = `${fenster[0]!.toUpperCase()}${fenster.slice(1)} – ${p.name}`; app.replaceChildren(); app.className = 'fenster-' + fenster;
       if (fenster === 'ris') { document.title = `RIS-Eingabe – ${p.name}`; const r = ris(frage, p.name); zeigeRis = r.zeige; zeigen.push(l => r.uhr(l.zeit)); app.append(r.feld); return; }
       if (fenster === 'fahrplan') { app.append(fahrplan(p as unknown as FahrplanPaket, zeigeFahrplan)); return; }
-      if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), fahrplanTafel(p));
+      if (fenster === 'gesamt') app.append(simulation(p.name, m.auswahl as Auswahl, p.stellwerk), ereignisleiste(sende, zeigen), fahrplanTafel(p));
       if (profil.id === 'l90' && fenster !== 'kommunikation' && fenster !== 'messung') {
         document.body.classList.add('l90'); const lupen = p.ansichten.lupen ?? [p.ansichten.lupe as Lupenbild], alle = [...lupen, p.ansichten.bereichsuebersicht as Lupenbild], letztes = alle.length - 1;
         let akt = fenster === 'bereichsuebersicht' ? letztes : Math.min(Number(adresse.get('bild')) || 0, letztes - 1), vorher = Math.min(akt, letztes - 1);

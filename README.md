@@ -20,6 +20,10 @@ npm test        # Regeltests
 npm start       # danach http://127.0.0.1:8080 öffnen
 ```
 
+## Zufällige Ereignisse
+
+In der oberen Leiste schaltbar, zu Beginn aus (`kern/ereignisse.ts`). Der Modus bringt Störungen an Weichen, Signalen, Achszählern und Bahnübergängen sowie Bauarbeiten, für die eine Weiche, ein Signal, ein Gleis oder eine Strecke gesperrt werden muss. Häufigkeit und Dauer sind angenommene Werte.
+
 ## Anmeldung
 
 Registrierung mit 6-stelligem Code, Rollen und ein eigener Spielstand je Konto. Die Konten liegen in `konten.sqlite` im Spielstandordner.

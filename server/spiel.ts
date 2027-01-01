@@ -2,11 +2,12 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Kern, TAKTE_JE_SEKUNDE } from '../kern/kern.ts';
+import { rufeEntstoerer, schalteEreignisse, zeigeEreignisse } from '../kern/ereignisse.ts';
 import { betriebstag, tagesplan, uebernimm } from '../kern/echtzeit.ts';
 import { risBild, risEingabe } from '../kern/ris.ts';
 import { zuglage } from '../kern/zuglage.ts';
 import { Bedienplatz } from '../kern/bedienplatz.ts';
-import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten } from '../kern/typen.ts';
+import type { Bauartprofil, FahrplanEintrag, Stellwerkspaket, StreckenDaten, Zustand } from '../kern/typen.ts';
 
 const json = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 export const STELLWERKE = [{ id: 'rottenburg', name: 'Rottenburg (Neckar)', art: 'Bauart L90', text: 'Vier Bahnhöfe zwischen Tübingen und Horb: Kilchberg, Rottenburg, Bieringen und Eyach' }, { id: 'lindental', name: 'Lindental (Testbahnhof)', art: 'Bauart Siemens', text: 'Erfundener kleiner Bahnhof zum Üben' }];
@@ -28,12 +29,16 @@ export class Spiel {
   private ladeEchtzeit(): Kern {
     const { tag, zeit } = betriebstag(this.paket, this.jetzt()); let alt = null; try { if (existsSync(this.datei)) alt = json(this.datei); } catch (e) { console.error('Spielstand nicht geladen:', (e as Error).message); }
     if (alt?.version === this.paket.version && alt.tag === tag) { const k = new Kern({ ...this.paket, fahrplan: tagesplan(this.paket, tag) }, this.profil, alt); if (Math.abs(zeit - k.zeit) <= NACHHOLEN) return k; }
-    return uebernimm(this.paket, this.profil, tag, zeit, alt?.version === this.paket.version && alt.tag === tag ? alt.ris : undefined);
+    return this.dienstbeginn(tag, zeit, alt);
+  }
+  /** Neuer Dienst: Der Schalter für Ereignisse bleibt, laufende Ereignisse enden. Eingaben im RIS gelten am selben Tag weiter. Solange die Automatik fährt, entstehen keine. */
+  private dienstbeginn(tag: string, zeit: number, alt: Zustand | null): Kern {
+    const k = uebernimm(this.paket, this.profil, tag, zeit, alt?.version === this.paket.version && alt.tag === tag ? alt.ris : undefined); if (alt?.ereignisse?.an) schalteEreignisse(k, true, Math.floor(Math.random() * 2 ** 32)); return k;
   }
   /** Führt die Spieluhr der echten Uhr nach. */
   private folgeUhr() {
     const { tag, zeit } = betriebstag(this.paket, this.jetzt()), rest = zeit - this.kern.zeit;
-    if (tag !== this.kern.z.tag || Math.abs(rest) > NACHHOLEN) { this.neuerTag ||= tag !== this.kern.z.tag; const zw = this.kern.z.zaehlwerk; this.setze(uebernimm(this.paket, this.profil, tag, zeit, tag === this.kern.z.tag ? this.kern.z.ris : undefined)); this.kern.z.zaehlwerk = zw; return 0; }
+    if (tag !== this.kern.z.tag || Math.abs(rest) > NACHHOLEN) { this.neuerTag ||= tag !== this.kern.z.tag; const zw = this.kern.z.zaehlwerk; this.setze(this.dienstbeginn(tag, zeit, this.kern.z)); this.kern.z.zaehlwerk = zw; return 0; }
     return Math.max(0, Math.round(rest * TAKTE_JE_SEKUNDE));
   }
   private lade(): Kern {
@@ -53,6 +58,8 @@ export class Spiel {
       case 'verarbeiten': platz.verarbeiten(); this.speichere(); break; case 'kf1': platz.kf1(); break; case 'kf2': platz.kf2(); this.speichere(); break;
       case 'ruecknehmen': platz.ruecknehmen(); break; case 'abbrechen': platz.abbrechen(); break; case 'quittieren': kern.quittieren(); break;
       case 'tempo': if (w === 1 || w === 2 || w === 4 || w === 8) this.tempo = w; break; case 'pause': this.pause = w === true; break;
+      case 'ereignisse': if (typeof w === 'boolean') { schalteEreignisse(kern, w, Math.floor(Math.random() * 2 ** 32)); this.speichere(); } break;
+      case 'entstoerer': if (typeof w === 'number') { rufeEntstoerer(kern, w); this.speichere(); } break;
     }
   }
   ris(w: Record<string, unknown>) { const a = risEingabe(this.kern, w); if (a.ok) this.speichere(); return a; }
@@ -64,7 +71,7 @@ export class Spiel {
       abschnitte: Object.fromEntries(Object.keys(kern.z.abschnitte).map(id => [id, { belegt: kern.belegt(id), weg: kern.beansprucht(id), verschluss: kern.verschluss(id), befahrsperre: kern.befahrGesperrt(id), merk: kern.z.merkhinweise[id] ?? [] }])),
       weichen: kern.z.weichen, signale: kern.z.signale, strecken: kern.z.strecken,
       fahrstrassen: kern.z.fahrstrassen.map(f => ({ ...f, start: kern.daten(f.id).start, ziel: kern.daten(f.id).ziel, strecke: kern.daten(f.id).strecke ?? null, art: kern.daten(f.id).art })),
-      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue,
+      lkGesperrt: kern.z.lkGesperrt, lkBahnhof: kern.z.lkBahnhof ?? [], bue: kern.z.bue, ereignisse: zeigeEreignisse(kern),
       zuege: [
         ...kern.z.zuege.map(z => ({ nr: z.nr, ort: z.spur.at(-1), halt: z.steht, angeboten: false })),
         ...paket.fahrplan.filter((x: FahrplanEintrag) => kern.kommt(x.nr) && paket.strecken.some(t => t.id === x.von) && x.einbruch - kern.zeit < 120).map((x: FahrplanEintrag) => ({ nr: x.nr, ort: paket.strecken.find((t: StreckenDaten) => t.id === x.von)!.abschnitt, halt: false, angeboten: true })),
